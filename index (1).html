@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Simulador de Transferência para a Reserva Remunerada — Brigada Militar (RS)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Conceito: ficha administrativa da Brigada Militar. Verde profundo de farda como base,
+   faixa verde, vermelha e amarela (as cores da logo e da bandeira do RS) como assinatura,
+   e a régua dos marcos temporais como peça central do formulário. Tema único e claro, pensado para impressão. */
+:root{
+  --mata:#0d3b24;      /* verde profundo: cabeçalho, títulos */
+  --campo:#137a3f;     /* verde de ação: botões, foco */
+  --grena:#b4262a;     /* vermelho: deduções e marco pós-2019 */
+  --ouro:#d9a800;      /* amarelo escuro: realces e bordas */
+  --papel:#f2f5f0;     /* fundo */
+  --tinta:#17211b;     /* texto */
+  --mu:#4a5b50;        /* texto de apoio */
+  --linha:#d3dbd3;
+  --v0:#f6faf7;        /* verde bem claro */
+  --b-verde:#15a858;   /* cores da logo, só em faixas e barras */
+  --b-verm:#ee3638;
+  --b-amar:#f9eb23;
+  --fonte-titulo:'Barlow Condensed','Arial Narrow','Roboto Condensed',system-ui,sans-serif;
+  --fonte-texto:'Source Sans 3','Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.5 var(--fonte-texto);background:var(--papel);color:var(--tinta)}
+h1,h2,h3{font-family:var(--fonte-titulo);font-weight:600;line-height:1.15;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* topo */
+.topo{background:linear-gradient(120deg,var(--mata) 0%,#12492c 100%);color:#fff}
+.topo-in{display:flex;align-items:center;gap:18px;padding-top:16px;padding-bottom:16px}
+.logo{width:62px;height:auto;flex:none}
+.topo h1{font-size:2rem;font-weight:600;letter-spacing:.2px}
+.topo p{color:#c3dccb;font-size:.95rem;margin-top:2px}
+.faixa{display:grid;grid-template-columns:repeat(3,1fr);height:6px}
+.faixa i:nth-child(1){background:var(--b-verde)}
+.faixa i:nth-child(2){background:var(--b-verm)}
+.faixa i:nth-child(3){background:var(--b-amar)}
+
+/* abas */
+.abas{display:flex;gap:4px;margin:22px 0 18px;border-bottom:2px solid var(--linha)}
+.abas button{background:none;border:0;padding:10px 18px;font-weight:600;color:var(--mu);border-bottom:3px solid transparent;margin-bottom:-2px}
+.abas button:hover{color:var(--mata)}
+.abas button[aria-current=page]{color:var(--mata);border-bottom-color:var(--ouro)}
+.abas button:focus-visible,.btn:focus-visible{outline:3px solid rgba(217,168,0,.55);outline-offset:2px}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 18px;border:1px solid transparent;border-radius:6px;font-weight:600;font-size:.95rem;transition:background .15s,border-color .15s}
+.btn.pri{background:var(--campo);color:#fff}
+.btn.pri:hover{background:var(--mata)}
+.btn.sec{background:#fff;color:var(--mata);border-color:#9db3a5}
+.btn.sec:hover{background:var(--v0);border-color:var(--campo)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
+
+/* ficha (formulário em seções) */
+.ficha{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:2px 26px}
+.passo{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:16px;padding:24px 0;border-top:1px solid var(--linha)}
+.passo:first-child{border-top:0}
+.num{width:32px;height:32px;border-radius:50%;background:var(--mata);color:#fff;display:grid;place-items:center;font:600 1.1rem var(--fonte-titulo)}
+.sec-corpo{min-width:0}
+.passo h2{font-size:1.5rem;color:var(--mata);display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-bottom:14px}
+.passo h2 small{font:400 .9rem var(--fonte-texto);color:var(--mu)}
+.passo p.txt{font-size:.95rem;color:var(--mu);max-width:70ch;margin-bottom:10px}
+@media(max-width:640px){.ficha{padding:2px 16px}.passo{display:block;position:relative}.num{position:absolute;left:0;top:24px}.num+.sec-corpo h2{min-height:32px;padding-left:44px;align-items:center}.topo h1{font-size:1.5rem}.logo{width:50px}}
+
+/* campos */
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 18px}
+label{display:flex;flex-direction:column;gap:5px;font-size:.9rem;font-weight:600}
+input,select{width:100%;min-height:42px;padding:8px 11px;border:1px solid #9db3a5;border-radius:6px;background:#fff;font-weight:400}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(19,122,63,.25);border-color:var(--campo)}
+.dica{font-size:.82rem;color:var(--mu);font-weight:400}
+/* pergunta Sim/Não */
+.porta{border:0;margin:0;padding:0;min-width:0}
+.porta legend{font-size:.9rem;font-weight:600;padding:0;margin-bottom:6px}
+.porta .dica{margin-top:8px;max-width:70ch}
+.sn{display:inline-flex;border:1px solid #9db3a5;border-radius:6px;overflow:hidden;background:#fff}
+.sn label{position:relative;display:block;gap:0;font-size:1rem}
+.sn input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;opacity:0;cursor:pointer}
+.sn span{display:block;min-width:88px;padding:9px 20px;text-align:center;font-weight:600;color:var(--mata);transition:background .15s}
+.sn label+label span{border-left:1px solid #9db3a5}
+.sn label:hover span{background:var(--v0)}
+.sn input:checked+span{background:var(--campo);color:#fff}
+.sn input:focus-visible+span{outline:3px solid rgba(217,168,0,.55);outline-offset:-3px}
+.corpo-lista{margin-top:16px}
+.erro{background:#fdeceb;border:1px solid #f0b4b0;border-left:5px solid var(--b-verm);color:#7d1a1d;padding:11px 14px;border-radius:0 6px 6px 0;font-size:.95rem;margin:18px 0 0}
+
+/* régua dos marcos */
+.regua{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px}
+.seg{position:relative;padding-right:18px}
+.seg+.seg{padding-left:16px}
+.seg::before{content:"";display:block;height:10px;background:var(--cor);margin-bottom:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.seg:first-child::before{border-radius:5px 0 0 5px}
+.seg:last-child::before{border-radius:0 5px 5px 0}
+.seg+.seg::after{content:"";position:absolute;left:-8px;top:-3px;width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--tinta)}
+.seg b{display:block;font:600 1.2rem/1.2 var(--fonte-titulo);margin-bottom:2px}
+.seg span{font-size:.92rem;color:var(--mu);display:block}
+.seg.a{--cor:#c4cdc6}.seg.a b{color:var(--mu)}.seg.b{--cor:var(--b-amar)}.seg.c{--cor:var(--b-verm)}
+@media(max-width:760px){.regua{grid-template-columns:1fr;gap:16px}.seg,.seg+.seg{padding:0}.seg::before{border-radius:5px!important}.seg+.seg::after{display:none}}
+
+
+/* marcos temporais em cartões */
+.porque{margin:4px 0 18px;padding:16px 20px;border-radius:8px;background:linear-gradient(120deg,var(--mata),#12492c);color:#e4f1e8;position:relative;overflow:hidden}
+.porque::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--b-verde) 0 33.34%,var(--b-verm) 33.34% 66.67%,var(--b-amar) 66.67%)}
+.porque strong{display:block;font:600 1.4rem/1.2 var(--fonte-titulo);color:var(--b-amar);margin-bottom:6px}
+.porque p{max-width:75ch;font-size:.97rem}
+.porque b{color:#fff}
+.marcos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mc{display:flex;flex-direction:column;background:#fff;border:1px solid var(--linha);border-top:6px solid var(--cor);border-radius:8px;padding:14px 16px 16px}
+.mc.a{--cor:#b4bfb7}.mc.b{--cor:var(--b-amar)}.mc.c{--cor:var(--b-verm)}
+.mc-data{font:700 1.35rem/1.1 var(--fonte-titulo);color:var(--tinta);margin-bottom:8px}
+.mc.a .mc-data{color:var(--mu)}
+.mc h3{font:600 1.1rem/1.25 var(--fonte-texto);color:var(--mata);margin-bottom:6px}
+.mc p{font-size:.92rem;color:var(--tinta);flex:1}
+.efeito{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.efeito li{font-size:.82rem;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid transparent}
+.efeito .nada{background:#eef1ee;color:var(--mu);border-color:var(--linha)}
+.efeito .sai{background:#fde9e9;color:#8a1f22;border-color:#f0b4b0}
+.efeito .fica{background:#e5f4ea;color:var(--mata);border-color:#b7dcc4}
+.efeito .volta{background:#fdf7c9;color:#5c4900;border-color:#e6d98a}
+@media(max-width:900px){.marcos{grid-template-columns:1fr}}
+
+
+/* modo avançado */
+.abas .modo{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.9rem;border-bottom-color:transparent!important}
+.chave{width:34px;height:18px;border-radius:999px;background:#b4bfb7;position:relative;transition:background .15s}
+.chave::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.modo[aria-checked=true]{color:var(--mata)}
+.modo[aria-checked=true] .chave{background:var(--campo)}
+.modo[aria-checked=true] .chave::after{left:18px}
+.marcos-min{display:none;font-size:.9rem;color:var(--mu)}
+.avancado .marcos-min{display:block}
+.avancado .porque,.avancado .marcos,.avancado .lei,.avancado .dica,.avancado .passo p.txt,.avancado #form .passo h2 small,.avancado .vazio{display:none!important}
+.avancado .passo{padding:14px 0}
+.avancado .passo h2{margin-bottom:10px}
+.avancado .acoes{margin:12px 0 18px}
+@media(max-width:640px){.abas{flex-wrap:wrap}.abas .modo{margin-left:0}}
+
+/* cor do campo Sexo */
+select#sexo.m{background-color:#e3efff;border-color:#2b6cb0;color:#123e73;font-weight:600}
+select#sexo.f{background-color:#fde9e9;border-color:#b4262a;color:#7d1a1d;font-weight:600}
+
+/* memória de cálculo (modo avançado) */
+.memoria{display:none}
+.avancado .memoria{display:block}
+.mem-t{font:600 1.25rem var(--fonte-titulo);color:var(--mata);margin:14px 0 6px}
+.memoria td:nth-child(2){color:var(--mu)}
+.memoria td:last-child{white-space:nowrap;text-align:right}
+
+/* lançamentos */
+.lei{margin:0 0 14px;padding:14px 18px;border:1px solid #e6d98a;border-left:5px solid var(--ouro);background:#fffbe3;border-radius:0 6px 6px 0;color:#4a3d00;font-size:.95rem}
+.lei strong.t{display:block;font:600 1.2rem/1.25 var(--fonte-titulo);color:#3d3200;margin-bottom:6px}
+.lei p{margin:0 0 7px;max-width:75ch}
+.lei p:last-child{margin-bottom:0}
+.linha.tp{grid-template-columns:minmax(230px,300px) minmax(130px,170px) minmax(110px,140px) auto}
+.linha{display:grid;grid-template-columns:minmax(150px,200px) minmax(120px,160px) auto;gap:10px 14px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--linha)}
+.tag{display:flex;align-items:center;min-height:42px;padding:6px 12px;border-left:5px solid var(--linha);background:#eef1ee;font-size:.9rem;line-height:1.3;border-radius:0 6px 6px 0;color:var(--mu)}
+.tag.a{background:#eef1ee;border-color:#9db3a5;color:var(--mu)}
+.tag.b{background:#fdf7c9;border-color:#e3cf00;color:#5c4900}
+.tag.c{background:#fde9e9;border-color:var(--b-verm);color:#8a1f22}
+.vazio{font-size:.92rem;color:var(--mu);padding:4px 0 8px}
+.resumo{font-size:.9rem;color:var(--tinta);margin-top:12px}
+.passo .btn.sec{margin-top:12px}
+@media(max-width:760px){.linha,.linha.tp{grid-template-columns:1fr 1fr}.tag{grid-column:1/-1}.linha .rem{grid-column:1/-1;justify-self:start}}
+
+/* extrato */
+.folha{background:#fff;border:1px solid var(--linha);border-radius:8px;overflow:hidden;margin-bottom:24px}
+.folha-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 20px;flex-wrap:wrap;padding:22px 26px 16px}
+.folha-topo h2{font-size:2rem;color:var(--mata)}
+.folha-topo h2:focus{outline:none}
+.folha-topo p{color:var(--mu);font-size:.95rem}
+.folha-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:.88rem;color:var(--campo);font-weight:600}
+.ident{display:flex;flex-wrap:wrap;gap:10px 36px;padding:13px 26px;background:var(--v0);border-block:1px solid var(--linha)}
+.ident dt{font-size:.82rem;color:var(--mu)}
+.ident dd{font-weight:600}
+.aviso{margin:16px 26px 0;padding:11px 16px;background:#fffbe3;border:1px solid #e6d98a;border-left:5px solid var(--ouro);border-radius:0 6px 6px 0;color:#4a3d00;font-size:.92rem}
+.aviso p+p{margin-top:5px}
+.hero{position:relative;overflow:hidden;margin:18px 26px 0;padding:22px 26px 26px;border-radius:8px;background:linear-gradient(120deg,var(--mata),#12492c);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--b-verde) 0 33.34%,var(--b-verm) 33.34% 66.67%,var(--b-amar) 66.67%)}
+.hero-l{font-size:.95rem;color:#bfd9c8}
+.hero>div:first-child{min-width:0}
+.hero-d{font:700 clamp(1.9rem,10.5vw,3.8rem)/1.05 var(--fonte-titulo);color:var(--b-amar);font-variant-numeric:tabular-nums;letter-spacing:.5px;white-space:nowrap}
+.hero-s{font-size:.95rem;color:#d6e8dc;margin-top:6px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{padding:10px 16px;border-radius:6px;background:rgba(255,255,255,.1);min-width:158px}
+.chip span{display:block;font-size:.85rem;color:#bfd9c8}
+.chip b{font:600 1.45rem var(--fonte-titulo);font-variant-numeric:tabular-nums}
+.chip.venceu{background:rgba(249,235,35,.16);outline:1px solid var(--b-amar)}
+.blocos{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 26px 8px}
+@media(max-width:820px){.blocos{grid-template-columns:1fr}}
+@media(max-width:640px){.folha-topo{padding:18px 16px 12px}.ident{padding:12px 16px}.aviso{margin:14px 16px 0}.hero{margin:14px 16px 0;padding:18px 18px 22px}.blocos{padding:14px 16px 6px}.det{margin:12px 16px 0}.nota{padding:12px 16px 18px}.copia{width:calc(100% - 32px);margin:0 16px 14px}.chip{min-width:0;flex:1 1 140px}}
+.bloco{border:1px solid var(--linha);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.bloco-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px;border-left:6px solid var(--cor);flex-wrap:wrap}
+.bloco-h h3{font-size:1.5rem;color:var(--tinta)}
+.bloco-h h3 small{font:400 .88rem var(--fonte-texto);color:var(--mu);margin-left:8px}
+.bloco-h span{font-weight:600;font-size:.92rem;color:var(--mu)}
+.bloco.g{--cor:var(--ouro)}.bloco.g .bloco-h{background:#fdf6d4}
+.bloco.m{--cor:var(--campo)}.bloco.m .bloco-h{background:#e5f4ea}
+.bloco-c{padding:2px 16px 12px;flex:1}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:10px 0;border-bottom:1px dashed var(--linha);align-items:baseline}
+.ln small{display:block;font-size:.82rem;color:var(--mu);line-height:1.35;margin-top:1px}
+.ln b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.ln.neg b{color:var(--grena)}
+.ln.pos b{color:#8a6100}
+.ln.tot{border-bottom:0;margin:8px -16px 0;padding:11px 16px;background:var(--v0)}
+.ln.tot b{font-size:1.15rem}
+.bloco-f{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 16px;border-top:1px solid var(--linha);font-weight:600}
+.bloco-f strong{font:700 1.7rem var(--fonte-titulo);font-variant-numeric:tabular-nums}
+.bloco-f small{font-weight:400;font-size:.85rem}
+.bloco.g .bloco-f{background:#fbeeb0;color:#4f3d00}
+.bloco.m .bloco-f{background:#cfe9d9;color:var(--mata)}
+.det{margin:14px 26px 0;border:1px solid var(--linha);border-radius:8px;background:var(--v0)}
+.det summary{cursor:pointer;padding:10px 16px;font-weight:600;color:var(--mata)}
+.tw{overflow-x:auto;padding:0 16px 14px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{background:var(--mata);color:#fff;text-align:left;padding:9px 12px;font-weight:600;white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--linha);background:#fff}
+tr.teto td{background:#fdf6d4;font-weight:700;color:#5c4900}
+.nota{padding:14px 26px 20px;font-size:.82rem;color:var(--mu)}
+.copia{display:block;width:calc(100% - 52px);min-height:150px;margin:0 26px 16px;padding:10px;border:1px solid #9db3a5;border-radius:6px;font:.85rem/1.4 ui-monospace,Consolas,monospace}
+
+/* ferramentas */
+.ft{font:600 1.3rem var(--fonte-titulo);color:var(--mata);margin:4px 0 10px}
+.ft-sep{margin-top:26px;padding-top:20px;border-top:1px solid var(--linha)}
+.ferr-menu{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.ferr-menu button[aria-pressed=true],.ferr-menu button[aria-pressed=true]:hover{background:var(--mata);border-color:var(--mata);color:#fff}
+.dd-r{margin-top:14px;padding:12px 16px;border-left:5px solid var(--campo);background:var(--v0);border-radius:0 6px 6px 0;font-size:1rem}
+.dd-r b{font-size:1.15rem;color:var(--mata)}
+.dd-r small{display:block;color:var(--mu);margin-top:3px;font-size:.85rem}
+.dd-r.e{border-color:var(--b-verm);background:#fdeceb;color:#7d1a1d}
+.dd-r:empty{display:none}
+
+/* linha do tempo */
+.lt{margin:16px 26px 0;padding:14px 18px 8px;border:1px solid var(--linha);border-radius:8px;background:#fff}
+.lt h3{font-size:1.3rem;color:var(--mata);margin-bottom:2px}
+.lt p.sub{font-size:.85rem;color:var(--mu)}
+.lt-pista{position:relative;height:120px;margin:6px 8px 0}
+.lt-trilho{position:absolute;left:0;right:0;top:50px;height:8px;border-radius:4px;background:#dfe6e0}
+.lt-fill{position:absolute;left:0;top:50px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--b-verde),var(--campo))}
+.lt-ano{position:absolute;top:64px;font-size:.75rem;color:var(--mu);transform:translateX(-50%)}
+.lt-ano::before{content:"";position:absolute;left:50%;top:-6px;height:6px;border-left:1px solid #9db3a5}
+.lt-pt{position:absolute;top:44px;width:20px;height:20px;border-radius:50%;border:3px solid #fff;background:var(--cor);box-shadow:0 0 0 1px var(--cor);transform:translateX(-50%)}
+.lt-rot{position:absolute;white-space:nowrap;font-size:.82rem;font-weight:600;padding:3px 8px;border-radius:5px;color:#fff;background:var(--cor)}
+.lt-rot.n0{top:6px}.lt-rot.n1{top:90px}
+.lt-g{--cor:#a67f00}.lt-m{--cor:var(--campo)}.lt-h{--cor:var(--grena)}
+.lt-h.lt-pt{width:3px;height:30px;top:36px;border:0;border-radius:2px;box-shadow:none}
+@media(max-width:640px){.lt{margin-left:16px;margin-right:16px}}
+
+/* material de apoio */
+.apoio-ficha .passo{grid-template-columns:minmax(0,1fr)}
+.apoio-ficha ul,.apoio-ficha ol{padding-left:22px;max-width:75ch}
+.apoio-ficha li{margin-bottom:6px;font-size:.98rem}
+
+/* campos de data: calendário e aviso imediato */
+.dtw{display:flex;gap:6px;align-items:stretch}
+.dtw>input[type=text]{flex:1;min-width:0}
+.dtc{position:relative;flex:none;width:42px;min-height:42px;display:grid;place-items:center;border:1px solid #9db3a5;border-radius:6px;background:#fff;color:var(--mata);overflow:hidden;cursor:pointer;transition:background .15s,border-color .15s}
+.dtc:hover{background:var(--v0);border-color:var(--campo)}
+.dtc svg{pointer-events:none}
+.dtc input{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;opacity:0;cursor:pointer}
+.dtc input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.dt-msg{font-size:.82rem;font-weight:600;color:#b42318;line-height:1.3}
+.dt-msg:empty{display:none}
+.aps-l{display:grid;grid-template-columns:minmax(120px,150px) minmax(150px,200px) minmax(150px,200px) auto;gap:10px 14px;align-items:start;padding:12px 0;border-bottom:1px dashed var(--linha)}
+.passo .aps-l .btn.rem{margin-top:27px}
+.aps-l label{min-width:0}
+@media(max-width:760px){.aps-l{grid-template-columns:1fr 1fr}.aps-l label:first-child{grid-column:1/-1}.passo .aps-l .btn.rem{margin-top:4px;grid-column:1/-1;justify-self:start}}
+input.inv{border-color:#b42318}
+input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
+.linha{align-items:start}
+.passo .linha .btn.rem{margin-top:27px}
+@media(max-width:760px){.passo .linha .btn.rem{margin-top:4px}}
+
+/* rodapé */
+.rodape{max-width:1040px;margin:0 auto;padding:6px 20px 32px;font-size:.85rem;color:var(--mu);display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* impressão: só o extrato, em tons que gastam pouca tinta */
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff}
+  .abas,.folha-acoes,#form,.rodape,.copia{display:none!important}
+  .topo{background:#fff;color:var(--tinta);border-bottom:2px solid var(--mata)}
+  .topo h1{color:var(--mata)}.topo p{color:var(--mu)}
+  .folha{border:0;margin:0}
+  .faixa,.hero::after,.bloco-h,.bloco-f,.ln.tot,.chip,.tag,.lt-fill,.lt-pt,.lt-rot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hero{background:#fff;color:var(--tinta);border:2px solid var(--mata)}
+  .hero-l,.hero-s{color:var(--mu)}
+  .hero-d{color:var(--mata)}
+  .chip{background:var(--v0);border:1px solid var(--linha)}
+  .chip span{color:var(--mu)}
+  .chip.venceu{background:#fdf6d4;outline:0;border-color:var(--ouro)}
+  .hero,.bloco,.ident,.aviso{break-inside:avoid}
+  /* cabe em uma folha A4: blocos lado a lado e margens menores */
+  .wrap{padding:0}
+  .topo-in{padding-top:8px;padding-bottom:10px}
+  .abas,#calc>#form{display:none!important}
+  .folha-topo{padding:12px 0 8px}
+  .folha-topo h2{font-size:1.6rem}
+  .ident{padding:8px 12px}
+  .aviso{margin:10px 0 0}
+  .lt{margin:8px 0 0;break-inside:avoid}
+  .hero{margin:12px 0 0;padding:14px 18px 18px}
+  .hero-d{font-size:2.8rem}
+  .blocos{grid-template-columns:1fr 1fr;gap:12px;padding:12px 0 4px}
+  .bloco-h{padding:8px 12px}
+  .bloco-h h3{font-size:1.3rem}
+  .bloco-c{padding:0 12px 6px}
+  .ln{padding:7px 0}
+  .bloco-f{padding:8px 12px}
+  .det{margin:10px 0 0}
+  .nota{padding:8px 0 0}
+  .logo{width:44px}
+  .hero{margin-top:8px;padding:10px 16px 14px}
+  .hero-d{font-size:2.4rem}
+  .ln{padding:5px 0}
+  .det{break-inside:avoid}
+  .det summary{padding:7px 14px}
+  .tw{padding:0 12px 10px}
+  table{font-size:.82rem}
+  th,td{padding:5px 10px}
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap topo-in">
+    <img id="logo" class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQQAAAEPCAYAAACkz7rJAADmvElEQVR42uy9d7xuV1Xu/x1zzrXetvvZ5fSSk5z0hIQkpFCDNEG9il2vClzBK2Ku3p9eFURRwIYKevHaFZDLxQYIEaUZSkgvJ72dJKe3fXZ/21pzzvH7Y613l1OSAIEUz/x8dvbJu993rfWuNeeYYzzjGc8QTo5n1FBVASj+I0/4Y0/iJcgTPqP0zqwrLkBE9OSTfHoOOXkLnmYL/bEX+YkXkghG5NjPq+JDqABDT8Lznk2MbS/NHDnmwlSVqPHrm3t6zDtOGo6TBuHZvOqRxTuux9x9PfbhyIoHFTQmQF+xNIFds3BkWneH/Y075w5ccLg5PTQ1Na3NzgLNLKfZaTLTbSl1e2aSps8LqFUpdusoEIkE1fLkgWIZG1QEMWAAJw4RwVjRPMtvabe7d1gDFktiLdZaRm2DoWqD4VqDseExmRgY33dxbcud/UMVD4MwOAgbV3zPeSsmrDAkx1/7stLTWHbP9KTBOGkQnmH3VrW0AHLi3V2AxCZ0fVajWIP68I3b1997eM9pUwtTpotnPmuzf+qQLoTuuS3fvWg2Nk0zZHRsJEtUM9EGyLmq+YCPUbEGb4UgSiSihmqw4jCCGiGa4pqMFstQywtRVdQcNS1Kl18UJOAN0jEAsfA+CIpRxSAkGComESdyICfcG0W8i0KNhAFboYGjSpLXtPLVQVt/cFVl0I5UG1qvOBrVhoz3jR96/tnPv5dhPBBS6zo+hseLeaR3jWUIddJInDQIT727L73beZzFL0BUNYAr/1a75rOf3XbngfsGdi9M582YrddUXnSkNV+f9O3oCZvzGM9u2Y5kFSV3hswEcmLDJLaqRlBjUAMiSjCRICWmUF6CSrHrCuXC723BenyfXHrbsICoLG7BoksfCLYMa4q3LU6eKFKeD4haWkNByvNLBEJxSBMFQmwJ0nYY0iBUPKS5mKpWDthottclydc0hmeqmGtcsJNrGqNmQ21YzhnbMPvcF77wAaBbnj4/AR6xZCSKG3LSSJw0CN/MxS/HC58BSIvdXoDqkbt3brlz393163bdnRw03cv2tudOWaAbWjEbaMbOxW26Ix2nsVUJNTWMiDOINURRooGILOKGghJMcQEaLcUuHVcsTBW76Hyb3mUpqAkISLG4ly48Sm/JrpwIy5eYrIhp4tL3lWU+vJrCAgmLx1MUE3XxfVGKK1UBMbGwP3HpfIrBqGIBDaA+IMqkCdLty5zUMyd1cZN1k95YDbY5ZKp2Y330wc3pyPXnrDklrh3ZuLD5wm2PAN1Kkmrm8+POc1U9CWqeNAjfCJovx431nbE4sbR913Ggs/7LO2+qPzp72Dwwt+eSu2cfPWU2dvrbxl8xp93hVuyKt0zkCfVoACt4s7TVClAE87IicSAqaLnAey8bRJZeNWhhKgrnINry8pQlh0BB7FGbZ7EwrYYTTgjVo14UINol07BsTQkBWfTaF/2C8tyluyKFx4AqoqIqLB5j0VCV/68ii84KIqBKECGK4ryhkoH1YPPYtEYONjSl6s1kPdqvjpv+5gXjpz1wamX9LdvWrPHnXXzx/lpSmYsoxzUSWnpSJ43ESYPwmKDfsp3fisGKwYihvbs79rkdn+u/rbv3/P0zh0/dm8327e5MveCINMfa5ETiOm/jcBDwTlALTgQTFRPRHqiHFsAeFG60iEhcXPyCUUGJqNEitu9tzFLsyFEEiwFRjEQwSizNRRE5CFFBiJS2DVGDUC7MKBC1XLayGAagoKLE5aFHiTBKaSgKh6DY/SOKjVr+rYjjFS0WuQgxlgimKqoRIz2TJfTWoOkZPrFlmNK7/aqyDD1UiQhm0T55a4roJkRsUIwHE4QkcMSp7B8IlXxUGzdsrY8/vKE2OnfWwKbrX7nlssn6tlWHU5Nkgbg8IyJHgb160iD8Z3T9OXYCJGLJou9ngdrhgzsG//Gh6y++fW533/44V5n0zecf6s5uzo1fn5swoRIlODUYUCOgggR0MWxVBWPKRVcsh2JnLPdRLTyBKOUiM+VmKYCxGDFFDB5BY7m/h4jmOZIpkguxK5ApJmZIUDTLIVAYIQ9JN0IIoB4DGBMRFBPA9nZIXZoMoYwCRAQxSzu+JxKNIVqLWgsmIVhD1xpIBHEG70Ad4AQSMM4giSDWQeJQYzBWF7GJIk2pxXcv/y3ooilAwMaAYIhiUUwP0cRpsZwVIZoeOCogIkYFVcXmigs2uBA7qdodw9QnR9O+r6yL/XvPHdo49f1nvPSW1advmgWmjSxHTJaQh/9MHoT8pzN+R6WrpHDD8Rodhxj92COfOe/mw/evvndu3xVTvrllzjcbcyY7s2l8PbfgrVacEVyM+NKjNahqLHZfFUOUIEIsY24BtaAWNREjWuzyUkx8QzHJTQR8gEyJWSC2MiqzAWllSMdjOwHTjVgfSPKcmhUqztOf5Iz0Q18tULfQX02oVSKJ5DTSQKPiqDqLiOKckjpIKxbrwFmwVo5Jcorqikxf1Ij3ER8E75VurnQ85GrIo9LMPZ08kkVHJ7MsdIV2LjR9ypFmYKHrWAgpC1Hx1hArhuAsoZaSNxyxv0asJZjUIEZRC2ILq1h4VGHRpZJoCo9KlWhi6TmY8rFGjC4meIqUjURRIwQK74SgmNz4ijeh5u1s3VTvH6F2cLXr++Jlq8/a892nXn73+q1b96TWtfMYjp8C5dnrQcizPgQ4jgdQ4gOVqb17x/75vq+ecffszvSBhf3POeTnLltI8vNmJBvpRF+n4gQDVuMihlZsPGVsoU4MxfatKBqLuN70tv5yUmOK30kWoeOhrehCQJuR2Pak+TzVPKM/eAZDRn+I9DtLXyUw0IDBmjI8EBmseVYNV2k0YHgoYWhIqKSees1QSQ1qPdZQGB1KQE8imHJXFZaQvKMARvQJzAoFpAQQFz8vlLcAxBSZyCjEKOS5pd3xdDNhYQGmpnKaLTgwA7NtmG56FtqOmY7QDoYjUmFeLC1gVhI6tkpuq8RaDakbTC2iNSGmliCWKAETIs4bTIgEIsEU31dUMBS/g/QioVhAElJaPynCJs0VE0y7T6utQdJ718nArafUJ758zvjm5iu3XLJr48aNOyo26WTRH5tWfpZ5DvKsM3Cqyym9BQAohjwGA/R//D8+furnZh947r7u7EWPtqfWzWnrOQuSVUISG2pjNRrBqmBjAYEFU8TcRsFGiCISBIIoVhURRQzlbuaIlLFsR0jmFDPbhbkWppVRXfDUfIcB12Z11TMxoKweqbB6lTCxKmH1Khjs79LXCNSqUEkhSUqX2ymYUCzy6IuJHCMhQiQQY8SUWEHhbpeuvgoioUj5lUh/b0WERRDvxJmF5SOUQZZoz+UvzhIxRANGizRo7+xGQsGgNA6MQ6xZAiaihSCoT+hmhm43p9ONNDsw07YcnnEcPGLYP9Vl/3TkwJxyKEuYMjVmKjW6tQStVaBeIfRBrBqMqxY4ifFAJMZYWnDBloSLaJRoClTGKEiJIagRiWKQaLB5jDaYmb7o4qhrPLShNnbr1srEl7574ry7Lrnk+Q8DXSMS9VjvQU8ahKcDFnCUAUiMJbEJzcn2qn+56dPrrpu5d/1d8/uu2M/cmnmTXTKnnQ15wkCwihGwJaJPFI3lpDeldxHKCR57iJqAtQanRaAdvMEveNxcTjLVJp1vUu92aWjGqMtYW8/YsgrWrjKMj1rGRyuMrRJGhjy1Ro6t9LbXMs4PEBCCFnk5VS1z++V3VFPCamXc3aMQK2Xg30s86vHZf9LLXhT8BDmOQYhijqIEluBnaQR6TkHBvtAVzMoe+0BY4jOoRHpEiEgPM1EMBSBahFAF9dou965IAEPMLa2mMDfrmDxi2DeZc3imzc5Zy55Zy/6FCgd8H1NOyKuOzkCV2Khh6ilULeoiKgGNvoB0oi2Np5TpUO05f4UhES3CjALXxORCNdipUa0+NGQbt55eX7vnxePnfOWHz/yOBxllvxWjcXkU+gzOXMizJRuQWkfX59WDdz6w9sP7vnrB9qmd59zb3LO1Rf7cWdcZ6ri4OjhrsAanEWLUXm5cSqZdkEREc0QDUSyIRWzESoFYaaZoM2KnOyQzC6RzbRpZhwkDmxqwcThj40Rk05hlfALGxpT+AaFSjUgSegl2NARiiMRo0NjbqWXZil3ulvfinliEIyhGDZhYZBjKTVfELAKBy+sbypW86Bks5RBNaQXi0SyEpfSihPKzuhQiKAW6uez2a9Ri9y09FB+lMDqxl20IZQaiMGXR2DJFWXyHnrehJKXN9T0mA6oWYxRrItYIYi1gC+MXUrrdyOx84PA07JkU9h7K2D2VsnvasXfeso+UqWqK768Th1K0r4pUKuAU0UCIIDGiEaIBS4HzeIwWWZnCK4tiJYjBBCXJYtan6f5x07f9tP71N1w8tO2rrz/lxQ/UN44eSK2Ly7CHZ5znIM9AI3A0FjD6ha9+4bSP77nxggdahzcciQvPP2Cap3acH8dGUZsQy1x9JagKgjeC4AU1BBJEI1ZyjCSoDcV68Amm5bGzGTqVUZltM9xsMRbbbOnL2TImbNqQsHWzsnGiy8ggJLWk4CJKlxBzNCiamxJFz3EYiI6ARbDlggxL1ODeOjWKNVrG/gq2B6EXiyr3ljxYfO7IM0MIjm6mZO2cLBOyYGh3Iq1OpJMrJlg0CHnuCT6Q50oIig8WjUXqUDBFWtAITiIiEeuExFlcYnGpRa2AC1RspFE1NKoG5yI2ESo1QzUVUpdRSTxJIoj1WAtSGgDKTAIhFF5PcAQtvCDVUHoTlogr6ikkYgmEkgkJxeek9M6EiDElbmItmErhVYRIqx2ZmbHsPgQP7TI8vC+w44hhd8dx0FWZrdXIB6vIYA2pJ4RKSjSCxBxiRNUU4Yf28hqiIgElJ4qIGohBsVHyvjzZMyGNeyaSkeueM7Rp30+d/eob1mzatMcZOxd6xlORZ4LXIM8QUFB7LmnUaJhl6P/e9A9nffHgvRc+5CdfOBnmzpki29ROYxoTMZYeqCZa5OINoiwRerRYaGoiYk2xUH0kdAIyk2EOZzRmW0z4eTbVc7aNKtvWw6nrYfVqGFwFtYaQGCHGDB8yNBZ5waiKxKSI2xGWGMtg8IgJqC3WurEOkaSkNhtiMOSZ0OlAuxWYnrfMzyuz056F+Qpzs5FOG5ozSrfloaX4ZkRyi3QV6YL1FhcMkoPx4NSQFFA8EkGwFNlNIVEtw4aV7pY3ZjEVqD2XXwp6dBDFm0BIIDolOiW3AqlBKxFNA6ZuMHVLUlP6BlLqjUjfYKTeiAwOJdQHI30Dhr6GUKsGaik4GwvMgYhqLByXENGgxChLRCsjy+hZ5T4RTXn1nigexGKwOBsKQ2EdMU9ozhuOTEX2HlYe2hO5b7/hwcmE3Z2EKZvQXtWHX5Ui/VVMpUJwObkGNBT3zomWgYVFRYvwUlREIcaIxhAbIZlfzcBDp6Sjt140fNo//8Jp33sbp/QdMSJeTzCvTxqEr8EIlJ6ABQb/5lN/d/a10w9dcHdr7wsPJ91zFmy2OXNaMU5KMg8YVfVGUazYYMB2CARUUyjqe7DWYALElsCRDDc1T2NhjvV5xsZaxjlrcs7cLJy2xTCxWujr8xjrAV9sbkERH4rUl1iimBURu5BgTMSYgOvl5CUh+irdLLLQhvl5w8ysMHkkZ/YwzE3mzE8q7emE1oyQzYNpB1wG9Q4MBMNATKjjqKPUjKUiQg2hIoYKIFZJpEhkWtGCEEXBb1jkPIhZTCv2gAM5Wr4g9tiMior0KMugQkQK44WQF1k80IjXSA5kUenGSK5KJwoLGlgwOXMmMp8oXavklUisgatDOgy1oUjfiKNvXBkYNQyOCgPDkZE+YaBWoVENiPUFqOq7aIDoi3ArEgFfGAgp7rPQwaiF4IiiqPgiXLEgrqjQFHVo5pifFXbv99z3aODuR4R7DzkeySpMVup0BmqE0X78cBWtR0Q85A6NEcVjMNhYUE5zK1j1gkQCBnKlEZNHR0P17rNqa75y5erzb379i197JzAlIvlxQHA9aRCOnx3Q0ggYYPgfPvexMz9z5M6LHugevmJfNnN+0/r1eYWa2liSWURNydw3itioRBECJXBkO4hzSKgQ8xxdaJIe7tCYnGV1c4HThz3nbXGcuclw2lqYGIPqgAfricET80j0PaacIxqD1YjVLl4ihhRrLNaWtYo4NCidPGG+ZZiZFvbtg317cw7t98wfCmSHDGbO4VqWShYZ7gh1hQGTMIijXxx1a2igVIxgTcl2LGk4vdulJVupV7GoqkdRLszyYoGSiaiLOGQ4zgyQHuRQhlnawzRKVL5HmZaSHFSg9bKM4t3TZCi5FiWVOYoFFfJY8Bc6GmmpZy7mzMdIKwjTSWDeKVkidOo5nYEOdsRQH4fRiZQ1axLWrLOMjXv6+nNqFUPiPIYcNIdgCMHgoxbAqIBIKGHOwjgUnpIpswuemBgqNkFMFc0Nc/PC3gPw4O6cux4O3LpTeajbT7NviGy0SjZeJfYnOAtET0YkqmDVYVRVpWBNxPL0qVc016yu9sCWZHT7GX3rb/iOkYs++aoXvPTBikvaWfAcp7D7P6lBOAoXcMaSz/ixf7vjc6d+avctl93Z3HvJtM5fdDhprmlWpZ6KKXa8qLqstkaMCsFosVshJfhUUnXnPLK/S+3wPKvDHKcMZJy7KuesjVVO3wQbNkKtrw108R40BIIKUV2RQhMlqsFpwBARKxhrixSaSQk+ZXoeDhzKOLDXcnA/HDiY0zqo6EFFDgfcXELD11ilhkFrGXaGUREGTaQKJGpLWk1cBPpi7IU25bIrKcXHdahKYRQT4hKZR5fVYOjSAtVlPARZBBpXzsQoK7kKIrYwucvOv8hC0IKFGZeXNfWwgkWacVzhhvTIYEivdkMWjY2okik0xTIVhSmvTJIxp5558Sw0PGE0kqwCNw5DE47xNSmr1ykTE4GJUaFeKa89ZsSYEXwkRFd+ByEaW2IDi3eDGAPRCBWjuJKFCY6pIwmPPBJ4YEfGHXsN22drPNx1tPr6iKuH8eM1YjWCemKIiC8IatFEVEStgoqRKBGNEZtrd1Rr2zfY4Vsu6z/1yz929rfduXXrmQ+JSOfp4DXIU2yItOQIVHbcc8/GD917zdnXTj3w2t1m6rJZ212TV0wdoxRJHVNGvqGcUw6JsVhGxhCTwn13HYeZ7iJHZhicnWNtp83ZAx0uPD1y2dl1Nq+xVPpySLsQMnym+NJFFhGsFpOkQJwDqQVSV4B5uWV+ocrkEcuB/V0O7jTs3dFh345AdiSh1hTGvWVttEyYKmM4hoxQTSiQcnpofMEXkhiL3WR5RVEvuVAuMnq1ByvEUop0qRz1+JbbC102nyJgo+DEgI1YCmxBKLgJsliF2Cvm0vKjhaEKGmgGTxZKn6OsY0ANJhqiicsqv4sKTCtCxBBKOjIrNE4Kz0F0OXVcCRT3XzTHO0ctOBKNeLfk9bViYN5D2wsH6bA3evY5y2Td44dajKx1rNuWsHqjYd36CuMTnlUDnkZFQLpAjg8K3qDREk1ExKISiRJwQSAaghTYSWoEm1ggIeRVpqeVex7M+eodXbbvqvBw3s+hoSrNsQHsaB2tWXwSCbGoryjxGpVoCJITHIImpN0MFzkyJkM7n1vf/K/ff8qLPv7yC59/d2qTTh790Z6zPvsMgqost3pVm9CeySbec80HXnBjc8clO5sHrzjI/NZWGieyFCreIKLqezuKGtGSeacUeeVgLWISkk7EHepQOTjP8Owsp7gFLtyYcNE2y1kbImvXBKQvEugQ8i7qLYEUFYNVxRAWF5EVg3PFDtHqJMzOGPbvNzy8o82jD3imdxnksFBZgJF2yproWOssw9YyYCz1EqyL6ovrVCWWpiwqZVlzb5EuljCWxVPgjMGJwRkpiUQsyzAsPbJuCLRCwMeIKbGCE40cz5BN+esDh/jo5CFq1qBRcWiR75Ai2rEilEm94piqbFDhgsF+njuyig2NfpohMBc9ldKARRsx0RaLu3xWuRY4QlWERpJQNWaRa1BQoZU8RvJYKDb1jIb2vIsomGjACNH4kidiVlg7Z6UMCwyRwHxUZgIcyiL7tM2BNGemLmQjnuoaz5pNFbaeXmH9Fsf4eJdVfb5w+zUSswyvnoBgNMUiqPFELBIFyIll6VniLM7VISTMTSkP7wvccr/hpnsD98xWOFCt0xofRCeGoC8hui5ZiJgYseoQTTRIKLK7RboEk5u8n8pdpyTD1zyvvvmmqy787pvH1q/fJyLNZRQP/Vb4C/JNP/6y6jGLwWuoXHfzzed/6JHPPe/25u4r9sf5l7ScHwtJELFAjOqiw5soiCknghAJiHjECtGkaEeoHW7h9k3TmJ7nnMEWLzndcuGpwtbNMLQqoq6NySI+t+QImFh4GyrYciG5JEVcMbGa3jI7DQ89GLj3XsOeBz3tvV0GDztGWo71vs5qk7LKKf1OaaggWKIqoYDYUCI5FlO6wT1OQa/Kr3fT+53DmkKuLPeepve0fWAm63Ko0+Fwp82hbsbBEJhDyQQswrAYJkR4ztAg54ysYjCt0PI5zRBwJ9Bj9KqMVWu8/rZbCG94PT/6Pd/D3MI8ihC8x8dICIEQAr783e12mWsusG/Xbnbdcw87b72Vi1ttrtq0mecMDXGk2y12+eVMRlUGneNz01P82M5H2Fxv0NfpMmEtw9YwIsIa61idVlhTr7O6VqM/SWgkCXXnCl6CSmGSInQ1px1z8rIisscWVRG8FMVbPUNuSuDUWMVQIVdhTpVJjewJyv7Q4WDSZboRCKsjI5ss27YJZ59ZYdN6oX/QY9MMQkDzQO4jaFp4DzaUlZpFwVQggFqcEZI0gFToLKTs3Gu5+4HAV+8I3LzHsqs+SGvjIGFtP6ZfECI+F1Q7BceFRIWIUyO5iUQfaORmcjWDD5/fv/lLrz/lxR+7/ILLbxOR9reKLi3fCmwgtQndg9n6993+kYu/sO/2ix7NJl99OGmf0UnyirEWo6IxFoi2EUQIaHQIAVMaAZUU20nIj8yT7Guxud3k3MYCF67PuPCshNO3VekfmkfpELtCzA3exLIcOBLVY9XgrMM4BZcQ8wq7DygP74Q9OwKHHwjMPxLR/YaxrmOrVlmfVFiVQh3BaSBoIEZbUIfxBXlGDCKWHtOtSNMdtastu+FdVf7u0EHun5nhUJYxBTSrFbSvj2p/P2lfH+nQEPXRUcZXr2ZsfJzB/n4iMD09za4dO5i8/36m772Xy6Pypo2bOHtwkKksKyG/4xiEWo3X3XgDz/vT9/NTP/66r/mR7ti5k7/5yP/lH97/J/x45vnF005jNsuWvJhFw1Pljx98kE+/5EW897d/mwcfeojDk5PsPXiAPXv3sX/3bpqHDtGdmSGbnaUzN0d1oclICKxOE8ZtwnjiGLOODf19bOkfZNCaZRjFsjLtowQbIqUHqRYBHLFIFRqDYslVmIyBnUF5NER2mi5z9Yx0Q2TVloRNp1k2bxFO2WCZGFOwcxByOj5BgilAXRsWy9CjCl4tqgFnI5XEgHFk3QqP7lRu2g63PgB3ThselgGa61ah62tIA7x6oio2FsIwuUFVLEk0BdKTBz8a6w+em669+gc2Xf6x77381bcbMS1dqqKVb0YoId8kGnEvU5AeeXDP+G9v//sX39ba830P6uRlTZONaBqtQXFRNDdCFCsuFhoAXkDVI+IQV+zkTHVxB9oMHzrCWXael58Nl19o2LAh0tdnIAY0b+EjBGNLPYBQunuCdQGTWtAqM/NV9ux3PHRvl7tvyjn8EAwcETZ1LVu0ymqXMmotqShWO0j0oAZVQxBDMGVcqJBbU4QZoXCzVfQxb6lSZAsWcs/F99/Lj771l3nOGWfSPzjI2okJBvr6GOjrY7C/n0qaPua9zrxn+z338Dcf+hD/8eEP81ofeOtp2/Ah0I0Re/RCrdX4sRtu4Ll//F7e8ob/hvcea+1iCXII4biKzyKCsxYxhZnZ8eij/ODrXsfl27fzvnPOY7LTWTxXzyD8yl13oj/3P/itX/3VE15/s91menaWuWaTg4cPc/DgQQ4cPMiju3eza/du2lNTPHDXXbxiockfn7aN6Txf8Z2eyK60HAI1sWRHGo8zimhCVxyzGtkbPQ8Hz4PiOVzJYHWHdWcbnvOcOlvPSFkzFhiqtQqQMihZLGFRI4vZloLMmRAJIB2qroLYOnnbsH+/5fpbI5++tcudM5bpkTV0Nk3AeIqvBnxZtm7UFliZBFyMRc2MlzBE9YEz04lPvbzvjI//7KtfdzcwV3oJTzrGIE+2ISj1A+tfuO1Lz/nQA//xHbe2dl54RBYubKcyqlZwKFKQxQmmcKQNBdc9SoDE4YKDZhuzt8vQ/nnOSo9w2Sk5l55V46xtwtCqFho7hMzgoxRgkALqCBiMKdh0pFWykHLwsOOhe+H+O3P2PNDG7IyMTKVsjP1sSSuss5G+sgYgaMRrWbajBWpvegz93uslCl9m+Uv0XI6vpryiqrDwglKEl91/Dx+6405O3bjhuPc0hKJgiWXpxF4vBhHBObf43oceeYQ3/dzP0b36av7lootJtfBCzFEG4Yevv47L/+T9/Mwb3oD3fsUxHmv0jEUIgSRJaLVaXP7SK/mpXXt50ymnMNnt4kQWDcJP3HIzF7z3D3nLG95ACAFTGpMYC0zFlmrNjzd+9fd+j4Nv/zX+/JLncbjdPmFI9LU0p1DVsnajKDk3JhQSFFboGOFItDzqYWeny07XYmEsUt0kbDrbcu45hlNPdYytCjjXgaxNyMHHpChqNYVUXJCICUWBnLdKJQFJUubnajx8X+Ta7TlfegjuaVaZXT1KvnkYHRbQQB4h9MIjQYtKb8HkMTTU3bdJB29/2aqzv/i2l77536sDlV1dnz2pFGn3ZIQGIqLVpEI762z8q8/+v9O+58O//Ir78gOvmZL2Nl/HltV1WhBbnJgSTJGi0gV1oQDzugn+QJPKgWm2zLe4Yiznpa+E8881jAwnYNv4zNOd9+CUQoGvyCmLGJK0SAU2uym7dufsuC9yz+1d9t4TqB4wnNaxvMoOsc4mDNWgopGgOV6Fjq4UPy8Wn1kJhyyC4uaoaqHHMLEix0AqqbU0sowHdjzIlnVriTEuLhApF/xjLZrlO3qMkVO3bOHzH/84b7jqKl79J/+Hz1x08aKi8vKzR2Fxp1+mL8gtN9/MP159NVqpFBkCa2nUapy1bRsvveIK+hoNVJUkSfDeU6/X+Ys//TN+7EUv5jtbLfrTlDwW4ZmqciB4JlavxhizaAAoj3siw9czfouGxzmO7NvHpmqVlXpu39ju1/OCFKVX2eqB6BUjympgnbVc0VejTY1Ds/DALZ4Hbm7yD7U2Ml5l3Xlw5iUpZ22rsGGVUKkqqm3yvKBWO4lE4whGMESyTPDdDmnS4fwLU86/sMqPTgu339Pic9fv5Pqb97Oj0cf8utWkE3ViLZCHiAcxsSDbicM2JZx9t06f/dD0V179b/901/f80j+/959+/fk/8Zna+NCujmRPSlbCfQOGoNhEVYX97U2/e9uHX/adH/yf33OHP3TubCWbcFVJkijYWJQcRBvF4RGNeBWCBExaINtm2iE751l9eB/PGejy4nMdLzhP2LwxRys5We5p52Bzg1WL2Ao5HqsZVZeAa9DNlft3CrffZnjwpjbNBwONQw1OCw1e5oTVSU69UqSafMxQhXa54OVbmG5RLRiEYy7h4KHDi4ukt4uqKt0sY67ZZGpmhiNTU+w7eJD5VouRwUHOOX0bWzduwlpLCAHn3KJx+Kv3vY//Mj3FVR/7BH99wYUc7nSWdlWFHEGcXTRUPUP02S9+kU/8+q/zmvEJ5rMMK8IREb6U5/zKhvX81u+9h+/89lcRYyzO5z0Xn38+Z7zm1fz95z7PVdtOL0IHY2jlOXOVKmvXrDnG8Nx9991MN5uMj4+zamSE/nqd1LkTGr4jhw5yab1BjPqkP58irIzkEpESBC6rJQjq0QgpnnWibKgkXKmDTMVBHtrX5cGdXa67usvnJzwjZySc81zLBec3WLcuklRyvO8WilallqQVMLaAnLvdHNGMan/khc+vcvllKbt2OW65tcO/3Xk/NzxQYXbVGOmGQfLRhGBB81hq3AVFHN3EDt0fZl+5c+qLl/7H1Xe89uc/8Xv/9K7LfvKzDNd2LQMc5evhMbivCywsDUH7kf0b/+c///7Lbp7Z9dqdOnXZbL07aGvgyixe5oygUYSIRIeqwdiM1FliXkN3zdO/a47T8yaXb1jg5S+xnHNGjVpfBw0d2jHHdxwuJjj1ZHiiRCouIU3qtDqW+x6GO++Cu2+bZ+Zuy+ojFS4IQ5zqEkZqngqC+AyvGR2tQCziYZGnhoShgLHCqHPs3b9/afeOEWMMn/vc5/j5n/95TLOJmZtjMCp9GqkjdETY5RzrLr+MX/iFX+DFV1xBCAFr7eIu+6H3/wnPu+VWPr1vH982sZq5PFs6B2DMsYsvOsf3jI7xzvOfA+1OsVo04lX5t/37eNMPfD+br7+e884+u9jJS0/g27/9VXz+45/gqnIHt0DTe/xAP6uGhhZ3/J5BeOvb387D//pphkaGaddquJERRsbHGR0fZ2TNasbXrmPN6tWsHh9n45o17Hj0UVbXaoRvWr5tqWC7NxukF/6JEtRhgqI+kLk2fUa41ApXSB/zUmf3pHDvF4Tbr1ngCxNzjJ/lOOfCKuef69i4PpDUIjHPyXwGPkVIMcYTTRdClW4u4KbYsMlxyuZ+XvUquOvuwGev38eXb9/FjnSAzqaNxDUNtJKThyDWe4SguTO0E4builOv3HH4q5d9+ZP3Xnf5wJn/pFOt5YZBltWoPokG4ShDMP3II5ve/JHfefnNrUdeu8/MX9quhcFohdRbtbnijYq3SEG1DUg0OEkJzuBbjnTXNGv37uI5tSYvuzDlhRcpa9YYTNIi607TbTmsGFKxWAmFYpGBRqWG+gq79inbb4fbvuqZuT+wdsryvDDG6a7CcBpx5KjvELuRKAlRHN4YRCLGZCUh5ikkaYqhX4T9hw6twAgAjrTbNB58kL8/4yyS4VH6nKVqLVYMXiNTWcanb76V//ayl3HVe9/LW974xkVjEkKgv7+ft/zSL/Hen3wjL1+9mp5qcYFfULDwjnbbc0/Le3y7vcKriKq8ZtNmXnvoEB/8+4/ynnf8Rql5WCz0M884k7+KkW4IpZaBMJd1qfT1MTI4yNGt6fbv28d716zh4onV7J2fZ2ZugenJI+y96RZ2tVs8GgK3JgmtNKXrHHFhgXVbt5KdAPB8ckyCWSSELQ/5pNRpzI1g1ZJGRWMBemcEHIHTBc6sWVrSz6HJPu77fMY917T5yljGyJkJF15e56znwJoJpaJdNO/QJUPVkmpZVat1TNvTMQu4RLn0ogqXPqfGnv0p/3Fdm3+97R5ue7BOc/163IZBfF9GoCXWWzRWVARaNT94p0698tHp6y+79l/uu/7Vay/+R1X9hIgclq8xXem+FkOw/557Nv3MP/z2y25YePi1e6V5WbsRB51EElX10RDFSjSgWtA0iZHUOIw1yOQ86SMLrJ0+xPPXL/Adr61xwTmGvsE2mW/SzgXrEywVgovEmJMQSSs1glY4OJNyz/WRW7/UZO92w6rDCRfElLNcg1WpwdBG4gLqLbkYClA5xapCWYhS5LIVFXmqC7gYEcOuyckVaD7AurVrGRwaZqJeox2VXJUshJLHB1Vned3WrTx/bIyXvfnNbNqwge981asWwTtV5Ye+67v4s3e9izunpjh9aIh57xe9k0WsYnlaMnicyIqfonYQfJ5z7sAA1+4/cEwcXq1UyJMEX8b/ibXsa7dhcICR0kPofbf5Vos4Pc1gpYozhrX9/Ww2pjxfQUIqQQWyEGjmnhZKzVqyGB+TePWkxA8rlbZKGYmevPzS67EU0jXqCm6IV1LNWG8CmysJL5EB9s5EHvhixm1fXuBzE5G1FzgueWGNM852jAx5rEZ8p0OIYEgJLhZVsFqjnQVEjrB6XY3/+gNVvucVhhtv7/JP197FV7/Uz9TEBPkpA/gRB9GL5gHUKRaa/WHwznD4FXv2fP6Sr3zgrgs+8sWPffgHX/hfbheRVvnMHtcwuMczBNWkwr777930ho+84+W3tXa+9rBtX9quMahWsQE1UfBipaiMyxcpwJWyBNUf7FJ7YDfPkSO8+oyEy14bOXNbHZt6uj6j2/RYTagYi9dCRKRSUSTtZ75b5Z5b29z0lS77tgfqu2BL3scrTJX1qZCi5CEQvS8ARjHEUjTURFcIiMRQ9hApxE4XdXv0qXESyiwMaysVPn+gCBmWN2ldPTbGvBGOdLo0ytTj8sWgUTnQanHawADvXrOOX/3VX+XVL385xhRRcIiRoYEBzrz8Mj73yat5zugos94XvQ2QEwJ7UGQJ/PJOTYBLU+6enWV0zeoVmABAp9vF5BlODO3oSUQ40O6Qbj2FSpIQQ1gEMQ9OTtLodtk8Ol4cO0YWSqai6lKKsMe6dM7S32tX8S15MMeZDOoWO1qFkq5te2IwZTF9NIWMfk5CiEo0GesxnOpqvMQ0eOhwl/s/1eGaz3f41FZl07mOKy6tcMb5DaqVFtrtkuVFVgLjiTYCKTFTOrSp1D0veVGVKy7u4857PV+4eRefvi7l/sYI5qxRwqqEXKLgFbxRK5b5ej58Q77rjfc++s9XfnjXdVd/4qv//rHvvOzlty03DCfCF9xx05A9j+CR/Zveef0HX/7K//jt1+5yc5d2+sJgNRpMVPUGLEZUTJmGC4hCakHyCrpvgYmDB9nGHK+8yPPdVyQMrYWMnNCeJ28liDXYssQkSKSaViDWeXSvcNedhlu+1GH6thZnLAzwPUk/myqGWsWDj+QRurIkWW7KIpuezFePDqGlHJhVRSWsrLA5zq7wzZ93gtfIRKVKPjtb6pYuLflVw0O005Rm7hmoVI5dECJURDjS6fBd69bxR3fdyRevv54rr7hiMa2nqpxx3nnc/88fX5lyk+Mj/T5GRtIEV6uxmkJ6nVK67XM7H+VTzvIP3/t9i1hA7xz3338/GxAqzjLjc4wIB7OMoYmJJcNRfubgwYMcOXSIB5OUVdUaA0lCwzkaaVqqIJVU6BjJYqQTAv5bbLP1uI05dDEIX2TbmQKQtL28kSlqQ9QUjFRUaGlEfORMK5xRazBvhIfv89yyPfDBj80zeimc/6KEc87qY+Maj8gCWdcj3hUl6oVAZSGn1+pijee5z7VceFGN735Q+Zd/382nb59kR98wZtMY+ZoEVS8mF7omqqS4Wc3PuL6787T7H/x/r/7k3luu/uqdN33ssnMuuk1EWifyFtyxILjKo7fft/knP/LOl93V3Pm9u+zC81r1OOhESNWoF4uaKCIBg5KLJ5pIRSw+E8yuLuP7dvLCsWle+/IK559uGRyJhLxF3izLGSQpinNCjrUOqVnydpUb7nRc87kZ9t2kbDhY4Qpf59R0mOGGYkIHnxtysaUUlx5VzKMrLNrRKUE9Xl7wiRqD4yzKx3yvnJjm0dvFhysp+UKTuYUFBvv6FnfdgUYfydAQk60OGwb76R4vfi4LsBpJwqkCN27fvmgQTFk3cNrmLdzV4xD08u8n8BBiu81fHDzArutbzGdZmZc3HKlWeXR0lD/8yEe44NxzV2AVIsK/ffrTvHCgf1GsBIUDMbBuw/rF+9S78pG+Pja++MX83MFDZEcmqXe71HJPNcsYyHPWWMemWo01tSpr+wfYWq+TyrdWQeRoXpnIsbPm6HBzMf9RUqd74YUxhTRdjmAz6Ec5P4HnOOGwDnLHlyO3fjXn86u7bHie4cqXr+LsU3Jsn6fbjmjIsBJxMSE6iJLR7XqiNtl8Sh8//98dP7BH+fevTvEPN05y70OD+DPWEEeriBExuScJQX3F2EPSOuNf57efdtNNj7764ns/86lH73rgb04//+x7juctLBqExDp23rh900/91a+9/Da/57WP1BYuzft10GnEUDAKk2jFeYO3EfFFa680EbLMw54FTp06yCtWZ3z3a5WzzkxIa11iO9JteYJLSEwkkKMYas6Ba3BgOuUrX4jcdk2Hzvacrc1BfjRpcEoSaADdkBckG00LUJBS0+9bubN/Led6Au/1qgynKa2ZGWbm5hYNgmpRelsfG+PQQw+TPM6CUIQxhckSnFw+hoeGaJeFQ70nHlkJKvZSnT/0vd/L6vXriwYspZchxrB540Ze+YIX0N/Xt2gMeoSm7ffew52f/BR/sOUU5pexCKdCYOu69cvw0+IcZ555JldffTVBlenZWY7MTLPvwAF27dvPoUOHOLhvH7cePMDkocPceM01/Mv6jZzXXxRTmafjc37cTaTU6xQtZPmIhFBwWYbF8G1Jwouo88jenFv+vsmH/z2n//zIRVdaLrykysRABUKLtkYiKQkOR4aK0M0zMlFWr3e8/odrvOpF8G/XHOEfts9yr1uLnD6MH68QxAtBqQgaq9hdZvaM/c07Tr35qw+f9wt///sf/s3vecvnrTF747INz/XESN720fc8/zu++ju/uKe/+/xQZ1DEYkst+7T4RSCSm7zYMK0jjQG9f4qz56f5zi2eV7/Use00g7Gz5F1L1rIF1905RAIqQtVVCdS4Y0fgumsDD315nvrDCRf6Pi6s1hmvQIwZXZ8wZwoDYBGQUCLC8EyXuS48hAr5nllm5ufZdNR7RkZHmb3vgeJ7P878zVVJ7LFLJvdFTC/L4v4oS0ZgOZB5wQUXcMEFF5zwPLEkHfWMQbfT4U0/9d95c63O+kaDyW635GwqB/OcK8bHj3sMVcUaw+jQEKNDQ5y+ecsx75trNrnykkvo00JoRJ7hjUEK5W6LaLEWghShUIwFj+ZUp2yt9DHVtdzxlSZ3XNfiptMip73IcvkL+9iwKRBjh9iJBHVEqySlKA1ZIOvOMj4Gr/vhEV7xIsMXvriPj92+n5sq/WRnbUIbBlEvvtCc11AVt7Oy8PIPzlx78Z0f2fO5a2+76Y8uPf+5N/f0GHoegpuie8XuRuelvharJkgUtaLGiLeCxojTorWolyLFlB7MWHXbXn7knMgP/pcum9Z3wChZHomZwaF41yITi3gDDlQb3HCL8Pl/Dxy6KbBxOuW73SBnmYRKEujGLh0KIRInGblUAIuJfrFmf3kJ8DN1RKBuHbV2i+m52WNSj2NjYxzqdMo+ice3BKpFX4Y9wMs2bjoG8Nu9bx8DvTSj94v6g8dLO3rvS2DxWLyjF4IYY3DOsWf/fn7oda/jotvv4M3nnceRkrYcgY73HAbWrF17zLGWGyJU8SEsekW9dm7OWg4dOUL30CFWbdy8mL34FjHGnlwP4Wj2qhasRYm2lLQrQkuvQoyBITwvqfRxqfTz6INtbn6gyZ99KmPrlZaXvLTGKZsV7+YJXY+ECiKxqMIUQwegO8fo2siP/GiVl78MPvWZjD/+zP0cvmIjnfUNJPgeD5ZqVG034vC1nR2vffNtf3r2d+2/+M9U9S9EpO0Kr85krenpj05/9g9O+VLzof/aqfmK4tXFIk8bpEhBFcrchTR5ElPiXOC0dZZNZ6a0p+eKbjmukDMLgMQUR0RsYGZ2kD/631Mc/uogz2/XeK2zTNQteEPUNgtStDWzOCIWJZIGBQ2EUjZViDwbRgQSaxhR2Ldv/zF/HxkbY0+nfUK751Xpc44d8/PcU6vxvpe+dJEa3FvYd955JxsQxJglJSQj2OPULzjnHreu4aGdO/n7j3+cD73vffzg/AJvO/dcprvdxWpHK0IreOarVVaPjR3DQdixYwcL3S7jY2OMjoyQnOB8880FGp0O9STBq37rTP83MQS1oZC0D6UalulFFFpwY6wG0IIW7mzOGdZxlgyz+0Dk5g9l/L/PTjF0ecJlL1vFmVszorQIYlBSjEYSIkYNIQs0/QLjEyMMDEAcrMBQDQ3FurFa/EQxkhHVVQ2PMH/WJ3bf/Kq37/+hjwBtVwKJ1IaGHlbVd775X9878/Gpm1/bdJ0trhCkF0whYGkQ1GXk0dKeqMFLT+U3rr6HhTnlh75vlBgPEYmo1LCaF8irVogxp7/W5ZTT+mndIFzS12BDNs9C1+NIUWuxmFIwJCtRbkOUss15TziDZ02jWawxrEkSDh08eMzuPrF2Lddl3VKarGyKorqondjvHLUk4fXbb+M1b30rm9avX3TrrbXk3nPnV77Cb65aReY9RoSoxaNcDir2sgbXXXcdN2/fjiTJ4jFijLTabXbu3cuDt9/O3D33sunQIT60eTMXrdvIZNYp1ZaWqjinsww7NMhAo3EMS/GnfupNHLh9O6Nj4/haDbdqmNG161izfj3r16xhbHSU07dt40s33sgqhJq1zOb5ivLqZ+zzLjX2zTLDI4uCN4Zea21xCliiFtyQNbbLa5MK+6bWcMO/dPj9Ty/wyjfAD39fBZ+1ib0+Hb12GsHRaKR88UvCuz+dMfmCrbT7wGVa9O0oGwpLqa3hCWaiVd/1mokL/5E1/bNHZxlERHaq6q+NfeEvr/vAgS+/Y9p0z0nK3uEqRd2EjQlWBaKnNerRF5zNu//jAVoLbd74ExNkchiXB4xVui4nGo/LBUPgJ360zmcGuvzNe/fzA3GMzS4h+AUQj2qFYCxeHK7XxGNZ+dazsQnlaJpyaPLwMTH92NgYs9YhCnXnqEhB4DG2YNU9MDvLf7tzO0Pf93389tvetmgMerUJV3/hC+j2O7j8ggtY8EXH50KT0awwCL33/+UHPsB1f/ZnXDg4RCcvmJzOwKBLWJ2kvKha4ZLRMTau30AnBA53OysqDxVIjOFgu03/yMgxpKRunjN94AB/PjzC2kqVnbNzTB46zIE77uJgCOzxnhuzjA9bww5VfmhwCFNmUsw3P8T/VsgEnSCOOD6Z2kiOtxavdTTPWZ0Kp5oR+utznHF2H2izuHgTkOAQ8WTaoVJP2PXgAL/1j00OPvc8/EBCpZshImQGvAUXlSSoRlEZ8Y3dP7PpZe98y5U/8mGRojrKHd3KU0RaqvrxkWv7wp89+vl3HpDZc6yoWhUJYgptAANiCzns2VUgLz2H93/xYabyw/z060YZNPNkMSCSYkMkGg8qhOYCr3i1oTZg+PD7DvHtM6NcYlNaUTCimBhRV7Dt/jO0pR4wloeW0Zd7cfbYqhGalQqHF+bZ0+kwl+cc6nS4b36O24Pn3oEBvuvXf513/cqvYErXu+dd5FnGu9/xDn5ubJxEDFFLD4HS2TPHASCt5S1r1/PfzzyTvNMh6S32ZRTmpvdMlipJR5chqyqJMRxod6hu3kSjViuYquX7Dk9Nwcwc60bHGG80mKjXSY1ZIRGnKJn3tGNRQzH7GApQT0vM4EkNKR0OwflAdIH9scJH9BFe9qY6F52jZJ0OYlzZg8+Ta4Qk4cjhBu/8QJf7N5xJvt7SzTMq1ix62C6CjWhmkIFQ2/XfN77snW95wY98qAQUpaBiHYeHICKqqp+quQq/v+Nf37mf2XMaQSJGTOYK0VMbLQ6BXFkYaBNeuZ4/vUZovucwv/SzDWr9LXy7S1UsvtQoj8bQ6rZ44Qv6cfU6n/jd3ciB1ZxfreF9C6eGms8JYp+2D+vJ2jAUmLCW65dTgsu/bxwdY1e1wisP7seMjFAbnWB41Qhja9fx4osv5o9e8QrWldWEPUPQq3z8mbf+CutuvZUfvOgSjnS72F5Dk5JddzyDEHxOK3hit7sIEh69gfZqFU600VoRDnY71EZXLRVrld7Ikelp+vKMvsTRyj2KsnCM8OoSY9N9K+SGn87zq1Ta6iSBLEn4+4UFzn79AN/1qg6+PYeRWtFUGC3EhEyG8Wv5ww9mfNpNwJkVYpaRmgQvgkGLZj1BNXNG0q7Z9f2rnvvOX3jBj3xQRLrLuQjuOMiylr+Dqn6yP+3ntx/82Dt3xclzapFILkYNOA3kFF2HxEPHBaov2crf3ajMvvcgb3/jICMTOa2uJ8Vg1CJ0EBLyVovLLwr0//p6PvS708w9Cs+vpHTzjES/BWWI+tTHIEGV1WnKdIkhiDGLOftTTzmFz3/lK1T7+hgeHKSSJMdkB5brIfRAwbf+1m9x+/v+mKvPv4C55fF3b4GXnP2efuJSijKQlBiRfYyF/3gLbE+es2b9+hViJCLC3gMHqPlA3TpavbqEE51DFeU/+yhSkzZJ+NdWF16Y8xM/INCdAUnK3pYeIcerpZoM81cfavL3h9cQXzRBFjPE1DAxFjwIAfGFMah2rX/1wNn/7/e+/S1/d7Qx4HFCNBGR+IMXfNsn33fhG956WrLmznmCQTI1Cp4EMTkmRgwJRKEtC3Qv28An5FR+7g/n2b97iGq1QhaUTCLBJCCCTxztZptzzzzCG3+jxnXbjvDvrZyKqxJxpWLRiQK+Z357GhEpuAhpBZ2dpZvnxc5d7pouSTh161bWT0zQqFaxxhBDIMsysizDl8VKvVTg/gMH+L7XvY6vvOM3+JfzzicVViD00qPlWsuqwUGstaRpSpqmWGtJrMF+o7dGlSlgbHxiUfTEe0+MkV379lHNMqrOPUvyRN+8XUrLRgPOCTc3M7afMsmP/2yCqzbp6iDRVInGF0V6IafWqHL1Z1P+8OY+sovW0dWIkKBkRTMeU/QxiSL4nPD8+tar/+Kl//ODpXDrMTUN7vGusAwfrn6/dfK/bv3Qr93eevg8mxhbYuVFzRA5aqTQQcgN8ZIRvnIL/MIfP8KvvanKmada2u0uastshQrWOrrtjFM2Bn727aP81e/P80+35ry6OkiSt5BgUZOWXkXEG1uAmc8Cj0HK1OGqagrtFpNTU6wZG1sEB3scA2MKEFCk6HqcHuUlPLxzJx/66Ef5u/e/n5fNzPK3Fz6XqEonhJW7fLnrzuY5n/zSF9k3eZjgA9YYqtUq9+/axQus/bqNrgBaFiu9ZNu2Y9Sepo4cYSTPC7HTp3Hs/lTYAFEIRrBlCimXQA14NFg+s+owP/5zQ2xYs0C7ZQotSAoR2eADlXqVG2+q8Duf6jB7yWnkdcWFQrbNRbsoA2gEIY/h0urGT/31K656m+mv3n2iAif3RJZKGT5c/eHa/zzwg1/6ndfdme37EWdjX4w95r5gotJNhCQXfJaRX9zHdXefwS/9yYP8zptqnHFGh24zx9gKTjIiNcRCu9tizeqDvPntY/yfP+jwD9cc5HvqYwy0A23JsCRF67ReA5FnSbsaHyMjlSo6M02n08EYc3zALwTmFhaYX1hgZn6e3Xv2cOfdd3PNNddw4OZbOHPyCH+7eTNXbNzCdNYt+j0cw7cv8IOX1Op88i1X8e8iZUdlWSyZ3rp5C93gv65bYUToxsgOn/NHf/M33Pvgg6xds4ZVIyNs3bqVu+65m1OfRCm0Z3q4uDgHjJIEi9WiuE8QUs2Ydf18KJ/heT9R4eLzDNmCoJWIiRlRhVw9rmHYt6uP3/y/HR49cxv5qgTNcpwxBC3l8mIgjaodVX92dfXVH3jhVb86MDB6l5YsiCdlKei8Tnzbv/7iL92Z7f5JdbGhRbmXGBWUouON0UKGqpIYzMMtzt6xg9/6kSoXXNym05wnxVH0WvMQU/IYsBWl2xrgr97fIf8Xyw/39dEXM9paKTgKZUegZwvarEBVhBfefx9v+JP3s2XNGnbt3cvByUkOHjzI4QMHWDh0iO7sLN25eVpzc4WCUrvF5iTlnGqNl09McNbQEJ0QinoC5DG/SsNYnDXEEtWPPZYgkMf4DbnzRoQvz82yfWqKA90uh73nkPd0Gg12dzv80br1vGZkFbPef30YxbMRXNai+1VuS+XmCMZV+WBzHn5ggZ/56QYxXwDnC5G34Aiao05otob4hfcs8O99p+DPHyHLA1YodUAg8SDE6MGsjiPX/fkFb3jzC8553m1R9TGl1b62J/NrGN5BVNWJ7/vY2//XNc0H3hhSbZgoGm0QFxKqXukmGcQqqh4qjnRXh6137+bt3x+48rIuebtLKFuKoSlGlBA7iPVoXM1f/VWLQ/+o/JidYETb+AjWaCnStQRW8UynLxvD/3zkYW5qLrDRWgaMoQ9hBGHcGkbTlIlqjbFqlYG0Ql/i6E9SnCmILK08pxUK8pZ5Ao8ylMZPjjMB5EmwcH3WkFi3eDAfIwtZRgulYuy3rkjpGTJM1KI7NYLHUrWGz3dabL9gjp/9zQEajSkkE8RFRC2BBBs82Bq//RcL/O2BU2ldtpo8djFYMldiUEUXX40aZSRUD/x/p33nr73pea/969LTf0yBlK9nHpTVtDrxAx9/5/+6dvbeN/o0NrwJGiSRJPZaZiSFzoEGUifU9udM3HoPv/Idlu98pdDMZrEqpCoEUqLp4LVMO5k6H/07wz1/G3mdjLBec5rG48SxSNeTZw+UlCDUnC3SfWJKj6XYwX2Zl++1PPMaFz1vK/K0ug3hqAyBIEVLum+l0MnXoHfw1F9PxIsjyRXrhLtizj9NHOJNvzXAtg0Z7byNsa7s1xDJ8TQqQ/zV/8141839hOefSdt1CFYxUoR+aYCIaCcRWdVODvz4hhf91ttf8vq/XtYW7jEfhP06v4u84x3vWLjr/33h9kf276o+MLf/PG81TYNq1xU9zEwEbNlWPbdIPzQnRrj22gUGZpSLtlWJdOmKwZXdj60RCAkSmlx4QY2pYeFTtx5ilY4wIRBCKdAhT68H+w0rKAHtGGiGQCsU+oZt72nHQBYKVaFYepWGouejOSo7++TayKOFe2XFOVb+Xvp7cV3Lfxb1qZ7yp6Vl/4ynk2dZhNmAzThkKnzUHOEV/18/z71A6XS6OFeIBwmWED31Ssrn/qPCOz9rmbvidNr1CBpLen/hI9oo2nFItWv3/cjIRb/zm6/4739ZGoMnpMJsv5G5/I53vGPhhr/7t+17Dh+qPjS//9yudCsWUW8Qq0XBRbHjKXgha1g6EyPccv1hqgcSnnNug+DmsXmC2gI0TGKhctSlw3POTMnX1PnYbbNMNAeYqFg0eNSEotFn2cH42WAblhZ678cUvSEXHe1lYi+L7dqLCsbC7TSLaSstG8uueP7yBBBveu3iy2q8ck9V6Wnu94pyZLENvaosdqte1C+WovFOUX+iy2RE5KkqHlnsd/FUuYEmlj1KTcSoFoscxWqgnaZ8pDPFtjck/JfXWDqtDOsiisUpaPC4vgp33GX55b9Vdl98HvmohxzEFl2pVBQbRJGIj6pX1s/4yz/7rv/1B1+LMfhGDQL8GuYdL3nHwnUf/NT2fK5VvXt6zxkt8lqKUaciiuBN0YVGpWhDk1ciZv0qrrtjjtaODs87t4apNJEcrAml8kxCFEPwbc7c5qiflvD3N0/SaKZsSmtoyBE1JNEQTQcpxayeDeEDRJRA7AlsEMtGNAGDL1ii5WIXUYxREolUVEkBZxRrlMQW/3YGnFissVhriu7SxhSNcYzBGUtiLM4U73HGYWyC2KIZbWIMiRFSgVTAieIkFGo+UrSldxIxZRWfaKlkpYpEV7LuClOji4JC8k1P8qwID55ir0BFCUaK4jItanm9FB2aaqbKP7UX6L6sw+vfWEfDYQwWMTkBIUaHqUYO7lvF2/8k565tp+E3GkwnEpJlhlaiqgGfKy/uO/Oz/3jlL/yB1Cq7vtb+DE/GnephCmPvue4j3/5/Hv7MT8+Y1iVGevlVg2ix65tYoNrBKokKtZsO8X1D+/nlNwiDjZy8G5AkompQE5EohOCoJwm33CV89A+nufiRtVxZd0gnI9Ea3mao2GeUOdDlk3ZZl3ejUpSQU4QE0RTNZBFD0KJhaaSYSDFGPEonRpoa6IqSoXQ10lIlF4NXyBWCFGGHL9qhEtFity+9ihVt4rQ4ixWwGBIpdg2rZZt6gaoodSzVCIkoDaBqC6ZloWXhiiOX1aqFa1xkiQpkfen7x2U+xIngITlB7lCWydtpSdEW1WO7aT3l4GEkiBDF4rRQ0M6JVGzClzvKf5wzyf/3GwNMDM6TR48xAhg0BoJN6HbrvP33WnzCnknnkn6y0KUWKgTj8eKohIgXr7lGLnRbPvvJK3/prf0TEzfHGL/mZi3yJLlkgohWXcr/vvajL/3dHVe/e5/MXeJE1BYyzNhYumxayLR7G3CJIbl+mteyh7f+9wojY7PogkWTCJKThITcWCR0Sap1duwe5K9/Z5Iz7xnklZUUzRVRU+yeT5PYcEUnx97klyWX2qKluAUYMYiHTByZCm2Uhai0Y6QVIm0NtPG0xNNJoCURnwptF2hKwNcMMTV4UUxiMTUBpxgbcU5JE0jKH2PKnbIsZRcUXE/nSIlRF91848u+byr4AHmuZN1ACELMLUQhZobQDcS8+FYmj9hupB4MdW9xWaAelUoUKsHQwFHThJpJqQmkVqkbqBlIJZKgOAEbCtmxWAKRsUyLRgmYYIkGLHkpcVqoIktpFKJh8d9PK/KTRqQsVI7iIRTtCXaI4a8G9vD63xzlgjNnaWYGZxxiWmhIMOpxaY33/Jnh/+wapfuiCbqhA/QX31tyghqMoj7mnJWMfeaDl/7Pt23bvO3mqPHr6twkT3bnZ1XlH2/99JXvvvdT796jk5d4h1otmqV3XeEzuh5AFgWXKMkdU7xofi+//pMpWza2aWYdEqkgeLwJGE0IAeop7Jsa5K9/6wijNw7wX/oaVDttgklKLZhvPVNFjxOHGynqzykNoGiRd2mSM6/CbDDMBWWeyLRkzFqlY5Ws3sU3PHEAkn5HvV8YWVWj0ucZGjFUG55qQ6g0hDSBes2SVsDaQOKUmjUYKwVsYw1WIsYUeERPSXm5FK3tqS0sTp3lcKFBVQix8DRUBY0FFTmokAfIfcRHiN7Q6QrdVsTnlm4r0moFut2EudkuzTlLu2mYmeySdwzZnEfbiiyA61jSLKWiCQMhMBYqDOCoOmXQRBpSyLGnNiLGYrXQzcgpVLR7ys49HGOxFEbkqWWpL5tWXhQTS31FjdjomExTPhT2cPn/6uMVVwa63TYx9YVHHVNCyEn6+/nEJwy/+vmEIy/ZguAIJiu9SUvmPC6gXXVxC8Of+7NzfvytVzzn8ltC/PqMwTfrfomq8uV7vnrlL97+wXfdw9TzErFqgdwhLihWITcGG4XcBJLEUrl7gQsO3Mu7X9/grDMzugs5zoQCQNQqRnLyEEkrCXNzQ7z/D2ZpXFPlB2p91LOcqIJY83Uwrb42YtJyt1Z68hbS65dVsMQ6EebzyGECB/EclsBCGmlVPNrnScegNh6pjFn6RisMDxtGhhKGBoSBfqhVPfU6WNfFmZ5SddH4piASRYilrh6KRCUqBAkF2cgUHoBBSmGMuFTPUOLRi+61LPtm5f8GWQYpxmXfWXt8B1nsemRKkY9eX1wVRY1dRL5ZBCQNPgjBQ6djaXYMCwvQXLBMzwZm5gKzsxndaWgeUhbmPPkR0PkqpumoZ1An0o9hVUyYMDCCUDeOmhESUyJJqqDFfQoUOpLHY1vIE2aLyGL1YU/Y5Gtm0CskATJbdDhXW+cv20do/GDkzT+V0MmP4KRewIxiCEGp1i03XN/gLR/w7H3hNroDDps7oitEio0KTvPYxZqxUL/uD8/+4au+86JX3uRjMOWFP61Iu6Kq3Hj/HVf+6l1/964bO488z5kENajVICBlibNHosGbiKkk9N3X5MxH7uQ3fqCfSy4O+NZ8YVUNBAovQL3iEsN8VucD72sx8++OH6+sYqyT03IeI66U0w4l2HgiRVwWJdlU9LgtX/Wo30YKrndRHix0UWaCMOnhUFQOyQJzaYfOcIJZBW5MqY8Lw6uV4TUwOpowMpQwMBCpVzwuCRgpmtOoKiFGNJYTOoKKLRBpkcWdvlhpPRp3UmRxVIopEC1RhaAGn0WyXAleiRqK41EAuzEUIUIsCmgpWwAgRrDGIHapu7hxkcQpSaIkqUOMwUoR9hS55d7CiaUKS0DVF1mOCFELtSZiLIwFYE1hqKyU3owp+RdaIarFB0M3g4WWMrsQOTILc5PK3KQwPZmxcETozAhxJpLPCG5BaHRhxFtGpM6IGIatYdBZGkZJpQRmy/RtoDCqqmbRY+r18WDplbKDduktYTCqGAJRlCgG0aXMTq8wQU6w57gYCVikKny81WHvFU3+x9v6SJJJYkxwJbnMx0hStezc2eB//EmX2089i4VNKZJ5LBZveqZaVYLIeOib/JlTX/mrP33Z9/75MsKRPh1Z/KKq7Jzc85K3fPF/v+PG5sPPyyqSJNGoCBJFS025QOKhKwabOCp7czbddS+//F2el7004JuFbp9awWgAdfgYcVYIYZi/+pM2Bz4Z+fF0nNV+gQ6uZEA6MHrMvekh4LHoqIGJxcMPIsvfsLj7WyMk5X7bCZHJENgZI3sJTFU6NIe66FhkcEOF8U1VJtY7NqyPDI0KjVqkYgsxGehCiEQfCbHMIlgHRkixiLFFi2ApFnfuIc8d3TZ0M0OrpbRbSrMZWFhQWhnMLHhmu0ozGtodpdNWOl7INKGVG1pdoRsErxYfCw1jjWYRgCt6sYTCk1iU4Cx6kBeCNUpqIjUbqaVQSR1OAlUb6K9CoyJUbaSvqgz0V6hWoK8u9DUc1arQqEcqdaWSCpU0kCQBY0IpMqgQClc/RkUj5JoXxTiEUhshxViLNUU/TKxDVci9oZOldFqB+Vk4cFg5fCgydQAm98HMVEZnOqMxnTDUTBnoOAaMY8RYRk3CKnEMiJJKTjTFtcQAWvJhghQMQtEE0QAmL8yeFJmCNAg2gjdlkyJdjvbLcfwMgypUTOSmEPjUusP87LtXsXnNAs0QizmmntzkGKnQmhvk539/js8PbiU/v5+mj6SxhpGiA5fRoB2L9HWqR9604aXveduVP/GnIjLLk1AW/E01CGX2wTCdnfNdX3j7f7228+jrQ2JGbAyaKuLFkVslDREXhY4AlYTaoZzRa+/l514Q+ZEfrKD5EXy0JMaXtjglaCQaxdoKH/iAct8HEt6Q1lmnOT4U/bdPFEAokWAKhN/EokoiqFKRWLSnNwkeoaPKkcyzQyN7NOdwrUtYnTN4ijJ2WpW1WyqsWStMjHYZbgSMU4iB3Ofk5a5vQyFHJg6MSRESIEGDIc+EhWbO4SnLkRnP5JQwOWU5PA3Tc4EjWWQ+CzTVMiMJLRK64mjZCkEsmjhikhRtxZxFU1OkBIxBrRaCt7Z058vduQghpIQ3tET/TdHrojetY4niB4N6hRDREDDBQ1TII/iIBEV9xOaBRAPW56Q+o6qRRCODEqiJpz+BwUpgpCaM1BOGhoShEcOq4YThgS6rBiP9fUK9GjFOwBay+xFPHj2EQAwF0KkaSoMluNJgiKEESA0xS1hoOWZbyvSUZ3JSOLQfJg9kzO+F+UNKdgQaCxXGM8OoCqtNwqhLGDZKn4KxkWAKPKwwWsLyYvJYzqyex6DCohDJ8WZcVI818CgV/toe5PvfVeeKizs0W4bE5li0KEgyILqK3/ijOT68sJZ4yQZasYkhKUIJ40kDGlBJvD3yI+NX/P57Xv4z7xeRua+3/ftTUefXMwxD3/+p3/gf18zdc5W3cSiJTlVEokSiAReLDd2rQhIZOGJpfPkh3vS8Dm/84QpJnKGrFme7RVEUCT4kOMkwboQP/7Nyw1/O8mN+PedpYMF0EZIizu4Fwj2STSxFLzXiUIwFLzBPwmSe86gPPOpyJvtzGAsMbXasP73Klm3Kxo2RsUHF2QCxaNiZRS0lwyLWGSpWwCaEmNJtOZpNy/RsZHIycPBIxp4pYe+05cCsZbolTHUsC0C7ktCpVvD1Gr6W4KsJpuIwFQdOCnk5q4jtpfN1cUOKWrqsGpel35QIImqLULjEDBbVKnsiqEXvPswiuanc7LQXmkQKGkmxMGy5E0qvTkZj4WlpcW81AlEl5hHNAtL12HZAugE6gaTjSbodKqFLf8wZdspQmrCqHlk1AOPDsHowZ82wZ2zY0jeQUu+zVOtKmnhwHsjw6slzimxTLBaqMRFHgrUgaSjBXQfekWcp083IwemMAwfg8G7H5F6Y3ae0jnjMfM7AQspEy7E6JKxyjuEkoWEtDclI8Ki3RRNcCYUsHYKNBqeOaIrQSUv8RDUAhiTkzKVV3p/Pcc6bLT/8vYFOu4VxBqsdoqbkotRdg//zIc97bx+kfeU2WqIY6eBCgneBXFAbFfEy+Zqh8//wb17zy0+qMfjWgbBLRVHDP/Vvv3vVvxy+/apOIkNpjOoikrvCOhagVgQv+MTQ3w7Yax7hx0+d4hd+soFN5wmZJbVlXbhAiAmBjFq1wSeuTvjsn7T4/uY4z0kUn2dF30BdTlYBK0UvHK+OQzHyIJ4HtcU+2yGMtxk5u8KWM/s47TRhw9rA0HCOSwWCR7sdfAxoSeaRxBZly8GStRKm5xx790V27umyY19g56Syv1nhsE+ZlRodZ+g2UrK+Kr7PobUKUkswqUOs0WBCkZqSACUvgRgXCT9SsAUFkV5mcJFbQGkMNCqRUkchokaDapHrENFevFwAj9rDU7Tse4EWbrQqBtGC+4aJxhBxS3iGRoqu2kKQwksxxAJkjLEU4zNlMZWwCFSUmIWJAl4wXZGYBXwWkVYH0+ng2oFqq0N/7qlHZUi6DFU7jPYHNg4nbBoV1q1OWTNmGR0R6rU2JgmQBILJicESfSSWQi1ocS+sKa4vcYbCYiQEFbotx+yscnDGcGi/4+AuOLC7y/zuBbKDlspcg9HMsR5lNHWsVWGoR+bSiEaP4glIWcPTo2IJEgO+WuUD8034Ly1+/udSYt5GjMfGiDeOlskZSFfxL5/IeevVKc0rz6Bb75BLQrCGJFCqnKiYQP6i/rP/4KPf/fZ3P9nG4Fudlel5CsM//5n/fdVHD331qq71Q6ka7TgRq4WX4E1Jl1WLI1DLLPbaB/j+VU1+8aca9A3N4NuGxCpqm2joAzyeDvXqEF+8zvAP72nz6qkRLncJwRfxnxMQ48jEcsgH7s06PJh0WViTU90CE6dW2Xp6whmnKROr2hgTUY3kIS8anTiDcynWVCBY5hcCBw4Je/fC7n2w5zA8PCvsXBD251WarkHW3yAMOmTQoI0KsWoUIxixhddCkZMOCCoqkWLZaklJLhZlj3zTa2JrEMwcwj4bTXC26GZh1FCJSQF6YqjaxDjMdBbzL4vKtFMMYnWlTFYsadNm2f8VnIUIxKDiJUZnzNpU3BVeYy0naCaeTsjwRsnx5OWHvQRFNYnE9QoNXUYaEik6fxUehy3INxpLY2HUiBb5jx6+EYsOVxqiJC2BVheZ7+LmA0kro+JbDNsua+qR9Y3A+j5hzRCsWQXjayPjI5ZV/RZX82ACSo4PkZgHoi+9RFNwQYw1WAtWTBGumALpby04DhxO2bkncmCvZ3avZ36vEA44zFSkr/QkNljHeGIZtIaUiMRYgpYRayp8Im9z67kz/PJvjDLYd5AQbdncxtAlo1atsv26Bj/9gcDeS8+gsxpspqhRVJNekKuSB3lh31nX/POr33aVVCp3/Nqv/Zp5xzveEZ/J0iCLRuHtX/nLq/720S9cNWfyoYqxGqRQrrdRCKboFOVVUQv9XQNf2cNrKgd461V9jI52yLtdUpcTtIZRTxDQmFGtNbhle4MP/uYMzz8yzEurKXmWMOWVnXmLW+tNpsaV8dMdZ18GZ5wlrBuxVKs5kNEOETTgxGCTBMThOzVmp2HP/i4P7s6551HLQ3sT9jUNUyZhbqBOe6iGH6xiGwmunhBSq7kFFY/4IjVYQqkloFdkDRQliEeC5qnagwlJluKkatNcTbgxBnb32YoZsQPan9YYTBpmyPU/0qfuhtXVejZaWSWNNKWPBo00pS9NGW40tC/tkz5b7zBY3VW1afb1ErdUlXbIGnRZnzUXkoVsgWaeM5VN0cxgIWuywALNLGM6zsT9s/O1pskvnw+t9Ye7M3E+6zAXWtIOWUTMKQF9bjvmVqNqIFS8xNUxxRbbapkxWSzTjjhVEKu6mGCxBSXaKzHLxXczpOlJm5HabJdKq81Q7LDKZqxrBLauUbasjWwas0yMW4aGoL+uSJqD5KgPBZszBIyPhFiEQ9YGsIbUukLhWBIyrdBsKbMzyuFDyq6HPbse9MzshPygZXAuYWMrZ9j0M2pqrE663BKEzw4f5qd/d4TTt87Q7fhCDdtETDBoDfY8MsLP/8EUt5x5Fp1T+tA8EK0txYwjwYhGH+TS2qlf+vDzf/Gtw+PD1wqyvEvBM1graDFk1eHfv/ZDP/u/H/n8VdOuM+yKjVFMmSW3sdCDy1FcVBqk+Bt28/LWXn71Z0fZuGkK38wxrshARLVYAjGDpN7H7fc7/uLdM6x5aIB0IGd2pMW6c2qcdbFj21nC6tURZzM065JHJVpDNQWlQruVMDXteGSncu+DLe591PLoZMpeX2e64WiPVGB4gDCUYuqOUIkaTSzaVQUlSECMSAFIlU0yisU1nyALSbSmz1Za4tzNNZseGjODyUjad3C82vjiBrNqbqJv2Jw9ttVfuPGMR4Hpo59TzVVCN2Rfy2yQJ4lt/YROVHUVWnnHHnOMBUZvPHjnxvsPP2z3LEzFvX52ZCpfeNGMtkemQytMZc1E0PPz0N3U0jx6jYmXOOKMmOWtDaIIahRRp6KCKUFGo0KIgmRRtOXRBY8utKk1Fxju5KyKORNpZMuw55S1ga0bLGtXVxkZ8gw0AmlaAFnBK8F7YtCylqQsHjMGZ3PEgHEp2ALHmmkapiczdu8NHHiowt6Hco7szcmnYH9o82NXDfPKKzM6rUBFImpy2uIwBrLWAG/7/QX+ue80OHuMbljASrJEsEK1G0XOsRNf/MALfvatZ2w4/Vofg3yzhKmfKiLXItD4/ps+dtX7dvzrT035mYnEGsls8WBdgChK5koynSpV40i2H+biPY/wa2/q5+wL2nTnA9ZY1GQFWk4OuZLWG9y5o8INX22xZUuVzaca1kxAXbto3sK7Ntg6CYP4AAcPR+6+13L3Ay0e2i3salbYLXVmGnX8cA0G+4hDCaEvaLQlKB89pki0owiZLeLwJA9Y7FyFJKYkuxs2vWckHeiuro5c30ir922prLaXjp3S+ba1l95PP7M9mUUnJoQn+pyPAbT1uKtXlhLs33AK+cQTR45+uk+wss7gNbhlRXZm++57t949+fDq26d2hiP5Qn/TZy/en02tnsya0tLu2Rl+Q06uQWPdGluJogSjZeUg2CgYsSoUrE3FIFGRgGi7C82IzCm22WYwm2OVtFmrOWtqkQ2jlq3rldM2w4aJSF/DQhLBZHgNxEwR78nLsuU0miJV7ASTgLUZxDqhU+VIK7DvSIrLM07fogQzBzhs0QeagAUZ4T3/u8Vfz43RvnQdPhMwgQRDlAIVIlfZ6Ma++N6L/9tbX3r6Rdfm4ZtnDJ5aZudS/4ehD936ry/9vbs/9jN77PyLxQkSVZ0WUzlSeAomggkCVcXdOc/5jzzI299Q4eLnenyzhbiCrhpFEDzkKaaquETB2yJ2xENiEIaYnUrYvavNfQ8H7ng4ZfvOwM6swvxAP/maIXSiThx0hIqikqnkBo1SFhtH1BQlpyH3MYlJpy8a3+cq9/Tb6uSqdGhyVWXgP04fWjd33uCmfa85+4X3le0u21aKpJ6e6HnoUdxXeRapkhfAyNK0kxN7H1Iun0x9tdT+NJ++/6bT75/eueG+md1hKps/+3B3+nlTcYFm9Ks6Gs7uqk8jwRhrqhgpWgGGstGqOhUJ4ALRGoIRsbnBdSC2IzrbIj3Spjo7z3hssXlQOHWN55QxZcsqYf24ZWwcGkO+qMoNOeohREMeDVZzlFAUpxmHJGBdkertZoJSxZLjJRKjpy8Z4u/+PvKbt/Yx+6JT8LQwONAKSE40qj7CGh348nsv+Ilf/o6zX/TVPHr5ZreskKe4x6GIiCZi+cTd11z69jv+4V0P+YMvsQ5MaRBkkU5brCiNnjR11B6GTXfcwzt+Qnjh5RnZQoYVIVhD7JXghoizEVutEXxkbqrO/Y96vnJrm1vuT9mZVTnSl7IwMUoc7SPps1BxdG2uxG6B++Gk0L0LBPWYIHndm9hQ+2h/0tg/VBm8c3V1+NYLG6d0X7X+/DvOOvWs/YCv2nQuj/mxHFI9zuaqz8LF/7XMgRNNxeMYDFPmR7zGBOgHuPfhe0c/v/eOC2+dfyTdmR/pb3abL5r2zXVNzU7JCauC5sY7a6OrYUMkiR4kEkXUYgjWYCQWkGtMiB1DaHZxC02q8x0GZjNGu10mKrOcOq6cv6XOGZsN42u69A0FKmmh+Rm9x3slI0clUPUONCEmARcdKhkdlL5anU9+2vHWf6kw++LT6dSKatSk/I5BgvqoMmKGvvKOM77vl1530auvzcM33xg8LaRFekVRzlj9j/tuuPQXbv3rdz2QH7qSxClF4qrk0RV8BY2CDRFNq9T3Nll/x/287btSXvWyLnlrnkiKdabwDPKUfUccd91T4+a7W9xysMt97VXM9fURJxroWD+xEYkmV4JFY166cqUxiopEQ+pp10R3jpna9nE7eMOpfeuz88dO2f5j5373DhrMV4xbCKoFin6C3V6XNcE5Ob62+cFSsfMJwxJb5kqcS2jlnVX3PXpf/8d3Xf/cHc0Daw90jowc7s696EBsD/ioq6LGDZmoCS6KlTLfHX1R3lVUhuFMjkpFRIRIILYjdtqTHMlIFpoMhgU2uRanNODUMeG0jcKpG5TxiUijL2DEFSS10CbGHHwfURZIG3XuuXWYN3+ozX0Xn44dMGTqEFGSCLklevVmJNaO/PQpr/q5t13xYx/qhvxbYgyeblpD4ozV7TvveN5bbvjzd9/SOfgSZxSrJWW8V8GmAgRiVGxiqRxUJm69l994Zc4rX5GSecfs4Zy7H1G+cm/ODQ9X2BHHWBhNydcm6MAAWokqIUAoef52iXCqwWA98wNaObhK+vatSYauO39gw77njp923Xec8W2P1Ierk1EjWfQsUxCU5T0KObn4v/XexXHKUJxYrBg6IUuYZs21e29Jtjcf3Lp9ZveFd7UOVOZ956JO1jqtFduruobRWKoWWzEk6gmx9OdKFS+1TowxRJsj3YiZF5gNJLOz9M3OMhq6bKkHzlxtOGuj45TNng3jynC/x1cdzgamHq3zxvfOc9Omc2mebii6KrqiIkJVMyNSzZPZN216yR/9+gte9z4RmVqmVfefyiAAiDVW9xza87wf/dIfvuvm5oNXptbgxYoTt7KIS7U0CkJ1Uhi/+VFeMDKHc3D3nPKIHWV6dAC/pg6DBmeiEm0hLqJeQPAIJgqVXGb7SXfXQnL9GtM/c1Z1YudLt1xw3fPXPGdmcOP47pqrZJ2QHXPPFpvSnlz8T0NDscJI6HKpuopLaeUdw5HW2k/vu2Xk2oN3n/vA/P7zdnenq1PaunhOO+s7ZCMYaUhZ/GbFYAPYqBpJEFHERHKrIsbgvEE7AZ3LSaY61GbbjOQLrE07nLEqcu7mnHWDDT7y+Raf6ttI97zVxLzox1GWUKmJ4DJmXj52/vv/9tt/+Q9FZOrJJh490wxCaRSM7pne+7w3XvPH7/ry3INXWie4KMSinrcs3deiek0EddCYg3DXPNpnyDdWSRo1NRZyWoUasKYCFokBE5mpxGRhwNRu31AZ2b0tGb/1FWPbbn71Ga9+mFU062k1tPPucaJZPbn4n+nehMgxRqJiEzo+s4C79YG7Tvnc/ttH72rvvXhfZ/qMqfbcaUd868ymzUzADzsjjpIyQVnc2RO7w2rZFTchxIDtBpgT7BFPdeYIdibDDw/gLxilY7pYNUQpPN4gqMkSubJx2kc++j2/fpWIHP5mEI+eiQahuN9itLMwf8mPfv73f+tzM3ddGdJIGq2WFLcVnXJjFDBdElcUV+cxxcZcbEnhDSGnImZuyNYfGDdDt2+sjF3z3FVb9r5x4vkP1U9bfxjIjnHxtSgHepLSdifH09NKyLJwY0X8F4vSx+Twnj0bPr1/+6bbJnfUHs0mr3i4c3jrHM1tndDd1FFq0UnqTEHFLmpAIsSgqgYrFik9iIjBBCUJjq60i2pbTUFzrEbNospF6Sk3/MUL3vJLW9dtuiZ+AyInz0aDUBoF0dCNz/vRz7zrNz89s/3FYiUxUXR56x+jAhrVGxCiFASBlBjbWZVae9D1P3BKddX2Cxrrv/jd45feceG5F+6o2rTZjfnxCFPfhM6yJwfPJFV8PTFo6TVUgOonb/vitpuO3L/xnoUD5x4Ic889kk2vaWprWx5CkmMrsZqIiRGroaBnq6iajCAOiU4wAaigGrDRq1eRM834jX9++Zt/5axNp3/hqdyE5Onf7UoBzv6xT777hz8zfefrQqqrl+oVC5AxWBWNgvWSp+juNW7w3q310S9dOLZ1zw+vf+EdGzZs3VmxyXwW/fExajlpAE6OE3kQK0BLXTIQgtdYAfru3HPnuk88csv598w8WjnQmnnu/mz+nHnTWh00bOqKuJgYcUJBVUZVxBfsRxW6IJvC8I3vu/DHf+UlZ13+hafaI30miBX3WI2Nn/7k77/pkzPbf3Gh0p2wKHlUXHBU1c32u+p1p6bj1zx/9ak3/dLlr7sbmHRiw7JUoPSyACczACfHk5TV0KWuyQYjhm7MBx7c8+DAx3beeNo9M7vP2dHcf8qRuHDpfOiMZDFsyk2sRFc2VwmGEV+/8ec2v+ZX3vyC7/3C0yE8fWaoly+VT/f93Gf++Cc/OXX7T2SxWx9JB+bWVseuv2xgy00/ue3F16xevXmnE6snjcDJ8a30YI+X0TAIqXG0Q9Y4cODA+NU7vrz6uukdl9/fPtw3Fzun5iG7uKKy54fWXv5bv/iSn/jC0wWreia1M1j0FP7xni9s3tmcSr93/cXdTWs27UqtW8hjWGYETmYDTo6nBVC5uMilLPoywMJUZ/SG/betG6425rdt3PaoiMSTN+7JNWByAvWqk+PkeDp4EbJMxVeeiQvsGVAks8zDOukNnBzPXLDy5Nw9OU6Ok+PkODlOjpPj5Dg5To6T4+Q4OU6Ok+PkODlOjpPj5Dg5To6Tg2dvXv/pdD0n0zInx8lxcpwcJ8fJ8Z/aQ3hg3wNj7GmtH68Nz023FwbG48Dh+vPW73vGEqhOjpPjiY/4dKi3cU8blSRr9R1vf+eL9s9Ovi3W7LSxZjQnPtL9S3+3ESPRrPyAQTDGYKwrOvEaU/y44iulzmITh0YQYwoJzt4xYiTEWBRHRIo27YCJsehLyOKv4iO+6J7Yq5nqPTaNR1uqpfdoccSlIoxSO4Mn1AmlvDazsvHa12/NzWP+74rOboYn1LXl+OodZrE/si777hCL7/IEj7/8npUPpnzNLBdxP3E8GZfdaGOOOunyi4gsPdReB+zj3aB4zKeOeQhavh6X5kE0Rx3JmKWjS3lDjIG25zsuufJzLkk+5/P8pEHoLbL9caHvrhemZ+hQUomqiMg5RvkOXTFDpNcV9jgrSkHysldadrQE6oo5ocsVUXQlJ1qXs6K1XADLXjzGjuvX1vBIjtdQ5ThvKiZ/+MYBFQ2PY0l05Ur/ZjiPsihB9xgm5vFG+DpOHE5wzqPvZvgGz3OMKTvO2VaeQ6ISqpbBu9vdF+w5fMgl7nM+z+WpxM2ePgYBwdZqGhuZp5qkJkY93tp7bM3JlUtNHmOSyWP84WjVPTnqA/qfHPFc/gQeb3nr12lejmcijueZyNfZi+5J622nJ56ZJ7zW8g9RVak50UH/cHKAa7Nul5MhA8tlqsrCD1UhnmhF69fw2PXJ62IYn03VYd9c8EmehPsjj/GaPA3AshM5UvJEzhvLjScqGqK4xDXX1sYOxxBPGoQVBsF+izWnn/11oSfH03gu9fY7a430DSTm6XBpTyuDEALLm588Jt7wxOPOE/iwz8StWB8HiHiiUZU+QWDjiR7ziVy3PB2r6B//svQEt0ee6K2Xxzq2lhhopPs0CBeedgYB+0SejuKdEK0pMERZHlvKCtncHgKxAoyQE5rro0DF8vO6dEx9HOxh+Ru09zk5waxa8e8nvtrka5np8lhdZb++pSMrpvLKIy39rXfP5FjQctmtPS6I+njAph4N7rDsoEtNfB6jM/WKB6K67DWV4yIVwtKfRI4+xcq4ttclW6R4j+aKqHxdUepJgxDCY98iVXwCQ/c26dvfRZOeFn6RwlFdNi1LJFB7XRy07Mu1DHHWFYjhsklSzoDFtmzHu6rjGhhdEenqMahTcZ5CZas4vpQGQY9eZrJk2mLvOOVrRkqoBaXsUbT4DXTZ4qJcmCpL9+N4Bkhl+X3TFV1Wl0l5LJ5LHwMw0PJ7qzy2F6In2FP1OEb2aHOELHXNUll20GPe3/u6snhvjrGTcpQB0lj0d1xswKtlckRY1qeDE63xnoIaAomNuHFLqNsi5XyCzUgQKicNwtfhPQtEIwzv6PCel+5k/TbFt5fvyssnnC4KK6ku7QC6KFhTzBzVE4kxaW/mLbohK9q4P2YYsjSRls90PWoD0+ULQ3vGYlnX9PJ6VMtrX+wdKcuOoYseTVxmEJd6zuuiQI8ede7l16W6fCdcfq6l2b9o4NQs+zel0RVEIa7QsusZPTnxZh9l6Vmprrgni49Ni0UTl9+jFfdQyvvQu1fLDJMu/Sxeqy4TLeoZ3N6xY2mgddm9LXuKxsVjr7RuepSAoiokFWXnPZZPHFjD7IsGMC09gRFRnBEGxsZPGoSjJ0cgPK6vKwqSKFvOjWw+L6AtQeyzACyUJ+GzJ2LtyNPh6Z7ITShXqVlmIeXoGOIx3Aw53vtkpaXvNQleZIbJ47h8+gSBBzn+9wwCjcjN/1bh41frCWkQvbDCqjAwMHDSIBw9irSLPE5msWgHHzKITaHblh4B7OT4OsCxb3h9PyHDdpxnKrLkwZyAMaKPi2vqY3JNjv2g5ZtixPVYomQVQaziHMQomOPHDMXwCt2TIcMJHr8+nkAlRhVni03FmLLd48nBf75yGnnahrbGKM4sh6zkeFO5eLnrebpYBPN0mhgB87gPWbWwYsb2wLaTxuDkeDobOn18PoKHytMEVnxaeQgFMUkfm4ugYESxdlmxwQmMQoxfW1LtGLf6ycrJP86mJs8gqvLJcUyt0mP3jhV5XKdYVKFy0iBw4tqVx2bPWMCWxWInsgeqSqUaS7DqcZad6PHJBGa5X3fUe1cU6sjjg1J6glh6BXnhqGhf5BuP6Z94qeI3p7Dh6eD5qx7/JshycHMZ0eCENIZlzypC1pXFFPFjEY9ORIOSxWypMFCtPC1IXM+otOOSZdbHtc7GwAc/0s/dDyUkDkJcOXGNFDl6McXxit+FoTG28ELEalmCLIvGQMq40NriGpxVrCs+l5T/NnZpvolRjAjGKNYKzsRl51GMFL+tKGIFI4UhEpbswQoOvyz7mxQItqx4bXlqXY96bYkRdPSxj+H3HFO0I8ef6ivSqXIM6UePgoe0rHo8Nr267L26sjxNF9OnK6/4hJUreixVakX69wTpYFQXd3RVEJVll77EZNAoDFeUM07LcI8xD2N87PWtZZE8mGUhw1NrEdzTyzGNj7txqRaL2VhdQTY5+kgB+Ornq7zk5oS19YhfrIItc9bLVkRkiU0WywkSBKIqsSxAzgWCFq+H8vhRity0miKtlYkSyyJXL8XnIuCBIEKU4njLU2QqukQUEojaI1Pp4nVoWWsflzkSi1QKWUa+Wk7QKck7LPUrPpYncZxKzqVFqCtISfFErOTlZEw9ynKpLt7vlQ7ZMvLSMt6ASDxq0cuSg3e0A1YytER1RXWqLH43xSz+P8W/ZVlhUU+xQQWRgiAm5XMwcWV7RrOMoWJFaHZh9+bA//nTSQZqxWZzjJMgSp4LoWetj8vFECSCDcDTw0F4hnkI5Uo3xCUP4QR3L0QYqMIL+iMTtUgWC4bfSm9/aYUt9tvUlQTcRY6brFhrywh/clyW0pKxkpVeqywtomJB64qtWXuvqSxb9Cu4SysosqosEq6Opgc/HhCixxF3kKN3TtFjaXny+LnNE4VysswKKYvtuY+6fXrcEscVhCcphFiOZ8wW3QqzvNtfeQDDyi5qKisWsyznJ/c8LF3iLzujTFnhHUmxITxWJ7Y8K8hU8ljxm4JTTvIQTpz0eFwfodjGpXjIx2XISuGuRQ/tCAtRyFVWzn09jq/8GEW8x11X+nUU/OpRBoXHiAtYGdKu3M3lMcUBFr+r+doCeP1aA/wTCBeoPM5HleOt9BVT4IRwh5wgSSZHTYLHqUdWVnoCesz1rDyGCliFuRUe03FuQPlwcy9LtPMTVtUrIobqSYPAiYubTtzjuXCx9MR4W2/3D6Ur5pZtDE9EN0e/Adzra3H1npT3Pob8g34rK2f0Saza0cc/xJPlUssTJHwuvxajxfzTRT60nAA/VrJcCMhjYMNFyGB0KWQ4aRCOevSCntjLLYXrJOrjAvBRBYJgn4CkihOwpb9uvwElnuP9W/nmVbnpk/g+PTER9ymxJU+VTZJyX9ITffZrsEYhFmHFY2a3tMQsTqYdv847rYorY8fH4gmoFmHD43mtFjjiPbMKJI65MqSNHIV+H0e1Z/mPWfZjyypGU1YmmmWesByF2fcgPzmqZPfoIj5ZXnolKynBvThWpAyLSiFIOSq6FnRFxd/RiVb5/9s77zi7yjr/v7/Pc84t00smvUOogST03gUFEQRRsawF3bXsz8LaERUVG7q2VddV17VhRaU3Bem915AE0kifPnPbOef5/v44504mydx7JyHABOf6imiYeu45n+dbPqVCA7dNBa07/m6KbPaprP7xW/bnUsEcQmq+N8lV32LTqMP+zWYlaZTMjgrJ36ZEXvC2U01NpsLo6Nf/rDwERaq2DLgyZXkUq2dX+1SxUcTG5ma+ks1SWL+RA3xDUWPfYGVzD6hbSGl12PCuvKFI1pjDbmZJZM5DY8qhh2EkBZIZNiuQoY8fkuclMm8Z4WkymM16/a3MYrd8+GWb7bhsNXgYrgIcruPToVm7bkM8KL9nusUOr7KliAx72Ms7fNHN12fzwyybJwVDw0HdRjq8Lajo0OcbVUxZ0s6WngblWUeEUsLgidILPK+Gj7iIg1TJi2w1qdDE85st1xYjvEqhqU5MSu4YT+x4hbDjsCv4gBip0lrEz1DkpOoiR0QIwpDZEyax125zuPqOG3lrHt6mIQMjruu25broELskeZiSKbmTzesEHfZwacUh3sj8TB1WCWjyfSo5oehW+5EhUNlqmKnDiDmqbqt9vQz5LpR/SR2ylR+2RSnzCYYd/U51W0Bj+MdtZUAimxeaMtyfZAQCj7KlDH1Izp6IhrbY4hCvjMur1S1k31v1EU6hhNIoEQ9HwncwmHrFDo5u5lTtVSpRHRAk/gF8PxWvxMYBYauTrqanoqDqahKTkutMpJWNLIZ/bOAiXKnEhlPa+NwmS/fNm3iPD7lhbcU2QwsZocCVkTcHMnQq7phjcCVXT9nqTJRqGw+p8MPLyF+PEX7nLT2Ttl0QVNX5blP2b/nPoTW9bMcIcIRrvXkbI6NqYUJVmkS5PYRfYPnEx3p5+ME0xWvSmEbdtspUhoFdddlnEMYVpKm2cVLwrAlI48YBYXtnCaKIA88oxsQncmXL/fKJJaNSpxXDgMgXBo5v5ZLIMXh7Jx+0ECZtg1GtSFEd7QO+Ezyht/n8rVf4ui0Bu6I1wj+zPkE1bhVajOPPgeX79YbzP97L6acP8MRjqRHnHJtxaBR8bVGcq3kaiTiiQNzdZFifVK06DgijHiPHrDeTUI+rf7huhxpSKIYBGIMUI/LHNPODtDB4Uxf/IQ5PhADFG4MypEqrs9HYgcs/sTeEorQbx/8VPC6dqFzy+S4OWlTA9Qu+Ab9KfoiqjgpNo7D60jjmLKkreCxLG39wLOjIzNi18qj8oMc6gtpvilMZ9dUNwgA1MaXZFJXiYU389JR2LhJLyUFGhNCNa/529VekiqrSbJXvF3wum6X89yWdHHRAgYEeg/HAig6dlLJDAwRJ1o417r+EZWoRI2PE08PsWnCQKBxFRnW8qcoov6dsyTERkKIjOrCR354+gY+nLJ2hkpUk5nH8tUuWBS7Z5dRb5eKcx9/nRfzkm5uYt3tIvt/ipzY/zqbakkpGCz61E21kGPdlHBC291oLiIun92UVHzWWOsgoTCpUCXGoNZtdkEWgoLh967j6rIl8rMFndajUiSPUcVTY5SoDwHMOz8InB3yeXBDys69vYtqUiPygIc4IjqFAnOBpzWVXNfrSZqGcqR5fiCqeM2OmgTO74jTIjBT2Omot/EgyVaWkIerJFitJsQJ5YG6GW86eyEda0zwZQJNhHBR2oVeojjSOooUPDfgUTijw829sYsIERyFfBoMthV1mVLO96qeSG2axX0HXNIxfMV4hbHOFXHXS6FAenhnRNXfLj3M6TA5bNfRVcOooRQFizbYAYsEUFKZluO9NE/nYpAx3FJUGgQi3jbR3LA/SXDKD0a28ycv/XSYWbZ3voGWpt8T/3Pz/ZejvVWJ5tkuyEnSYIvPlOzuUQJV6hU6Bf8+nmHpWjh99vot0RikVBWu3PUBcVEVmJzW4BduOCEYUjA41q07xAztmNj7e2CvsTHUbdhcPfWqlEmnipiRSo5ET0MgRhEEsatBtyUtYoOiwbT5PnjOJj121ic8/O8gpaehHsWOKfFrp7nR4xYAwnYq9AqLNxCDZKpghZlnqsDNwc26CKR9rw4McZDiMxwzNyLdgX97bKwQagdUCHy74HPP2fj71/j6CguBCsFYq5AVJcuiMQnlbyY5dY3anmhrEJBX8siPOOCDsgCllFAOCJMzAyuZVZpTzn3iNFEbhcDuObT/KCpQcNBpWvqGDT19r6H6snzelhUF1GDFjEhSGGIdOeea449i42+44I6ix+MUi4hzidLjRQnJV4r8XLQtwFHEOnIs5Geri01QEETPsBIyBZva999K8Zg0und5Kp/HSvAJ1NIvySGT5HB5v+nAf73pTP4WCrUp9H9LASA1ZmtaQ5SaVlzPVYwVEFM8341qGF7A3wrMuNjupcviXLbBkFKQktOxkVKMttAaC2Opsw2sncLEx9D/cy7vTUExSi4yMMVgQg5fPsWrhAp468STUWho3bKR57fOs23svELuZQShV5P1DbYRUdo4s6xEix6z77nvZ2oQQaDNwZ2C4KGX5wPk9nH36AIV+D2OoEZwiRCGVjU9kmFalBjlJ0dpNuTKmtgze2Fw4alXFqGdqTz82zxB0BF3c1kNFhxODE8HUUEhiGcrp6zmtjUsaDZ139/JREz8MoYKVsdUqRL7H6oULUWuZc9ed7PWPm6jr6uH+N72R1fsvJFUosG0zXWNQKyM4CDhH6FnqO7uo39RJZL2XtDrQpOlsN8pVBeHHbYYvfq6LIw/Lk++zWG90bNJYA1OpZdBtadMVzy6puTbTLWycxoeKO0Q59bwaAU/JUFGGDRWlylAxihxRPJyo+SZL7NA6VIbnTmzlf05s40uRUHJKSnSzefQYSAyxYchAeztdM2ax19//xsIrr8AWi0S+T/vyFfF1NCbxZhzlH2NQGf45ZsjbMfJ9GjZuIJXPJdbYLyEYqNJqHL/JG/53puHir3dy5KEFcn0Wzxt9cra6KsNo3Xz61yIdRc4k1YhW7YK9cR7CDrIREtC2VmuTPF3ZE09rfisXRYQ4xBhGy22MP9ZgCkpwaBO/Pm0CnzWW/gjSxGXrWKi5TBSRb2lh9n33ss8NNxCkU6jnDXE0diZzvtxMdCxbFs8ZzEszV3EJ+7DVKD/K+Vw2D7779U0s2icg3yf43uimSXG4a+IILa7CIz9cjl4jeCgaZoVdhUQdRxiOtwzbXEAzgjx1pDfNmto8BFVJZgg6CmcbR1jeJmyP7W3ifS5FJVrUyF/rDQNXbuKLuYipPgy+zBdYVIlSPs1r19K2YjlBNoOISRgzSr6pGTU7r4N11iM1OEjLmueJfP8laRciwENJGfhiv8fKIwL+97NdtLc58oMG6+v2QZpuaWRTqfIS1cpgmnxqFCqkKt/QmmzNioMh4xXCDrJCxUm8LpLanPXNHgBVSjYR1Gmin9/B88wIUnDovDpuOGcSH232WRo4GlACpy/rPl7F4BcKydwjaZ3UEXoePTNmYtTVVHGOFnycZ2ncsJ76rm6ctaMihb1QMEipQwx8JufReUqRH17cSVuLI58QjrZ3Iaw1uWzDI+Gr3cNK6IZZsFcClkgJBgbGzNrR7EIqhqEV2mgUonGFMLpIIVd2MzKy44wxI0hBkRkp7npDBx9tTfFISWkyOmTN9XJmjsW/W9zze0FI/8TJdE2fjg2CURNtqs8uHZFY2pcvxxby6IscyR0qZNVREOFDAz7Nb87zX1/oIuUrhZLB83bM4dVFioukhrGt1r5mCmEkVd19k6wdXDFgrPDbzK7kqSgJU1F09DSxmk7gIjinONkJdHIrUAAzKc2jb5zER6dmuaUEjQKh29pi7KW9sjKMg2+iiLX77kOYzWDczulfnRFsqcDEZUvBe3GE4powK0OFeuNYr/DhwLLo/QNc9OEeSoEQhhK3lDvyEyRBOS6QzWvtHb1nFaJoWBhNtXVY6MYrhKqiEan+AWJqq8g2z31qm5qELiIsMxpf4AMbE5gU2n2WvKGDz8zIcm1JaTZKpDqKbKoXGRyCgHxTE+v22RcbhDulOhBVnO/T/PwamtesxaVSL9r8IHDQbBzPhsKH1efV5/fxkfN6KeRjTyprZYdbIEkUimFYZWYtozm+4nspcjIq4PAZO6S2MQUIzg5FEVXMFJVIRyU8cUBNDVTighSGEZHVnYfSVpBAkQbLyjdM4rPzGvhtCRqQoan4ywO2glcKWbv33gy2T8ALwxeuqlFFncMZy+TFT+MFpZ3eLpR1EaFCm1HuKho+mbG87wvdvOOcfgr9Ns7qlBe2zhYBF0EYVvlawlb2aZXfy3iGIDXlz57xx4eKO1r8ilM8q9shchwFeEQRkYlnCDvvygoSAhnDhtd3cPGCZn5aEjLlvvHl2jr4Ps/vt19MPd5JrEpnLKmBATqWLSHyvJ0/TNS4umq3jmuKhks6DJ/5ShennZSj0GuxduepBSMXg0J1xrEMD8Or7L/gysG9Wv3kcozLnyv9MBW9jnVzz+UZqucyJEPF0SwORCCMIpzVLbITdxYoEMX01Z5T2/jWEc18OxSsKDa5yV+y6ksEmyuwfo95dM+YiS2Vdkq7gCphyqd9+XM0bty009eNTpUIpdUqv8p5/O8cuOSSjRx5cIFcn8F6sjN5XDgEDavQiXV7WPZS8z6VMnV5XNw00km9rU35SGpHz45inTwUglr7HQzDEJUXS0qQpE07GDiplf/OWnpu7eYTODKiFBW8F1v/kJSmkeex8oCD4nyHnVzUT3nqSYxzOGOSo3Hn2J2JKs0Wvjfgcf8BIf/9+S4mT47I9xt8b+dfN5fEbFcqFnWbiBipeAMqUhV0y5wbE41TlytXCKI1dM3gj2qlNCzuXKtTkYMkdv3FgmlJ+lspKKUjm/j1qe18TgwDEWR48anOKgZTKtE7dRJdM2dgS6WdU2Or4jyfhk2b6Fi2jCiVihWRO4ljYFGyRrl4wOPJY0J++LVOJnckhCP7YlHjJQkD0hocNa1KnR/iwpgaQC2Cb+04IFSSfWlVM5OkrPFqq8iGQlNGcd8HSGyf9qLKCpKddN4RLajnilPb+WTKst5BFkf4Ym0fNCZdGRfx/H4LCTNZ7AshYW11nIaeZfITT5IeGIzJSOwMjoGSSmzyPp3z6X1tgR98aRNN9ZAvCp4nO4VMVUm0bGs/x2yVUFHNKLwm9caY8QrhBU2Dq1UIugPpx6GB0JeXQGsk4BmkoAT7N3DD2RM5v87nuQAa5MWxZVMRbBAy0NLKur33xgalnTaBU2PwC3kmLVuK20mAGqpSLzCI48MFn8nvyPGdz3RjRAhKgvciS0k1Gf1INXHbKKkzKqMwPnEOcOOAUGngWq3EL/dc1uqoo1FkFKeCc4pLgbxUHAEjkFfc3Cx3vWEi57emeLCkMYFpZxvzG4MNSmzcfR6FlmZs5HYa9yDyPRo2bqBpXcw9eKHbhVChwSjPR8L5kc+hH+zn0x/soRgIzsXJXi82gSt+PjXR1cjIjcJwf7mK9ObEaq4cNFulBR5DeDB2AEFGWWaJG17PaWV5qhNGOyl0CJFvRgEfO2+cLRYoKExL89CbJvGxiRluD5Smnc1TSDQGG+fNi8VeO6vUVsVZj8lPP00qnwdrX9DVC1RpEsfSQPgPazn7M3184F96KfSbePD2UuQWCHHakpOE66JVHJdrROAkMmpjaqwvVcf9EKpCglaXP4tLUgyFUVUHUmvKC5QE1JqXNjQncXWWkiJtPsvOmcinpmW5uuhoNEmgyE5gfZpSicG2drqnz8AEO2/V6IzBzw0y8ZlncC+QexAk0uWHisIXGywf/GI3bzhtgHyfxVh5acBgeAUfmYpmejKaPaSUeQi11LaKOBlTZfqYEzdptcY/kZxaqU0x3kx41JrftpA4Br8sq2ATU521yWPlORP53B71/KEY99GaDAR39GFTBBOG9EydRrGhfqfpFkSVwPNofn4N9Z2dhDvIPVCUMCEc3VSwXDLZ8PGvd3LKsfmYY2BfWnvymKkYr4mlio+BJlZxlc+tmHkWuepFqiZxpZl02owDwgtgKlrjRgUvorXniiqQF8F52+mFsDNfVpBQ0Yxh/ZkdfHm/Jn5agEw5REZ3PJpVge6ZM0HMTi2A1BraVq3ECwLYgSm5Jrqeduv4Tb/HL+c5vv6tTRyyf5Fcn+BZXpRNQu2WQeMqQV9YwagaaxnEVL8InvUGZkyd2e3UjROTtpnujsoPYZhjUo3uQ2pMBcoDzMAILmUSi/GXC5oFiUAtdL+2nW9nDH339/IBT7BAoPFefnseEnGOMJ2mZ9o0rHMxSWpnWbOVQlpXr0RNYhOm20c4MkCThR8N+txzSMglF3YydaKjMGgTh6OX5xVFBhfJsEmf7CDDMq4QqtdvgvryzAy//Z4gCMYBYUdGDEaJbxgdRYUwKmt9xRnBpeKv/XJiAiYGPBXoP7mN/84auu/o4VPi8IFQZPQOvRK3CwNtbeRa2zDhzlE2xtoFQ6qQo76rC7V2u2zYyoSjtFG+3O/ReVKRH36mm4aMks+Z2izUF9mNo2zHRi0aS3VDJVwUA4JU2kYkX9wYk+so2T7G/RAqKBRrEDnEacxD0NoGFaJS88NEhKIB5xnGxJtiYhkvgVI4roVLT2rjQjEMAKmk5x4t/8BEEYOtbYQ7kUGIKmoMXrGIV9g+ZWOoSsrF2v9P51KUzs7z/S90kfWVYunlA4PhD3k0RF0eVXhoZUBwiXuzVEYNjbcnMmvyJGHcU7GWmrwSgjl8X0c9Q5AaaO6SoSIJvVjHSDUkSdhscGgTf8lactd28pUwpNko+UQQU6t9EJR8czMqNuZj7qQKQSC2bfc8JEoqD62u/AtQ6kXpEfhUwWe/dw3yiff0EgQm5hiYsXHnqYsrRZHq9001rkw5OSxSNs8QKkS5GWOgPcs4IFQoJ6nhUQsSx3Zr7QmgiNbUMoBSNGYoBXpMvYwgeSXav55r04boqo18MR8w2cqoDFxVoVRfj5p4Mh6FYU0/gC3nlzqynLwUUExn6G5oZMqa5wnb2qqCTYDSLMqzkfBZ8Tjt/D7e/cZ+ioOmzJ0aMw5+MeW9fN9Uvsek0kmjm9eXToVqp0yscRGy1I0DAiNnoIwmeG2IulzrwDOj0DOrQskmWQtj8WUF8g7dM8v1mUn0X76Ri3tLzPWFQdXKSsmkDw7TaVBHOuWTrqsbWqmV5ytiTBL+muzAkptUxAz9b1NuY0QQIxiFyPPIv+sd5B5/jPStt+H6+hFvW3JSoEqLUR4uCl+p93jnx3s489WD5PsMRsZKZbDlStGoxH4RlUhHUmM4m+SC1Axq0biUyDOe3FSDq7jtg6war4MEiYNaVEaxtdAa70ccthJZiaPgx2iQs1iD5hWZkeb2N07iI5dv4uL1eRamhF51+GzrzKMJeajY1EQYRLRPbOfIo48kiqL4NJd4xjJUGQ37fBmm/Bw6+WVrOzol4lDcOWeT/+KXiH77e0xL8xbS50CVdlFuzhu+N0H4+IWdHH1YgVyvTdaKY7FdlWHbJqlQGTAsPbvCvFHjlqGWSioKHbnOznFi0g4aacVzAW906wAZhQGeKkRGqqf0jpXyqaiYDp+HzungI9Oz3F5yNIkQjoBl4hyh75Nra0PDkEwmizEG3/PwPA/PWqxnsMZgrcWKDP0xSUaGSUhIog6JFI0iNIogitDQYUolrHNoT+8WblOKEiUcg8vzhh/MgK98s5OjDy2Q77P4no5JMCjzUqxU8+LUYaw3rXW31rT00iDUdYvXuPEKoWq0tlZ4vMulnI46+GV4cvlIbjWqEIhs9swaozeqkATJlBymyWNJOZZ+8SCvyUC/06S03yxq8oMSLc+vZtOUqTQ0N9HbPwDqEGNRI4gxDKWfJn9kq55XE/PZWLhnhioFUQXPostXED3wAGQyaFIdOIU24/hln8eNCyL+8wvdzJkWkus3if3dmL3IlC0MylJo2dGf1YGTUSSM5aMpK5r75hlr17ooGgeE7QvVEYyL+1tq2IokfjUVT6KyZCISKEpZ6Shj/zJYgwaKZISVZ07ggmuEvif6OccXcknpXx6QO2OZd/PNTH38CayBHo1nB85Y1BrU83GeRa0FY5IqyWxRX6ls/pogm81eEEilyK5eTaavD0mncS6+5k1G+d6AxxNHBXznwi46mmNTE38XuNvUKZtd3OUFtR6KqTibkmQOYUpuepg2e1vP3joOCBWXuiNNb8stg8PUoi47rckxkyGvwdgPYZd6GSBUjBXWnz6Bi+o8eu7r4TxPKYrgNCl4rMUvlWhfvhwnOowko1uuDob3wsPKqZEWL7pVsrR6PppOxxF7ongoFw145E8r8l8f78HzHfmCwXq7BuA6FWxi3VbzDhqazFYiwlT+EpqoHNXyrN/lHgzDcLxl2MYTfxT1nFWtMZlOWGaurEPX6ho1jauEne2v+qIbrdg4gk6M0ntyC9/KGgZu7+bfcUQiuHLLZC1hEpyyvb/fiFdOthr+JjbsPrEQ64KipeUtOb75wV5cJJSGCEeyS5ShmoT7bE5tlpGMMkmy8RgWBrlFdaquPEeoDCwm5pt0Tui3q9WNaxlq+aePWIZZTVLGtYroWTXxxasWA7/5DYskLo1Fdx1QKBu4oiAB5I5r5r8yQuFvXXzcxKAQwrDT7sXI0orZh1mjFCK4MPTY+30DfOidfRQHYyaeZ2EX6ca2eFBHKyfTCuNEdXGlVtvCB0nVZ8fVjow4SHfUeoKtaLx2rB3iu102Y2N27D2qfLs4bLZ0WBM/fW0HFxjLYOTIbAfVeUe65FCh0cCGkvAx43HkJ/r40LsGKAxaRMzmSk52rV2W1Ej8UtVkxF0ZISIVVE2NDZdiIsiSZVzLsL0/TrLlMWWTVVeDzaDlfXINcgix3sHsYjfuNr+0MZiCI1jYwG/P6OATGZ+1oVKX2LLt7FegxA5HRbiwzvCGz/fwtrMGKPSXS+GXQb68Uy6lG8VmYfjacWSugkZDoyyqUB0x1lLXPs5U3DHsVvBE8TytWYXGs7HRm6Ipr4CXMZB3sFc9N9RZeq7YwFd7SuzhG/oceDvhIY0j1ZQ2q9yRs/xosvChL3RxxIFF8r22dvU21u+xhJUpVQODqk1k4vI0cjEg1FLcWiA77pg08nWOoCrvW5N9uOclfolSXcY6JG5SaqVu7PzUppdtLSlI0cGsNPecM5nzOzI8XHI0GI0NXHe0hUhkwSFxvuLVOctPdlcuuKSTIxa9EsBg2KAPTUZZtYhHus2WQQExmmgZyi1d5VlZ5BhT1GWzK/V2qGCMYuwo/AZVRtnAOnbC2nns3dUFRSb6PPTGSXxkepa7itAiELFjXo0qEKljgnFcOuhx2aKIS/6zk/12C8j1vzLAIOZZDFM6VunQhrgYWw2syp8ahYJLNhaqFY3WQN14hVDpIttR5PwZUYzRGied4lxMTaLqm7vV+Eh5xbzExAauptmy5JxJfHL3eq4rKo3ED/b2wEKk8YnZYuD7fSnuPS7gu1/tZHJbRD6/axCORh8BTbWE0S1vkyoD8Cja7O8hFUIdBUEjJZ/LjQNCxctcsemKL6B1iWy0lox1VA+4jjbLd5etFCQAk7E8d1YHn5zfyJ9KQmOixhtN+xBpzO2vE+Vrgz5rz8pzyZe6aK6DYnEMmJrsbB+K7cWOCtkhThVHbbWjhLvMWH9szRAStlG8U5dauXpxuVYeLFab/7xi2oRq7UPosFbY+Np2vrh/I78okijwtWpGSASkiZvhz+Yt9l05vvaJLnxVSgFY+wq7VsoOCe5G4i2FToi0TGGumMCLIYIx5IdgxqLarLot2iiUcglTcVQMG2W7iDi75qDRQCId735tO18/pIX/CsEvJzCNUCmEGmdO9oTwGecx78MDfOYDPRRLhsgJ1r5Cr9YoKCk6SnFT7I+iVbOLxZmxhAe7ztqx3ElYJfG7qzFDGM5F19p8PN3V6HQ7Uik4RSLoO7mN7zVY+m/p5j+sw0qcgG2HsQ8brbIqL3yzxXDax3t43Yk5Cv2xw7KYV+51EqndPG4eOkpVG3Y3tGGoQJ9X8MTQPn3cQm276bKJuQwe8VCx6nsWdxebG70aa2NRfWVNFKtSnRUJHMWjmvlZvaX/hk4+HUVkTCwDV1VajOPxnOW7k+F9X+zisIUF8r1eYn8vr0zYlOEbBIGqt5huuT2QEehNQ0NtrTqIsNbQ3j59HBC212C1/CZZo1hTy3wiFqmMZrgoQ+PKMdrDys4/AlUVKTrCAxr4TYOl78qNfHEwoCklZA3cMmD5/Z7KJ7/Uzd6zSgz2xFkJIq/cymBzIRWnr2qVzMUyB2FrndfwDYKWHb/FVExz1cTCLtvevqWx5fgMYTuYikax1QxRt1D0ynbsDuSlffCdgnOoKxv0S0wl9AR8Ad/Ef8qGJS62e9s5hEYTeynmHeyR5a9vnMTHJ6TpDpVr85bfHxhx4Tc62XtWQGHQkvLlRblPVcvWeBqv6SKIIiUKkwrvZRhgiUnCP6poFWSUIcI19feqeNajLgEEHa8QKl3DkWt8VcEzZWPOaswRjWmjSsW0It1i0zmMcfbiaYEQ1VhI5QvOmvhbhRGUQrQQxQzDcIjiBh64tIWsh2S82NosSOzMKjHgdiCW3k5Lc8ObJ7H60k4WzhjgG5d005p25AdlpxCONMa+zaAy5Gkbg1wqDeJvEcpOVADnzFAP7pwMHaAvphYtkSRX5mnIVnnEUqmEEFQkVtFWuq0UrGchO65l2KHtg6J4kjAVtboizWnihzDaWeGLNUZIcCayoL6FYoTZkMdfm6euM6RxwNIYeDSYNBlSZP0MnrFgYgJRb5Cj0w6ysb5E3xSPaEY9NKYxQTwL4AVM+2NfBZCiQkeKVTMzXHzGWlpbInLdLzxSLabvKilPSdXL0G7ZOaVYEIyBdEb50+WN3Ha3UJcJASWTSfHOc3NMnx4SlGLlWSbr4rVIJAR5iCIZcn/bmbMrMZKstXXHK0fZHAhbi+JkxliR7o1RL9WRKywH1kuGilVJH5L0gLod3ciLcOREiqYMzgpsyFG/dJDJq2FK2Mis1nlMnjSFlt3bqG9sIJ1JYzwvPjGkTHlVwmJAYTBH58aNLF2xlKceWcXyqX0M7FuPTqiHYpjEv72Ast6ACxxNREyY4NCSxJ4TL7Aq8DzFppSeLsOj9yo3/D1NX7/PJz5aYPq0EsW80Nvv8/NfZ2hsOZRZsyYRuYibb3yYxrolnP/RiGIR6jLwX/9dz/qNEae/psA+ewkNTY6oKETRTmxnFIxxcY5FVQ1TbZ5n2SBFKnyRLX7k8bVjDageaTKbkIw2l3RVFeux800VX3wZqjrinlBehOGgq7PI+hyt9/Sw12ArC6YfxIzDZtEyqYN0XQaH4pyL3YwT8VDgwi0GVZIyZDNNzJ7Uxtz99uKwzh6WL17CXTc8xFOT1jBwZAeaskghAs+8IA9ASZKGXujVUI2Be+1aw89+Vc/jT2VwshszZ85j3abneff77uOSiz0WHJ7jr7+05IsTec+bjsfzM/hpj4kTGrjm2tW87S0lJk6L+PrXMlx94xzmz5/Pt36wnLS3jL32KPGONw8yeXJIFJnN94h5YW+cSQx3tdY2QquvtJ1LNhVS3YdDVSE3Dgg7NG2Xsn/KKHp950ZX7InufJNO9Qyoo/62Dey3op7D5h3HvAX7kqrPEgYhLgop5PNb5B7EdGzZIgdh89d0lApFADKNdex35MHMm78PD9xxF7f88VFWH1VPMKcRcmFMQtrRkjlMotBlx9oDY2IwCEPw6+GJZzz+fOUE3vr209ljz90wRojChfz1rynO//S9fO4Cwx8v81i4aCFi0/T1DWCMYbfd5+Jn5/LzXz+NwXH5NTN5z3vPYtLkSQTBETzxxFJ+/7u/cvThBabNjCj0QTqlGE8plcqthOxYe2cUFa1MTa6xCSrTX1y4Re7VNhe1HDVonYxXCNVKV62hU5BRT9oVqZkUuXPpyxo5SFkYLDH12k5OblnAAWcdQbaxnlKhSDFXSG7UOA1peyzYy2QgdUoxV8CkfY489VXMWTqPa/9+NY/sv4n8IRNiUDDbO3VLTrNIt1se7Vz88GTqlFLJ4vlKKqvgK6ViyNy5E9h777kMDhRil2FjOOus13DLPxr4j0/8jabmZk7bbw+CUoiXTDCN9TnqqIX86jdPM2nyTM577xtobmmjt3cA3/eYt8d0pkzJErm4Lq9vVgZ6DX19wtRpIflBwVrdAVCQ2Jy2WrLz8NNppOddyrHyssUdWKmUEqfjM4QX1OMl+9/aKe+y00//qjMIdWjaQzbm2PvGHGcseA27L5pPqVikOJhHjImDPXeCwaokpWZxMMfkuTN5U/vbaL3icm4rbGDg6IlIPkTNlglMo9uCbPZpHHXsmSh+I9x0Y4r/+XmGpmblxGPynHaaw/iWQj6iUAji3z/5uQv5IscdfxwQUSwWaGlto1gsDl2fIAiYM3c3jjn2SBYdcABtbR0Ui8UEMISgFFIqKemUQka49kqPX/6mjg0bLN+6uJ+FB5XI9UrsrLWdRCpjQE3sxl0ZETQ5RyofNqHTpF2ofjElHAeEqvJn0SpsJVe2OtNReSoatOpmaBS+rqMcHjo0bZGuPHtdN8ibjzmTqXvMJj8wiDEW8yKogEQEsZYgXyBTX8dpb3oj8se/cPOd68gfORHJhag12/UwWGHUw8TyCtAYw3e+m+KyK6Zw0MGHk8lm+d1fn+ayK5YShn2IFBKSmG5ukUTI5/McfsRRhGFIqVQcArky0FhrOfFVr8Y5twVYlL+37wkPP2r53Z/TPPjIVI459mimTB/k/E//nW9c3MdBhxUp9JntssbTxL7eme25J0YgEwm4yMS/d43vbZ2MKcskb1eTq3tocvNUq4pl+9aILwQQFNQ3kA+Zd8MAbz76DKbuPotC/yD2JXANMdYShSHGWk4960yCP/+Rf7R2E+zViilEo1tLJh9iTeKSzGiSteNz8lNfaOCBR+fy9necxpQpU1B1HHLIfFasXM+Tjz+BNaURBr7Ew1RVfN8OVQ9lUHAuHrYGQSl5n2WbFXQQ5Lj0j1NYeMCh/Nv796exsQlrhfqGBj722Wv42Id6efWJeaJoO7sno3F1UCMGvtYtE0VxlSE11px2jOlCvDEnf65yqcUpXi1twjAkMKZMEKlsw7755maHiUnOKFOv38Tr9z2FaXvOId+fe0nAYDjz0EURXsrjNa8+nU1X/oaHJ+ahORMbGsjohqFS9qscxcmmCl4aevsi5s6dwfTp0+ju7sNai4gwa+YU5syeRrEYxO1UskXxPIvve4iBUjFgcLDA4ECRQrGYUHkhk07R2JClviGD53k4F7cRUeSw1oKDBYsOZv5+85k4cSL5Qol8Lo9T5bAjDqSrq5OvfusfHHZwibbmiHCUq0ktW7BXdujbBhArDamj4QY9lfDVgYkYB4QdioNPWgbPxH1rrb2QMjyS60UiJkVKVG9p+Md6TmlcwO4Hzic/kIu5BC+5v6ohKAU0dLTwmoNOZN2tV/P86ybhqRvVLq5cfXleZfOPzaxDIYrAq4s46/SQL33jKbqOO4RMpj5RmUKpFGz2wnQO63uk0z69vf089vhKVjy3hp7u9ah2k0nl8LwSnqcEgRAEaQrFOozXTsfEycyZM53ddptOfX2WQiHA8zyOPuZYIhcxMDCItV7cljkllxtkxfJ1HHdUQEtbRH4w9m0YLYkpDgzSocCW6jyXSlqGeKjojNYsy8YBoYYhR6WBoSZDHN+4YRJVqc5L1+2gPuzAnk0zHnZZH4etmcChbziWUqGIMS+fa4i1llIuz5z5e3HUsiX8dfEKgn3aMEU3GmtJLIq1rsL1T8JvrJJqYIhafcJxET/8WSeLF6/goIMXkM/nMSauEsptQbYuQ+emLm646xGee/YJpnRsYL/9chy0MGC32UpTC6R8gzFK5KBYhJ4u5emlhgcfSfHoA3XcevNk9tp7AQcfsi8NTU3kcgWMCNZ6ydvhyGTSLH5qCfncMj74vgCv0eGlYnFRmIuBrObmQSCS6ndXtflCeZAYOQExVe7BGHV9642vHStXCJZKKQIxU1HiHlcEV7Gi2By1YUbfPm//3EAMrhiy+115TjjmtYhv0GK0XevEF0fPb4ic44ADDuSBO59l6byImqPF8sBWFePJyCIqJxjP0dVt+cWP6sgXSgiCMYbcYIEnn3iUBQv33VyhOYexFmvhllvu5r677+KgRev58gUlFsx3ZJuTKq8kRC7hbxDPMLIpaG8x7LaXctprS/R3lXjg4T5+d9kKfvI/D3LMsUdw4EH7UyrFgCMiGDEEQYlbb72dttZ+7rxX6fubz2C/UAoznHt2nkkTI6KweqUgVWv8ra3WRsh21M3Wvc4Qp2xXyHcCqK9vcIwh7f2YqxBqyXaN1ZrBK7HcdJgNe7WDUbZCd629aiNSXINH67XrOXXOUUycPYNiLveyVgfDtw9RENAyeQKzwlZWPJ8jmtmAKTmqIaRoDAjiacX83FQWfvc/GX5/2VwOP3zvWE9gLQceAvX1KYrFEr7vEUUR6VSKgcFeLvvT9Vge4+IvFDjm6BCcUioI+V5BRLcE0OStixLNlxbiNySThuOOjzjumDzX3fAs3//v9Ty7bDWvO/MkjPGJogg/5bNp4wZaWrIYcyh/+msaP5Uilbbcd+9TtDav4t3nBRS7Lb5fPbMZkZrOXSpaLTMAdVW/hiIiJiKU+vQ9QE/y3uk4IGwFCVpjFWAlWZjXiMnaDNyjmJjrdsRORoo2+mTu2cDx+TnMP/kgirn8mACD4aDlpzNMbZ+Mt/EpotlNFTX5w594qcLO832lZ6Plhpt8Tj5lP44/4WhygwXESKJEVEqlUvxw+j5d3Rv5xf9dxhEHreSCT5doagwp9MeNvDUkKkqpalSCLffrUOiPVamvfk3AokWDfOZzd/LrX/Xztre/HmN8wiCkubmVs95wDiKxxZuqUl+foanR54qr1vOms0uk/SiOaa9GO6pVUEkN9w4VXKIvqVbEilAKffeULzbHGMkb3qWC0EU1mY/VIptITTXkliWijN6/oNHHe7yTw59p4fiTTyFybkwahygwdfJUUgNu1H2RDOmLt12h2axyzQ0+Gzrb2W/BPnR3DzCYK5DLFSkUChSLxaE5RhAU+N1vruSYw1bx9YuL1KUi8v0Ga9kh0ZRIPBgUgXyf0NEW8IPvFJnY+hiX/ekabFn9KkIYRpRKAfl8iXy+RHf3IPvO34sNXa3cdY/Fq4u9Fyo+p1KdurwFe7TWUGoU5oxp58tYun92LUBwyWkutR+HeEo8CsCtoYqMFxpK5BuirCV1z3oOvz/L6047Ez+bxkXRmAMEESEMQia0t9MU+Lgoqj1D0Dg+fnMAyZYPZFSC+fs62poHuf2WB0mlbGy0kpCTjDGoKum0zw3X38bUScu46LNFSgVHFO4cXwURwbNCsSCkvJCvfalIT9fDPHD/o2SzaVwCzuWfRxIZ8owZ05i72zwuuzxFWLJUIoyWUzqcbM5U2CHaSpIaFs8PqgipFJqyGcZt2HfUjdkpRkZfNr+Qjkw1NmoNUoLzhPS6ApOuXMdpa2Zx1pnnkGnIEpaCITKN6tiioDrnqKuvpy3K4oJwFKAVX1szQuFqLZTyhv33DfjuJZtYs/IGrrzietIpH2s9nHM45/B9n+efX8OzSx7l/H8P8PyQKBSM2bmUVs8T8nmhY3LEB84rcOft9zAwEHMghr8y2TqCoMi1197Giueex/N8ijmSoJ/KTEUsceSrVjXvqowYoknLMFwCPfLLrzzQGJ8hUCOXQSIdymWoNRtwWka7UXi2j0QwSW6QCQ/00/xIPy1dcNxRxzH/qENQiR+4VDqNU0U1fiA0Tj9JJuZbciXKGoSXqkJQdfjZDK2uDink0TqpuC8ru0dZ0ZjLP8KDks3Grcee+4d86+sF3vPB2/nD7/t4zWmvJp2pw0URfsryyCPPMH/vLhYsCinsJMelEW9cK4SDyqtOCPm/S9fy2KPPcPgRB5HPF5KVp3LPnbdzz933MmfWJr72xTwHLAixoqiaitW8kZitGGltavxmxJBtTy9XvWFVicsQG4yV6cFYtVCroq0RF6c/j0Z/oE62x9hvROM2EShM8JE963C9yu2dT/LoH5fQlm6kpaGZhvpG6hsbyGQyZOvq8FM+fjqNn/LBxAaaOkTHjVDncNHmVZmMZoL1AoDVpn3abT12oA8aM3GGe6U5XnJttz7NnQM/5Xj8aZ/Lr86ybm1E/0CGpqZ2CoUc69evZ87c3XFRRBAErFyxivPeGiDWDRndvlhB12Ek1Dc7FuxXYvGy5zn8iEWbY+jVDSlLnUIqA9k6xZXiDYZIJaZibE/nqEQylKENVjUnbxclRqw1BrmUIsaS/b83ZjMYRvRD0DgtaBSnrdNReg5KhTVD8sAOzkwzMCfNxlBZlg+wA0W8nm78vgh/wJHapKRLQp3zSKlHo8lQbzM0enU0pepozjbS2NBEQ3Mj9S1NZBvqsb5HpI4oCHChG5I279QKQuOAluZMI37PSsLpgglGuIeHCcdiR2vd4kFWFUxWueueFH/4y1Re/ZrDmLnHRCZ1tNDQWE8URYRBzB4cHMhRyHcxe7ZCyEvDyTDK3NmOux/ophQEiMSzDGOEQw4/kn3325/bbr2Xj3zsEY49qpN/f+8gEyeWWxnZyvYsUTvaSmyYIQ5szSM9csPJryNUs0kJGhWCMRUH4u0qlvnlstZPdOhac8ugo1OsyVZl4FYvGyiU9TnpFFqXwU0RigKFYbwEjSI0cFCMkFIfUujBy4Wk+h116xxNi4WWIMUEv4UZ7ZOZMX0mrRM7qGtqwHiWMAyIwmhz9fBCwSHh4zc3NJLpcfRLMucQqcTXxZOy/mOr1ZoztLWWmDoly5FHLsRFQhDGFcHwNORSsYRzAZ730mbkZbNKWCrhIocxduj3LOTzpFJpTj3tRA45ZF9+8IM/ceCi5zj77JCgd8vZhgw/jEw8P5KKJWys+5AqgUGh2wzw1ciKNojGZwhV46+qheoOMRVH0TIk1OXqjPRRR/lsPnUDB8EI7aMY1Ao0+DExxcQy2pzEDlkbgwiTC5GuXlIb1tPyzCNMeTjLzNQE5k6bw7RZM2mc0Ir1PcIgGGotUN3CVWn73JscjQ3NZDodvU6rTJDjFGKvwgwBgUxGCMMiQRCg6g3RkkUkbo0U/LSHU598rjyufgmaY4ViAYxnhwa8w/8ZhiFhGNLQ2MyEdkNTkxtRsVz+RW3ZqIdaLikydA/KiGrHeFshNbx5opIbB4Qd3nmoJkOqWpaosYRWhliLsmP75CooolL59ChHpoFiy6Akgsv4MNOnOKeJdaqs7yvxyIb1NK5aydS/WWb7Hew+fTdmzp5FY1sLXiYd96MuIorK8wc39BOPBBAyzHw2co6GpgbqBgUJqkCtxIQrz7iRNwKJSnH9+gIPPPA08+bNpbGxDt/3hx44VaWhvp5spoXHnlzN4UfF74F5sfdYTli+0tLU1ITv+xSLcbGfSvlD1YLnC309fRSLRSa0ajzwqzJUFJvcNVLZ8Jea8mepjYcKtmzHPw4IlbYLlW9aQTdXCDU9S2Ro7TOKZmTnHmSyJeldh++nSyAaE+pdSwadUEffvIieXMCS1d3csfw2Jt5+NzOklWmNE+lo66CtvZ2mlhYyDXX4mTQkO//yf5xLsoScDlUVJCrDuqZGGiMfiiGkfCpKx5ziG8XEosEth3c54YD9S5z/7xu4854/8eSjbTS1TKOjYyK7z9uTCR0dhGGI52XYfd4s/nHLM7zrrSHWRLUZpS9gLWws5PoNDz7iM3fedKz1UA0wxrByxUq6ujrp7Rtk/do+Bga6MJKnqRk0qrKqNvF6ylXhsauWB4ZakbAYRdWp8JqYL2Yy9eMVQtWeIabHjHAl4yueiNtqyhlivpGOwjvB7QTLpO3IQUj0Ewah/eq15CZ45Be14qU83Nxm+ndvoUcdz+QD0s8/S93ap6hfLzQHKSbaJiZkW2hNN1CfqqO+ro5UJk0qkyXlpzDW4KX8eB8vcVCIbzyaNQuFMFYNhVpRm2/N5iJneE/tnNDaEvHOf+nnnf9muOPmQT7xqQ2sXTuVaTNmDP1eQRixYOGe/N/P7uP2OwOOPzEk38eLsnoMQ6hrVa66zGfjpomcdc7eFIsxL8TzPAYGerni8iuZNT3i3DflmNjumDMbpk5yhEElbkQsiDNGK/IMZIh2PExPLSMPFWPNdfWC2GLHAaF2z6CVEXxUQ8XhN3XlUtm9xMys8umtaUvzVWt5rdmPoNPx978+zoZjW9H2DM5A88P9pNYU2HRiG6UFbfQMhjxfDHkil8P09+EPRKQGIlKbIFWETGjw1OI7QxqLr3ZIl+AFSm9PL6mghQCHqVrR6OYyWbZiKkaGYEC57fosP/xZHfsuOIgTTjyRVCpFqVTEWksYhEyePIUDDjqY7/zobxxwQEB9XUQUmJ3WOsSuzkpdvWP1c2l+8OMMxxx3BE3NLeRy+YQ6HTB/v4VYk+Jv119Bc3ORE04L0T6Ng19qGEtufs5H3g4oo3H9FpyplENWtmbWWpK+8S1DtXZCouTtMbX7fnVSU6eQWFQkPn8vcpJb4rDr6n0ablrLidHuHHHmyRgVZjw6k79fcwtLF0UMZh37PigcuseR3P7nh3hiXi+FBa1IykM8D2kVnBVywKCAqMNFirpEJhg5yqwacSCR4rlWtM4iURXfuWr/SiGdVpav9Lnw4joOOewEXnXysRQKBUql0pCwS4yhUChx/AlH8IufP88Fn3+cb3+zgOdHlIpmB52Qt7yGYSjUNSi9fSk+foFPx+QDOOjgheTzhSHfRWMMhUKBvefvA8bw5a9dy9Klm3jfOwdQYgphpR9DJF47RpVr/VFkOyoRoElK+bYTr8SR2WliAjJOXa5oslpVgz7qiydDQaKjIJ7vHKPVUbkreWTu3chRz0/khNe+hrBQopDPs9v++3Dem9/Nogd8druql9NOeS2LTjySd5x6Lm/o3JPpV2wkvaEE6tBSBIUIm4/wchG2oPgB+KHgYfA9Dz/t42d8vDof05QhavHj9Cit3jmZKouWUkmYPjPgmCMKbNrYiXOxNZpN1EpD3ZnGTMA3n3s6S1fsyYfPT9OX88g2OpyLS/3tvdaqDAmS6tocS5f6nPf+DM4eyNlnv4YgKK9qzZD1lTFCbjDHggX7MG3GLB56VJHUaBJY4/mAq3a3SDkPtHKp4BKq7MiLx4ShECqRi8a1DOygC7I4HXWUYaTUcsUfUvg5eZHLg0jReo/U4l4OfDzNq09/HZJMwDXZSix5binrujdw+qlnMmX6dPp7evHq0pz0utM5Z+LRTLp6PTIUMR7P6tQkfHlJqibZ9p6TSDERQyamlZ54cYpnKkv8nItZfB94T4HVqx7m8cefxvdShGE0pDQsi4uiKCSdqecd73oDG3sO5Z3vbeCmv/tk6oRsk0NECUNHmATDlOegw/84F4NAFIG1SqZFcWr51S9SvO8jrbROPJFz3vg6FFu2F8BphIjBGIs1hqamOhYvXsKqlYv58PuKeF68capWHZjkXogqbZ9kOKhUlj+rCmpkq4/fNniIcQu1WgYplSe7xsVMutplQmL3VWupGHOKCF/Mki2KZwbm+UH2+UeJ1515LtnmesJiENuLZbOsXrWSK/5yGSed/Br23Gdv8rkcNil/B7p7eHLjs6w9vhXnCybQHdx4UEM4Br6Nk4tG+qRY4CTM2SPk3LML/PoP1/Hwg3fiIo39HAPHia86mWnTZwytIo1N85a3v477753Dl791B3+6fA1vOGuQgxdBY6sMvQFajn9PeOvGAJ6CLxDC+nXCrVdZLvtrHT19cznltGPZY95cCoXSUGCK76dY/MxT3H37rXheliBQUmmflSu7ecMZ/SxYUKI4INSyrRABYyGqQEySUSoeY6asVJBRJ82qKv74UJHqLqtSee1ootoVgm4xVIy17RWta5LvFQ3JnF8EopUv6ECJ3a7r5YwTzqJ1UgelfAFE8H2fvr5e/nLZHzn40MM5+OBDY0/C5JSyxnL9tVfyj9nrKe0+AZuP4EWiA0uoeIkbVSXItVYIBuHt5+Y57tjVBEFIfRZ+9JMMDz+5OxMndhAmcvC4YogoFhyHHLqIvffZjfvufZJvff8JmurXsO/evSyYHzJzOrS2OrJ18XTfRTA4AJu6hGeXCw885LN4aSuOWey/YD8WLtwD66XJJTODMgkpiiImdnSwfkMP7zh3MXvtG5LrETzf54hDAoJibdmIS6LcMlkl1FF4sQ/Pbtt6FSGxhZphBCGeKiomnmoH0Th1eYfjSHXYCqvWm4tgaxARNAEFq5sTeXZerls8VFKFqZev54yFpzBjz7kUBvMJu0+Ioog//O63TJ85kxNOOpl8IZ/cmEomm+X2a27k760rKR40BTMYoFZenHsnmc+kjFLLUlBVyGZgnz3jKPpCzrB8VR1HHn0E2br6oUl/ec8uIuTzBVKpDCeedChHHb2IlSvWs3TpCh787RqKhS6szZFKhbEPo1iKJY/Q1ZHNtjF9xkxOevUspk3twFhDoRAQDgtuKTMSoyhkQnsb06bNo7u3k+NOCmFQwRQJ8smQuQaYlhPDU2lHWEHcpDqcxSiVwqHLSUEjC9gSBqOESqEvx7i4aQfvWnFxbsDo9o5xz1vrBshYmNIXYPoimOjHisAXegonOgpNGdr/8jynzTycPQ9ZSGEwP2QkkvJ8fv+735BOpTj9da+nVCwO9eGZ+joeue1uri4+yuCrJmNzIS865S8C36ttQinJcDw3KGSbHb/9o8+adZN4+6I9KJWCoblIKuVhraVYCnFJunUuFz/Ic3ebzp57zSIMQwYH8+TzJUrFkDCKsJ4lk/bIZtPU1cW5DKVSSCkI0VI4ZIDieR6eZ4miiCAIiaIIR5pDDpvP1Vc8zlveEDJtakhQMkNuS6NCRicMDFi8KpWSGZbfIJVo9E6Geb/ryAWGU4JCYbxC2NG+VwDfjjZ4ZHRDQmuEY3MR1zzQT++p7aNzWRpNq1BnabxuDSd5e3PQCUdTym1ei6UzGa656nK6urp4xzvfs3m6rUqmro5ljzzJX5bfxsazJ2HCmI0oL6JMWhLzGc8b3ZhZiAd9LhDm761MnNDN735/HWeccSJNTU2UikVWrVzHE48/STYrHHn0sTjnhn7/2OKsAMQU40wmPSRVLovSnIsSAAmGWpDyn0KhwA3XX0M2287sOXOYMaODpqYG+vt7eeThZ2huMoRhPPdwowQD5yCVUlaut6x93GdWylGq4D5nFfzyQLhCOxrHwWsNz3bG3JZhjAGCrTx21c03YrVndvPiKB4qVmsFjQh54GTfcc8T/fxs3yzerDoouXhCvIMJ0Frvk7ljHcd1T+fYc04hLJTidCUXka2r55Z//J3FTz3F2995HplsliCI5ZR+Js3aZ1fwl/uuY83r2+PNQKQvfnVAeaio2+dHUICDDy7yo+9t4KKL7+J/f9rFHnvOY+WKlQjLSXk95EtzOfyoo7dxc/J9Pzn9SzjntqUlG0O2LkupWNpCsGStpVDI8+QTTzB75gBdm+r4243TmDp1BsuXr2TujGe45HtFJndEBEUzmoyazYY6KcePf93MYWsNE+tCejDbjPwc8azTp7qJauR0iG8gI7FukxbVRoyvHXfUQk2c4tvRKRTDUKivUSSUscIZ4f8VQw65qZtSIbEr35FCwSmuzsN7uJODFzfyqjNet9mOzTkymSwP3ncv99x5J+e88VwmTOggCEox3Tbl07ehk7/+40qWnNIAjSkkUtS8NCtfIQl4ku3JlYTCoDCpI+KH385zxmuewkRX8o4338///Xg9n/1USD6XJ5/PDQFBFEVkMhlyuQHuvfsuwjAYGg6WqyBrLfncIA/cew9CDAJldaWqkssXyGYsX7qwxM9/uJGP/NtjTGy9nje9fjE/+naBKR0xEWp0YKAEAWQbHJf/rY78FVnemg3pq8DL0FgdXZWzARLHwUsVG7AdSQr7p9wyVLpQifOxWK3aVpRppY11jueckJLYMcdWQcSSCu2+8ImVef71jh66XtWKl3fodlgEq1PUF9LP9bPoEZ/TX/d6bMrDhQ5FyWQyPPfsMq679hrOOPP1zJg9m3wuFz8MRggKJa668nIeO0xwU+uRXBzUKi+R14TskAelYI0SFA3WKP/+vkJiehiTbvI5wZgBcgM5Jk3sYGAwRzqdYunS5VxzxbV0blxFJpth/wUHUCjkkypKSaUsN9/0D+6/916WPfs8rz/7NHw/llw3NmYJSyWsLZJJOVIenHJKxCmvjkCVIC+UkrnBqEYnIdRlHYuf8/jjd5r5soa4JLfRVHTpjgmhzil4bBn7ppvXjmJiAdS2i65hTovWjlcIOzo/MMGwSbFWmgkoQU54/ck5lh0ScP2AoU0cQZVezhNhEOXwtPCB+3qxT+dwWUt1Y70RfmwjND06wKxUB81trfHJpg4/laJz4yauueoKTjz5ZPaevx+5wcEhyjQI111+OffOHyTYtxWTixArvNQkEEmottt1cpUzEBCKeaGYh0KfoVQwtLc5Zk4Lueyym7jzzofo6uzm7zfewZ//8Dve+65lnPcux6233k8Y5vE8D1AaGjLcftvd9HY/yE9/HNGQuZ9f/d9f6O/roauzl5v+fh/XXX83Lc3Q2OAIAsgPCMUBoTgYR7Cb7Yi0tz70FYT//EYL/7oRJqegoBKvfiscOaFRBp1smfKz1ReOolHYQTgdYyyEsVYhRNXUi4oJXTK0rTzMiSf1QkuT4+Of7uZzH25n6nrDvLSj38UP/4hAIoa8wDvDiEdu6OavE1KkWiwaamLZVqulEaQQ0XXyRK6/bxVrfvMLTjzkWKbvNZfCQI6rr72CQlhixoQpqAHrWVzkSKXS3HTF1dza/jz5Q6diciFYeRks7l1C+tpx2zuRLSPfrShfvaiHq657hNvvepp772ykpXmA//xKnkOOKbF+ecRfrljD/fc/yf77741zjmVLn+a2W//Bf30jzyFHFliwj8/FlzzKD/9rDVOnRMyY1sW7zo04+vCIuoziNDHN2RFXbQeZjOPC/2xj4X0+RzaGdDmpeI9EqjQY5bmSwbZHNNU7wsBsuZRK/nfgQI3ZnCo+8gkyNGgdB4SKiKAVJuGxqKfMhdcaA69CTth9RsgHL+zhKx9v4ytFxwQfShX6v7KViu8bPtZdZMl1nTx1zsSYKzWa9CeJffhVoOeYDu5a2c+zd/+FoxbvSV9vD/fNL+CmTuQnt17GsYvnc+CRh9PU0cYdV93ADe5p+k9KwOAlzobU8sMc7dzqNV5PChPaHee9p8g73hKwek2OCW1KQ1PEwHph0pSQt76xwC9++zeWPH0HkYOurhz/8uZBDjmsyOBGSzYbccHH8hx39Dr23D1gxkwHFrQIQTDadeLIBibZ5ogfX9pIcHmG88pgUEkZq4qP0lMS/tgG7zmvb7NlvYzAQVGJSXFVBo8qY8staUwBgsaCEK1IrVUYnJ7mnoczvPrsQs3EFs8T8gPCkQcU6L6wh299oZmLQoe1Dlch/tSgFBzMSwufWjbA+bek6HpVK6YQT5hqrf6GhmL5CDe1gdVvqOeK+5/Fm2TIL2qFyLH8rA423P0ES65cyby6qfxj4Am6zp6EFN3OpEVt9wzBRDrEQ9hZsy4jQhQKpZ6YhThrekQYQGHQkE5DkIe3vDHPq04oEEaOIISUL8yYqpRyQioFQSBYiTjppAgtCcXBpL83Ow4GYahk65Wb78hy84+b+E46JO8EW+ELljM3fOBr6nHCR3o4aL8ShV6D8UaWSHte4po1zLBmmzLCCqmmzJgaLo6ZeiV0ofGs1xjPckZwqM07dJ80v+qcyG//J0u2WQlDrXotPQ9yfYbXHp/jyI/3cUloyajEarYRsUfwRehzcFJKeM89PfgP9UPG1IxG3NqHS0KHV4LCIRPoP6gVUwixIXihUDhqMveeAJfXP826UyeCZ5KYupePoSKRbtfacXsqBc+LHZhLpXjWsLkSiXMep09zzJkp7LGbMHtGfHqXwdUkQFwcMJQCwVjZDqLRCPdZBOmssmqN5TuXNHN+MaTZKIFUHuBGQKtxfD/nMfHdg7zx1Bz5Pov1txSMDYmzQmHtJos21LhvREZYbP6TA4LqEFOgPWtTJyhk4sXztnb4Eirdr2rhotumcsVvs2RblSisUQJ5kO8znPvaHLt9qJ8fFyxNKNViG4xAAeG9Rjnjb12wvIBkZbuGjGVzVpOPsEUX7/SG/i5AJ2ToO2UKYYPFRPqStwojVQqe/+KWKJVO9aAklEpQKkKpNMLHSFwRvNBL5JxirVLMC5/5WhtnPS8ckI7oV6n4WIYKrdbxs36P/jMLnP/ufgqDI28xoggyLY7rLs9wXXECdqaHlEZ6b3W7Qob/WbcMYWToA9zIMQmCuFittvH17Xz2isnccV2abEs8aa5WxlsLhT7hvef2IecN8PsBS4sogboRI9iMCFGSDvSpUsThV2xC15bQtGxpODjKaiGWJssWT4aEYAejpPORl79fi8D3Xr4cjuF/XpxfUePAlrTjoh82M/1en3PrIrqdqdg3B6q0m4i/9ns8eHTIBR/tISgmKtqtfs4wULINjsX3Wb501WQ2Hd8SA32VX0gCxZWCcYOUrR5YBSTlp7q9geAOCbTkPEGjkZ5UkFCwPqx+7QQ++avJPHW/pa4lIqgiC47FRFAatHzgvH7WvDnPzf2WNpM424wQ+GpFKCFM9ODzfSX2unIT9CbhBU53ypGsZmxEx5cxybM6poQ2O3VcHUK2yfGTPzbS/Zc6PlMXMOAEK2bE2VDglFajXJe3XDE/4osXdJHxFOdkG8KTi8DLQG+n4fM/6+DJoybg1VX3OlAFW3IiOraSgsdMhRCp48z5J66d+UBxkxZCUQ8dchHehkkEXrPw5EkdfPQ7k1n6hEddkxKG1SsFBbQgfPjDPTz02gL39nk0WCXUkX3VLZBTYV9fuHB9nulXbECLUfwvnL5CHhUtj8UxdgyFDO5kQ9Zss3LtrVnu+WEjX04FuCFa8Qg8A1VarHJPwfKTqXDh57vpaHEUi9tyHNTFqlajyhe/0cKNs6eQmmHRolZU3atTsIIpak9zprFTnRsHhG2uURRx3r+ed9tbJx35nZk39W1Qh8Ew8tTQChQFb6LlgUMm8h9f6mDlUku2wVUEhTi2XIg0Huy9/5O93HJ8wDO9hibrKoK5J0I/cKxvuHBFngnXdOHK7qyqrwA4SGR70XBbsFcYGDRF3HZ/iqsvbuGi0JE1lUWtoUKTKA8XhW+2woUX9TBvVkg+b5JEqm21DZk65b++28il3lTM/il0UBE7cuWhTnFpg7c+r7v11N380c9ecE8URmMGh83YynSUvvM//6kfv236sV+fdkf/+igmuKuOdBob0EGFeSnuPnAyH/rsBJY/a8g2uqqDRmuF0BkaRTnvs11cfXDIigGPOusqzgw9hH6EU1PChU/2M+GqzrhAMK+ESiGuwoyL48leMQWC6hAY3H5/hl9c0MbHeiOaU44CZsQVY6jQaJWnA+EbzYZPfLmLA+YXKAyYEa3kwxAyzY7f/ryO/1wylfDYeiSnI7JMtaygskbNQMA+D3PT51/1nu/5bf6GYRbPjAX1wJjChIsuuqh0/S1/e0yf2Fh4atmShb3TvQajiZvg8DdRk5++CDrN8nymjicuVQ7ZN0/HVEdQqExhFYEgEpqzyszDi/zvw1nmrDF0ZBwFJyOeHAYoKizwhKnrijzQFdG3WxbxTXU34zH+Eo2tytJPFXj1rF72XhASFgVjdmUsiKnD2SbH1Tdn+cVFrXy2zzEpLeQrMBFDhWbjeKZouLjJ8NGLuznioCL5fjsiGEQhZNsibr06w6f/OoXus9ri+0ArTEaTNkELIbvdU7rpi0e/5zMn/ssZ94ZBKGNNTsRYBIWrb7ju0dTivuJTK5cu6ploGoyKoioyLBxDEkceiqDTPVal6njk18ph8wtMnBZVBQVjYifhCU0Rkw8o8eP76ti3E9rSsdjJVCDaFBX284Td1xV5bG2JrtlZqDM1J8pj+uULqSeKnLpbL3stCAkLuy4gqCphBHVNjj9dU89vv9zMRUXH9JQjVwkMgEbjWBwYvtJk+Pcvd3HUwUXyfbZiZZBtdjx0h8/H/mcKy0+fiKRNbO9oRm4T1KAaODf7geJNn9/j7AtO/+Db7g1LwZgb2tgx+r7KRRddVLrimisfbVldKjy69Ol9etppsmJEdSuzECEm9BQVpng831zHo79Sjtw/x4TJjlKeZFg2MigEJcPUjojJi4p877Z69u+HNk8plBWSW91ARoQiwp4eHLCpxFMrCqyZlUUabUxgN7KrVdaoL2SeyHPq7n3sOX/XrRCcizUU2SbHz/7QyHXfaObrEjLZg5yzI7YJgcbbhCdKwucbLB/5chdHH1ykUBEMlGyjsuQxy4cumcwTJ0/CTLBIUBkMMDgVzIy7c8/9x6RXf+otF/z77WMRDMayH4JqXA0MvuVtb/ufC6a99gOTFwfXushFmPhfjvibDCpmrs89h03mE1+bwMbnhWyN7YP1YjuwhXsEvPkL3XyhwbA6EBpFCSq8XxboV9g/Y/je+gIn/HE9wdoSZC2yS84UYl/JIXs6dkUwiBemmQbHD3/ZxL3fbuQSL6DNCINORtSLhQqtRnmwIFzcaPnYl7o4+qBCzEKsVBk0KsuXWM7/6kQeOX4SMtWDglY2TwCNUDPljt7u90474X/f9pkP3h2USiJjdII7Zs8BESmDwsDb/+28q77eccanpz8TXROFziFGkoTTLXUEVtABh93D56YDp/K+iyex7Emb0JyrVMyekOu3HHtInrd8poePGcuySGiSeB89Ev54Igw4mJ4yfKeryFt+vx73TI4wY8DFwau7BhTEZYJRFwOC7oqbBMX3HJ6vfPl7Laz8QQNf80LqBfJKhZmB0mYcN+ct/zlN+NTXOzn64CL5/ioDxAbH2hWG/7i4g7sOn4LM8pGcjqhOVVXUOY1SIhMeyXW9Y8Ix3/7gJz76QxEZpMKZNg4IowSFMAzNWR9+z6P/vdd5n93rOf+qsFh0ao2o25JpKALiGcgpZrcUfz90Ou/+9nTu/rtHtsUNpf+MDAqQ7/N4zbE53v7Jbj7uWR4LhVajhMMELluDQhGo94WLcyU++ef11N/VS+DH5BWNHLtQkYA1O9d4+qV4BQFkGx3r+ywf/Vwbjb+q4wuZMB4cq2HrTaHTmPPSZpXf9Xv8fr+Ib3xnEwfvXyQ/MPJqMQyVbIOycXUMBrccMAXZw4fBbR2tyq5O4tAoY6X5ycHuN9n9v/PxCz/9fRHpGetXd8x3iklp5aIwNEf9y+se/f3R5392v+V1V0XFwKmtIB6xAjklPcnw6CkTee9vZ3HdZRkyTRHRUNjzCA+4hdyg5ZzTc/zHF7r5XL3lzqKlVZRARwYFixCpEHmWDznlWzduYtbVmygVHaTtrrGWTH6vUSVrj4kfVWPHokipa46494kUnz+/jRP+nuKD9QEDKkSUfQpk6BNjm0NHkyg/7fO484QS3/hGJ7MmR+QHqmwT6pV1q4SPXtzB9fOnInulkEFFvK3ETZvJCRpmjDQ+m+96Mwu+/aUvXfw9EekZptsZB4Sd0SZGYSizTzz0sWvO/MpnD1jfclU0WIzUE9WRCARW0KKQygrPv66dD94ym9/+vJ5MQ4QjNscYsVKwkO+znHRsni9f0sn3Zyh/yVkmWIerwJMyiVKu38BrU/CTB/s47tJ16HN5XMYMJUmNZbKiceyQ0cjLUcmEAaQ9R7pO+ekfGvjVR9r40BLh1MaILo3nBVvP90IEDyWr8M2cz5o35vn2Fztpq1MKBVMRDDKNjhVLLe//3ESunT8Ns1cKGajgyRe3lxqlRFof6u9608De3/7qhV/6voj0xmfb2Gd+Wdjl1kry9Z98d/1T37nmibvvvGvGaq9/D21KYeIJv2zreiJYlME9M/z94QayTxU4/JA4OSkMyv76su1KsiDMnB5x+JEFfrY8zapnfY5MxQEeoY78rQxCXpVpvnBSf0D4dI4lRShMy2DSAkFZNyBj6shVKzQ8keP1i/qYPtcRlWRMblCjBPgzjY4V6z2+eEkr/KqBT+BoTyv9TvBHcIoNE6ejXCB82Xl0vG+AT32gFxcawkhGVC4GgZJtUpY/Y/nQlyZxx6FTMHv4MBBXBlt/j3hmpKq+kQn39ne9Mb/Pt7/2ta8NgcGuwgnf5QChDAoX//d/rl/821ueuP+aW6evinr2iCakjQl12wCDxB7fhko4N80/VjXRe2vAkQvy1DXFD36c97fVpxkoFQ3tTcopJ+T4e9Fy3UNpDjZKs9XEd2/kC1oEstZwbOSYuzzPsysLdDZ6uIl+zJ1ILLrHQm2uye/a+FiO1x3Yz/Q50ZgDBOfiP5msIgZ+dUUDv/5KC6c+ZHhbQ0RJhJJKrFrcqoSPVGm1ylM5w7dahOM/28s7zhygmIvtzcwIb2KUaB+WLzF8+Esd3Hno1BgMBuPKYBtATxzXnW+k45aernPC+d+++Hvf2OXAYJcFhHKm2Be//fX1j19x1xNPXXn71JXFTXNLEzOeCRN7GtnWycgEis7yuWegmaeugP0m55m8m6OUK4eAbOmuawwEYUx3PuHoPOsnK794JMPUPmG3dEQhSe6TrbX7idNzILCfB0f1BJSeybGiz1Gc4ENTbOBaicjycuiPmx7JcfrB/UyfPXYAQZN8g0xK8eoi7nk8xTf/s5Xib+r4SEFZkHX0ulgzYLbSTrskTLXJKJf3efx5/4j3frGb4w4pkO83ib/CCAPEALKtEQ/d4XP+NyZxz2FTkD2SmYEdIUG7TDoSZMrNPV1vMPt/+0vf3zXBYNcGhDIoXHLx+gfvvO+hJb+9o2tlbuPcwpR0iziNec6yTdY3UnTYSZanGhu5/Y8es6M8ey4KiUpJWMc27YPgHARF4cAFJWYeXOTHz6bpXOmzyI8Q0dincevCRGIgKii0WeEEVXZ7vsCGxXk6IwgnpiBry2PvYQ7ML8NlNND46CCvO7if6bPDlx0QnIupx+kU+HWOZ9d6fO8nzdzy3UbeuER4a12EsUJeY+ahbDXlD4hbhFIofKfosfrMPJ/5XDdzJkXkBi2+JyO2bWGoZNuUu/+W5sM/nMJjr5qMme0hg3FbtfXnqHOoZ5QImXZdV9fp/t7f/vIPvrXLgsGuDwiJXO+iiy7qvO/ee+/ZeMXDvSvXPb+wf0qqRYyoOJVtenYjaEnxmoQNc+r5x7UZvGVFDjo0wHpKUBKM0S2kseUQkVJBmD454tgT8twshqsfTzGvBNN8JT/MDHaLuYIIoQiRCPtaOK4Y0fJsjg3LC/Rag2v30YyJQaFMAxCQlxAdBGh6ZJAzDhtg2syIKHjpASGOb4v/mUkpfr2yYo3lJ5c2cvm3W1h4j8e/W8fsNPRjYASrdJdcvzajPDJo+U6zYZ+P9nP+e/pJEec1eNt4IMYeB6qxUOnaP2Y5/4/TeO61HdgJBgrAVspFJa7unGfU5iOZfvWmrjNbD/j2l3ZxMHhlAMJmqnN46513PBHesap3+dLnFvROsS14BiKHbMXDFSNooFhfyM/PcttDday7MeSghUWaOxzFnAx5+W0pn4agBCmrHHtUAdkz4odPpymtsyzwHcYIRbd56zD8gRNiQlu9CIdZ4ci+EG9Jnk0rCvSnLa4thaYFiYhbiZewYlCBlkcGeN3h/Uyd6V5SQCgDAQqZrMNLO55d5/GTSxv47Xda2OPWFO+PHAdnlCJCUWMz1G0ci4C0ONLArwc8rlzo+NcvdfOaY/IUBmwMICPMisIwfq/T9RG/+Wk9n7htButPb8emgdLILZ1EivONegOhzLxyU9drpx/y7Yu++/VdHgxeSYAwBArX3XzjU01Lc6uWPPxEY1erm0mDbwmcxjoo2QIU0PgBdHuleXSgngf/aJjTWGTOviFREDvhbD10MiY21igVhD13CzjsmALXh5Yrn0wzK4TZqbhkjUZI/jFJpVBUaDfCMQYO7gloXJxj06oCgyIE7T6SNXG1ELmR48R3PlWRlkcHOePwAabMePEBQRNjEefA9xx+1mE85e7H0vzkV03c+KMm5t6S5t8Cx3FZhzNCHoORbauCSOMw3DajPFswXGIs9u05Lvh4L7Mnh0P8gm3mgBpvLTJ1SlhSLvlWC19dPZP+U5qxaJLeLCNmd7qMIdUVyJwrOjtfv+9x3/7cN778X68EMOCV6pflZ9I8femte3zgpm99/uE9iueUptX5thg36iOu/BxoHUTrI6be1MVHDtrA2945SCYL+cF4qDjSp0URpHyHSStX3ZLlz//byMInPd6UDmn3odcJjthPYesrXaYlpFUxKE+HcA3C36dlWLx/A8V5dUiTF/sUhLFLtCA7fQipxHX2zF+v56fnr2XR4QHFwZ0vboorAUVV8K3iZRWMsm6Dx233p7nn5iy5e3yOysFJKUdbCgaBoIIBanmDUCcOFP6cs/xjHpz9vj5OPXaQcNAQqmGkNL7yjKKuRVm31PC5H7Tx55bpcGgGk3cVN0AxGFgyz+fdzBt7Hzhz4Ym//OQXL/j1MAbiLu8m8co00AMRI+rW5eed97XzP3dj++rXD+yRrbchlU/cSNEUOITUrYOcNriOT/5bD/MWBZT6LOpISs6RS95MfURPn+UXf27g4d/XcVqn8pqswxgY1HgGYSpYx4GQTQiWqwPlZoVr21M8skc93fvUwyQ/BqUoLldVd15LoShEMOvS9fzs42tYcEi40wBBNSFqakwNt74Dq/QNGh58MsVtt2VYdVeG2asMx0SOBVkla5V+hbDcGlSwRbfJBuHxvPAz39Lx+hwfeOcA7a0h+YFkizACeDoXO0OlmpS7rvf5/G8nc9+BE/F295CBmIo84qEROQ2zlrqlg8z7R+7Gf33VuZ879yPvvl9EolcKGLySASH+3YyoRm7WhZ/6zFmXpZ9+7/p5dm+T9pBQdcSdUxIJpfVCtDhgj/s7Of/4jZz1phw2FWcIev7IN2kYgWcUv97x9FKf/7u0kfxNGU4fdByVVZzEeYCxBmtkKy4FUigplN5QeSAUbqiz3D0ry7N71xPOyCAtFpM49uI2e0Xu6DupKATKnEvX87NPr2W/AwKKebNDgDDUCmhsAJT2QDIKovR0Gx571uf+B9IsuzNDdpnHQTnl8LQyxXcEQF4FlcqW6JHGYNhslf4QflfweGS/iDe9t5cTDy8QFQxBODLRSBMHpUw9uJLyq1/W880Hp7Dm+Fb8ZoMWHFIp3DdyGmU9qXuyj4UP2hs/8MZ/ueB1//Lm+8aqhHkcEGoEE6lq6k8/+L+jv/nsFe9eto+8XlvTWVN0Q6G9W4ZtJPyArBAWlPpbBjgtXM/H/q2H3RdGlPrjqG9rtuVAOQWN4rxArHDXoz6X/qoBe3eat4aO/TIOJ0JON/PGt/kayUNqETI4QgfPB8qdRri2JcXiGRnW7VVHaVoGW2cwVmKnnnCYUlFGP3dQUaTomHvpen56wXrmHxAMDVUZlf9ADEgG8D3FpBSsogGs6/F45BmPe27PsPqxFG2rLQcNCPtbx8x0hDVCHiHQOC7KjFT0qOKS61IvcWVwc8HyuyZh0bkDvPOcQZrrHfnBOMRlpI7KuTgDMtukrF5i+Op3W/hr3RSKR9djHBDGSd8jfW8FdWkrDY/0dR+1tOlvX7rwc5fsud/8+xKnI30lPjCv6FciocZ4VqM7V8w46/ef/ez9U7rfPji7LislFxteVTC2EAMuI7inAvZ6tJN/PWQTb35Ljkyjku8XjBn5wRmi2NY5XGS4/q40119WR929aV4XORZlHU5iR+dKJ2K5RxYgLZBR6HXKklB50BjunJDisSlpNs7IkJ+RhhYP6wsGwYSOJNM8rgAqtRcaOwZL3rHbpev46efXse/CaERAGEol0mSdasDzXEzjtQ4i2NRneOo5nyeeTLHiqRSlZzzan7fsUVDm+8rslMNaYhBw8UNuqyQmla9BWpR6lAcLlt8bizmxyLlv7WfRPkXCAUPgYqXmSKV+FCl+SrE+XPPnDN+8uoOH95+A3TeN5CJU42szIuHIioZGpf3hgbXHPz/pmz/5+c8uBdYnH6uv1BP0n+UlCKpOZ3zsgk++7Qrvqbd17Zndh5RFSk7FjHxnauSQrCEqKJnbBjkpv5EPndvNgUcFuAiKeVMxWiwWUCnpOkdYEq6/K8M1f2mg5UGfVxeUA+ocvlEGHDgxmApvSLmdMKKk4wOYfKSsiOABIzyUNTw5Kc2KmVl6p6YJJnhIo8V6gtGEKh1qkhQkm/MbNSYlmVzI3N+u46dfXM8+8yMK+fikjUuo2HzV9xTxy3sppVQU1nRalq/xWLbE57knffqe8alba9ktp8wXZTerNKfjiKKiQpAwO02NG8+pEqFkBOoMLC0Y/hAZVuwfcNbbBjntqDw4JV8wFQe+YaSIxNyCdc9ZfvSTZn69YSLdJzZhmwRyjGyGqgqRqmasSC5k2r25tWfWLfjaF75+8U9FJPdKmhf8swPC8BbC//nF3znhp913nLdkt+jV0aRMoy0mAoOtqoUyCQUDmhXccyGT7+3hLTM6ecfb+pm+R0Q4KIRBvOfedr0VE1+MgVQ2IgiEm+9P8/er6nF3pTi2H47IRjT6cQ9dSvoYU6HfLydfG4G0CJ4qQeToCuEZhSd9w5ONHk9PTLN6Upq+iT7BhBSuyUIm9gcwDowmp6CA7Y+Y+5t1/OTiDeyzoAQlAT9BnmTFur7LsHqt5dlVKVYut3Q/6xEt92juEqbnhXmqzPEjJqTAt0IJKLpYZYjGQbq1RF1xa6CkgTqU5wLhTyXLM7s7jjtngDecnKO+wVEctLE+xWzrYxmvE+PqDIVr/5rhu9e288DuHXBABim5OIR1pN5CFXWqLmPFX50Pd38guOO8haf9/F0fff9lIjLwSgeDf0ZAGAIFL+UT3NUz9W2//H/n39nR+c7e3dPtYgwSOBVbYbcXKWRinQIP5Jm/tIv3HtfJGWcWaGhXCn0xBalSrHoUxTexn40f7HseT3HVlXUM3p3mwLXC4b5jZjoOHs0P682lygOkSbKCB6SSvMDAKb0hrFB40oNlGY8VzT6rJvqs70jR2+JRbPJi6nS9kCooe/xqLT/68kam7hay6nnDuk6P1Wst61d6bFrmEazxqOsRJudhnoPdxDHZh3ofPFFCJKkCknnudtxcLgHOjChpgWeLwlWB4dE5ykGvHeStp+dpa4sIcsn8psr1NVZJNTiWP2b54a9a+GNPB73HNeG1xsY5Fecr5XmBJ9L49MDgosXZay884/996Yh/OfnRYr7APwMY/LMCQjyZT+phdTrh21/+1im/6b7tgyv2Mge79oxnii7WQpiRNe+gaNYQ9Tuydw9ydE8n7z2jh+NeXcR6UBiIy3Jbwdx1qJXIxLv4Jat8/n5LhkeuyTL1OY/XqLJ3OopdnJwMaSVM7fyloerBoniq+Mm8MR9Cj1M2Iaz1DM+lhGUZw8o6y8aUxWwqsefUAFsUvC5h4qAwtQjTFaYZZZIfqzxTBiJRAhVCMVtkWWzvYiJUEBz1JlYqLi4Il0WGZ2YoR581wOtflWfSpJAon2wPKqBM7ISlZBoduX7hd7+s43/v6+DJBW3YvVNQ0spVQdKjOM8IkaPjvr7lx3dN+cEPf/SDy2xjw3MujP7pTst/5le5hZB7Lr3hgEvuvfTt90/ufmvfnMwEawwSqKpJVFIyks9+MnRcEdJ+dx+ntXTxL2f1c8DhJVAo5Ew8zzMVZgMJOyntO8gomzotf7s7wwM3ZTAP+izojauG6WmHiiGnECCI6ogbikoAIUMgEVcS1ini4g3GIMImhT4f0iWhGaHNRtTZ2AbOiRAQ8wKGLzLMDt48LpkR+AJ1ogROeKAAN4hl7R4RB746x1kn5pk8JUTzhmIgI6ZGa+Jg5VTI1DlE4fabUvz4ilb+np5A8ch6TBYkP7TOGakiQBR1GSOyIVfa/VF98M0Tj/jvD3/+k78TkeI/S1UwDggjbCGSaqHtq5+/6PQ/5h45b/XuemTUkTFxtTCycF414QKkBTXgFpeY9nAvZ07v5K3nDLLnwhAtQbGQEJMqrrnjrUbaA5N1RCXDg0t8br0tw9JbMkxcbjkiVBalHK2pOKA2r0JE5XlDNZBwuhkqPImZlFbjeUKU6AKioQd/mMjrBVCVy+l3WVE8HJtKwu0ly80ZwS0sceKpBU4+Ik9zi8PloRhUHtaWaceptGIz8MzDlv/9XRN/7Wpn/SHNeDM8JK9oFLO9RlywRA41aOSLNC7NFxctrf/j187416/v/drjnhaR8J8RDMYBYYRqIZPJcMcvrznw67f/+l/un7DpTb27pyeRskjRqRgjldZ3qOLSsVTaPFJg7uIe3rhXN2ecPsi8/SI0EAr5+Aav1EqUWY9GIJWOIKVs6vS49f4099yRYeChFNPWGg5G2S/t6PDiXIG8CiG12woqOoVv6a0qOy9hHlElJUpWlGJkeLwk3BYZlkxzTDikyEkn5jlmUREvrYS52MFopIpg+MDQTylenWPtUsuf/lLPLx9vZ9m+rZj5KUyosSjJSrVkYXUpEQoRE54uPnNqbrdf/efnv3KptNU9+8oJ8R0HhJ13PWKGY/M3P//ls/7c8+Cbn5vnDi1OyTbbCAidYiprIhAgC2Fe8R8tMOepHs7ev4dzzhpk9h4ODXVorSemctnvXMz6S/mKyTiIhFUbLTffleHOf2Tpe8Zj307hSBx7ZRztVnEIuaS0F7ZVXb7Yr3I7IEDaKFni7JqVReGByHBnk1DYPeCwEwuccmyBGRNiLnmpYIiGuAQjj21cpPg+ePVK91rDlZdn+MUtrTy+exvBgXV4PkhB0QqcC016DBEh8o346wu5vZba6949+YSf/8sn3n+DiJT+WauCcUAY/WzB5O98bsa/X/qVs+9uXP++DfNSu2tzSkwpOUZMpac5fiI1K+igwzxSZI/nejh9j27OOSvP3L1DcFDIJVuJKg15WRQkIqR8RTKOqCA8vcLjrgfT3HdHltzTHnN6DMdIxIK0o8VAJFAsswBfQM8/mhkFgCeQFsVzSskJzwdwfyA8lBEGZjvmHlnkqMPzLNojINOgaEEolqi6lSlXTNYDv97Rv0m46q9ZfndrM/e3t1I4uB5pNZj8sF1sJd9IRdVHXKC0Lis+fXTX5N/+33u++gt/4cQVYRAyDgbjgDDaa6Oqmvn5175/xKXL/3HWM3PD1w3MyswQL24jkJGZjgAS22uhGSEaVPwH8+z+bB+v3auHs04fZM/94xOykIul2JVK5S0fEMGII5VSSENYEBYv97jl3jQP3ZumtCTFHt1wYKTsl3J0+DGxKKcxOEhSNcgLBAFJGIQZiSuDnpKwtGR4QoTF9crgLMfUhUUOP6TIgfNLtDZHEBmCAkSu+u8aW6cJvh/h1UHfBuGmGzJc+rdm7s62MnhYPWaijQ0mIq2sQSjPDgXUE7GbCgO7P5f629saD/uf91/wkb+JSFAmrI1DwTggbFe1YKwlCsOGiz79+TOuKTz2nhVz9MDStEyjiVATOqjEXUjmC1hBM6D9Dnm8yJzlfbxqYg9nnprjoCOLiC+EOSEIBGO1YvGxNY3YGEilHXgaVw4rPR54PMWTD6fpfDDFhA2GA5xykHVMSRG7QmnMGSi7R8s2HkLDhoGqQxsKXyCVnKP5AFYEhsec8KSBnomOpv0C5uxfYv7eJfaZE9LcFIGDqBSvDcu2h1KhpHcu/hfpjCJppXuNcM0VWS6/v5G7s20M7l+Hme7Fa8SwuuJTXYwDLmUkygd0PBc+fXxp9u9+/KYL/9c/cPKqsBSMVwXjgLBTqgWz9Iq75n7l2p+deu+ETe9dP9POd+1pbJAkgVR7kiOXAIPgSmAfLdDxVD8nT+nl9OMGOPjwEo0TXLx3T3wNRycySkprE0/e8WODjxXrLPc+nOahh1P0LfbpWGmZ0yfsbRxzfKXZV9TE4bXllaIQcxisCD6KcUqo0BPBmsDwbCgsT8OGCUphRkjHvJD58wMW7Vtk9uQw7k0iISwKYRQfvZUMTYe3BSJKOgsYZeUSy803Z/jDvS08nG0mf3A9ZorBlOKBoSYINuL8JXFDd56Ic466taXu/TY13/GOiUd//80fOu9WESkMfz/Hb+1xQHjB1UKCDN41P//jMT978IpzH57S/6qemf4syfoQRBikKk9XXKwy1Exs5abLQ9ofG2BRqZfXHzPAq07J0z4tVv8Uc4Im9l8ySstyTaqSdCo+aXHQ1W9Yutrn4YdTPHN/mvxSy6xOw34l2M0qHb7iAYFCLoJuJ6xxhhVGeS4NnW1KdlrI9L1D9l1QZN7cgOltSrYuXlBqUSgFiQt1lUpg8wke46PvxxsDV4CnH/P5yzX1XL+0iSUzWijsm8FvN1BUNNTYCq/a14yc4hmJPMHbUNDpK7j9FLvnz796wVf/5rekxquCcUB4kdsIzxIFYfOPLv7WYX/of+DsZR2FVw1O9mZJxhMTOI0N4SuN+nXzViIt8Yru+ZDMYzn27evj5D37edUJeeYvDDBpCHNCGI6+ahgODiLgWcX6cfUQloQVaz2eWOaz5EmfDY+n4HmDF4BLQale8Sc6mqdHTJ5dYvaMiDnTIqZOiEhlE5liyRBEgosYNQgM/3nS2fhn6Vkr3HV7mmvurufW3hZWz2qAvVNIvcGWQMOEPVRtY+LikDSXtiK9Rdf2XHHJkcWZ155/2Lm/Pvjckx4oForDOSfjYDAOCC8NMHzxgs8ddq178qyVM/TkfKs3y6Ts5o2EUNmosLz7TgnqQdTl8J8qMGNZP0dM6Od1Jw1y+BFF6icohLHCUjVeW47WUW24j6GRuHrAj0v0wUHDuk5DKTBk0o7GrNLU4Ej5xC2AAwIoBULkZCgYVmRUkZFDjMxUWjFpxeVh2RLDjTfVc8OjDTxS30zPnvWY2R7WghYTwle1X07L5hVC5ItQimh4Lt+/56rMjW+ecdj33v2Z8+8Ta3I4lfjDxoFgHBB4CZmOoNbzCBcHzZ/+5acPvdEtfcOajvDk4oTUTHwjJlAVqc03VqcxvzhtcEWHLCnR+EyeA+njpD37OfrYAvsuCMAHVzCUklmDmO17M4cGk06xJjY3KT/8kQrOxSKu8ole6/Qf0UmZmERk0/GzuOZZwz13pPnH43Xc1tfMqgkNhHumsR0WCTVWIopBpbbNk6riUiIaOeqezffNWC13n5ja689f/vgXrvNmNa2IxleJ44DwcudDJFdTrbWEz4TNH/3Rxw+9o2n12c+3l04uNNvZkvGQwCFKjTVC8lQZgXR8QIebHNnHckxeNcCx0wZ4zREDLDqwxMSZ8f0e5IQwpKJpy2gBovxTieyonbrip8Bm41N+0yrDk094/OOhev62tJHnmuvp36semWbxPEWChCs9Go9IF+u/NW1EQyW1Lp+fuVyeO6Bv4n9/4pz3Xzn71QtXJJXAeFUwDghjbyNhrUf4TND8hUu/cOiN0ZKzl7fmTy6021lkfbGhKlGS7CI1wlgVxAdNGVzeoStCmhfn2DPXzzFz+jnh6Dz7LQypb1cIY/8CF7Fd8wZ2MHMxXn0qvi9IxkGkdK8VHn0kxa33ZblzTSOLsw10zcxiZvqYBsFGcVtQbntG2Xuo840450itKeQmr3C3HdjbcfW7TjzzoaPecvp9w8RI49uDcUAY28DgWY9gY9D8hW989tBb/eVnL2/Jn9zXLrO0MSUm0LhiKM8ZalQNKoqkDM4D162YJQUmPJdjgTfA8fsMcMwRBebuFZFpVigJxSKok50CDkNtBvEcIpVWSCuaE9atNjz+uM+tD9Vx39p6Fqcb6Z2VRWd52EaDcQrJbGBk88RqrUEsTU6vLYRTV7ByUXHSnz505Dk/PuS8058tFAsMXb1xIBgHhF2rYrCEYdj0va9ectjVXQ+fvawtf3LvFDNTG3wjCBImnOdawEBih+ZJbB0fKW59hL+sxLR1AyzKDHDkvjmOParA7HkRti4uy0sFgwvLGopRHMzJIDJuJRQ/JbGJKko4ACuWW+69P819T2Z5uKeOZU2N9E1NwzQf0yJYBSkRW9wP9SKjmX7GbCiXEnElR3ZNUTtWhHctyE+44s2Hn3b/a975hnvFSH/iDTNeEYwDwq4NDAnrsemX3/nR4VdsfPiIxxs3HtHdwqGltlSj51kkcIkaZxTqpCi2OY/FBIYoAF0dkFpaYGp3nkOa+zl6r0EOOKDE7nuG+E0KkSEsClE48rwgJgrFGgIvrbGJagnWP2945ukUjz2Z4r5VWR4ZaGBdU5bCrAxuuodXJxhVKCU0SNmOYBlN9NeeSOQBuYDs6lLftI3enQcFU+9+44En3/Ca973prkKpiEZuvCIYB4RX3lYiAQb72KV/m/WjZ6559QPeurOebyvtm2ukQ+pS1kSKiVQTBZ+MRmggKC4VVw+uBNG6iOxzRaaszzG/rp+j98px6AEF5u4R0tAGGHBFSQJPFevFq0ECYbALlj9nefTJNPcuyfLIxiyr0vX0TMxQmp7CTjDYVKJzLiVVy/YEyGg8/XOA+vEE0PYGYdOGcOPczvpHj0zNuewTJ73lhuwJ+6wynnVlIBgfGI4DwisaGMr/v/f2Z+Z865bf7Xl7sPSUlfW5U3tbdDfXmjIiSTuRZASJkVGAQ2wjjy84C64IblOEt7zIpA059rR5Dp81yMHz8+yxV0hLexxv1rVOWLzE556nszywtp6lUZb1LVmKU1LIRIttiKXbJoiBQJ1uf4pU4hbrrIh6ghZD0ptKna1d9r49+xsfPLlpv1vf/97/eDq7W92KQj6/DUt0/DUOCP887YQxRFHU8Kf//r+Drlx+9+mPZjctWt8aLSy2ea3U+UgEJnKasBylZkleXmFKok7ywYUQditmTUDrqgIzBgaY5JUIrGG1l2FNcz39kzPQYbCNgrWCiWL68GYrJdmuaaQmJpYYwfkiLnKYvlLQ2EXP9E3e3fvm2v702UPffNP0tx233npe4KJoHAjGAWGcy1DmMog1uDDK9Pzu4cnfevqPJ92XX/Hq5Zn+fXom2jmlNj8jKYtxqhKVVUmjmDck4wYl9oMkJThjcP0R0u1ibUWzxabAJmlQGimCGRIUbb9eWlWN4LykoxgMqF8X5Cd026Wzw5arTmja6+5/P/c9D6XnT11VKhaH7svxtmAcEMZfI1QMSTthgJZfffl7e9246sEDn2keOH5jc3j0QLttDyekBRO3FJKEk4xqGLm5h4/txqzElUQie9QdDZNVUOdURVBfwBoxhQh/XaHQ1iPLZvbVP7ZAJt92xsHHP3DYuac9Yj2vkFQDMoICe/w1DgjjrxEqhqGqIe2lyF/9yLTv3/7Xo27d8PhBS1M9R3Z26G6FiemJYbOH9WwcZhs6amooRjJX3G6G4mYehVpBrUGtihSU1Po89auK6yZ2e88uys64/nX7HnX1ye9/y/JsXbazUNiCPzAOAuOAMP7awSFkTHbyPYJSkHnip9dP/+2DNyx60m46bHlT7rCNLaXdi21+R9DsixEwoapouQ3fCSaLOuy/Y6MncV78F3YwIrWpRGZNITdhjayZUay/d5+mmX96++lnPzrv9UeuFiPFLUAgNmAYB4JxQBh/7cyWwk/5lIql9LO/u3fWT++/bP7DgyuOWttaOrhzInvmm027a/QNRmJH4kjVbBkhL7XS4ofnGGBE1EoSEaXIYBCme11n28ogau+UZzqK6Sdn1U9edtSCQ+844yNvf9ZPpzYmPgTjs4FxQBh/vYTv33BwSD31u9tm//aBq/e9J1hx7LrGwqLuJt0312ZaXHPKijEYRxwjr6oj4YwgaNJuqAEnGtuS5YNSZkA6G/PyUFuv3TR1ILtubq71lt2bJg+eeNqr1ux27KIVQChG3HhLMA4I468xBA6e7xOUSplHfvm3mVcvuX3+w8VVRy/L9B7Q1az7DjZJJqyTNCnPkyQTslw5ROpQ58BRNI5SKu9MNqc97bnM47Ok9e4D62bd/Ya2gx+f97bjuoDQ8/1S5CK2yjQYrwbGAWH8NXbBwSMoBdkN1z4+9Q8P3rDw7sLS7Pr2YN/uBj2oK1syBRvFnxVBS6ZBWiU74BX0luYut2baprR3aNseXe888m0PcUDdRmtt4MqGByPfR+MgMA4I469dBRysZzFOKEVBhuW0bBhczn1sIEeOOuo4bfYhQj0h0JUSL1IrRBrFrMStvuZ4FTD+Gn+x624qkod5e2hGW36O6vgh8gp+/X84d5uBZS+sowAAAABJRU5ErkJggg==" width="62" height="65" alt="Logotipo DPF">
+    <div>
+      <h1>Simulador de Transferência para a Reserva Remunerada</h1>
+      <p>Brigada Militar do RS. Apoio às seções administrativas (P1 e RH).</p>
+    </div>
+  </div>
+  <div class="faixa" aria-hidden="true"><i></i><i></i><i></i></div>
+</header>
+
+<main class="wrap">
+  <nav class="abas" aria-label="Seções do site">
+    <button type="button" id="tab-calc" aria-current="page">Simulador</button>
+    <button type="button" id="tab-apoio">Material de apoio</button>
+    <button type="button" id="tab-ferr">Ferramentas</button>
+    <button type="button" id="modo-av" class="modo" role="switch" aria-checked="false" title="Oculta explicações e deixa só os campos e o resultado"><span class="chave" aria-hidden="true"></span>Modo avançado</button>
+  </nav>
+
+  <section id="calc">
+    <form id="form" novalidate autocomplete="off">
+      <div class="ficha">
+
+        <div class="passo">
+          <div class="num" aria-hidden="true">1</div>
+          <div class="sec-corpo">
+            <h2>Identificação do militar estadual <small>Opcional. Aparece no extrato e não sai do seu navegador.</small></h2>
+            <div class="grade">
+              <label for="posto">Posto ou graduação
+                <select id="posto"></select>
+              </label>
+              <label for="nome">Nome completo
+                <input id="nome" type="text" placeholder="Ex.: João Carlos da Silva">
+              </label>
+              <label for="idf">ID funcional / vínculo
+                <input id="idf" type="text" placeholder="Ex.: 2845910/01">
+              </label>
+              <label for="opm">OPM / CRPM
+                <input id="opm" type="text" placeholder="Ex.: 1º BPM / CRPM">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="passo">
+          <div class="num" aria-hidden="true">2</div>
+          <div class="sec-corpo">
+            <h2>Dados do RHE em 31/12/2019</h2>
+            <div class="grade">
+              <label for="sexo">Sexo
+                <select id="sexo">
+                  <option value="M">Masculino</option>
+                  <option value="F">Feminino</option>
+                </select>
+                <span class="dica">Meta do Tempo Geral: 10.950 d (masculino) ou 9.125 d (feminino).</span>
+              </label>
+              <label for="rhe-geral">Tempo Geral (dias)
+                <input id="rhe-geral" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 8200">
+                <span class="dica">Linha “Tempo Geral” do RHE.</span>
+              </label>
+              <label for="rhe-militar">Tempo de Serviço Público (dias)
+                <input id="rhe-militar" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 7600">
+                <span class="dica">Linha “Tempo de Serviço Público” do RHE.</span>
+              </label>
+              <fieldset class="porta">
+                <legend>O tempo privado averbado (INSS/CLT) passa de 1.825 dias?</legend>
+                <div class="sn">
+                  <label><input type="radio" name="privado-sim" value="N" checked><span>Não</span></label>
+                  <label><input type="radio" name="privado-sim" value="S"><span>Sim</span></label>
+                </div>
+                <p class="dica">O limite é de 5 anos. O excedente não conta no Tempo Geral.</p>
+              </fieldset>
+              <label for="privado-total" id="privado-box" hidden>Total de tempo privado averbado (dias)
+                <input id="privado-total" type="number" min="1826" step="1" inputmode="numeric" placeholder="Ex.: 2000">
+                <span class="dica" id="privado-dica"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="passo">
+          <div aria-hidden="true"></div>
+          <div class="sec-corpo">
+            <h2>Marcos temporais <small>Leia antes de preencher os passos 3 e 4.</small></h2>
+            <p class="marcos-min">Marcos: até 24/07/2017 não informar | depois de 24/07/2017 não conta no Tempo Militar (art. 105, § 2º) | depois de 31/12/2019 é retirado da fotografia do Tempo Geral e devolvido ao final.</p>
+            <div class="porque">
+              <strong>Por que preciso lançar?</strong>
+              <p>O RHE soma todo o tempo, sem olhar a data. Mas a legislação manda <b>não contar</b> parte desses períodos, conforme a data em que foram convertidos ou averbados. O RHE não faz esse desconto sozinho, então o operador informa esses períodos <b>manualmente</b> nos passos 3 e 4. O sistema faz as contas.</p>
+            </div>
+            <div class="marcos">
+              <article class="mc a">
+                <div class="mc-data">Até 24/07/2017</div>
+                <h3>Não informe nada</h3>
+                <p>Não altera o cálculo. Se o Resumo Funcional (RHE) não mostrar nenhuma data de conversão ou averbação depois de 24/07/2017, responda <b>“Não”</b> nos passos 3 e 4.</p>
+                <ul class="efeito"><li class="nada">Nenhum efeito no cálculo</li></ul>
+              </article>
+              <article class="mc b">
+                <div class="mc-data">Depois de 24/07/2017</div>
+                <h3>Não conta mais como Tempo Militar</h3>
+                <p>Vale para <b>licença especial convertida</b> e <b>tempo de serviço público averbado</b> (LC 10.990/97, art. 105, § 2º). O RHE ainda os soma no Tempo Militar, e o sistema os desconta. Continuam no Tempo Geral.</p>
+                <ul class="efeito"><li class="sai">Tempo Militar: não conta</li><li class="fica">Tempo Geral: continua</li></ul>
+              </article>
+              <article class="mc c">
+                <div class="mc-data">Depois de 31/12/2019</div>
+                <h3>Sai da fotografia do Tempo Geral</h3>
+                <p>Vale para <b>qualquer tempo averbado</b> (privado, militar etc.) e para <b>licença especial convertida</b>. Esse tempo não entra na base dos 17%. No final, o sistema devolve os dias e abate do saldo. Licença especial e serviço público também seguem a regra anterior e não contam como Tempo Militar.</p>
+                <ul class="efeito"><li class="sai">Fotografia do Tempo Geral: retirado</li><li class="volta">No final: devolvido ao saldo</li></ul>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="passo">
+          <div class="num" aria-hidden="true">3</div>
+          <div class="sec-corpo">
+            <h2>Licenças especiais convertidas <small>Só as convertidas depois de 24/07/2017.</small></h2>
+            <fieldset class="porta">
+              <legend>Há licença especial convertida depois de 24/07/2017?</legend>
+              <div class="sn">
+                <label><input type="radio" name="le-sim" value="N" checked><span>Não</span></label>
+                <label><input type="radio" name="le-sim" value="S"><span>Sim</span></label>
+              </div>
+              <p class="dica">Convertida até 24/07/2017 não altera o cálculo e não precisa ser informada. Convertida depois, conta só para o Tempo Geral.</p>
+            </fieldset>
+            <div class="corpo-lista" id="le-corpo" hidden>
+              <p class="txt">Uma linha por conversão. Informe a data da conversão e os dias em dobro, como o RHE conta. Ex.: aparecem 90 dias convertidos, mas o RHE conta 180: informe 180.</p>
+              <div id="lista-le"></div>
+              <button type="button" class="btn sec" id="add-le">Adicionar licença especial</button>
+              <p class="resumo" id="resumo-le" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="passo">
+          <div class="num" aria-hidden="true">4</div>
+          <div class="sec-corpo">
+            <h2>Averbações <small>Serviço público depois de 24/07/2017. Qualquer tempo depois de 31/12/2019.</small></h2>
+            <fieldset class="porta">
+              <legend>Há tempo averbado depois de 24/07/2017 (serviço público) ou depois de 31/12/2019 (qualquer tempo)?</legend>
+              <div class="sn">
+                <label><input type="radio" name="tp-sim" value="N" checked><span>Não</span></label>
+                <label><input type="radio" name="tp-sim" value="S"><span>Sim</span></label>
+              </div>
+              <p class="dica">Serviço público averbado até 24/07/2017 não altera o cálculo. Depois dessa data, não conta como Tempo Militar. Qualquer outro tempo (privado, militar etc.) averbado depois de 31/12/2019 também deve ser informado, pois muda o Tempo Geral e os 17%.</p>
+            </fieldset>
+            <div class="corpo-lista" id="tp-corpo" hidden>
+              <div class="lei">
+                <strong class="t">24/07/2017: LC 10.990/97, art. 105, § 2º (incluído pela LC 15.019/17)</strong>
+                <p><b>Texto resumido:</b> na transferência para a reserva a pedido, exige-se tempo mínimo de efetivo serviço militar prestado à Corporação, computando-se para isso o tempo de serviço público já averbado até a data de publicação da lei. O averbado depois, por ser estranho ao serviço propriamente militar, não conta como Tempo Militar.</p>
+                <p><b>31/12/2019:</b> informe todo tempo averbado depois dessa data. Ele é retirado da fotografia do Tempo Geral (base dos 17%) e devolvido ao final, abatendo o saldo.</p>
+              </div>
+              <p class="txt">Uma linha por averbação. Escolha o tipo, informe a data da averbação (não a do serviço) e os dias como estão no RHE. Tempo que não é serviço público só entra se averbado depois de 31/12/2019.</p>
+              <div id="lista-tp"></div>
+              <button type="button" class="btn sec" id="add-tp">Adicionar averbação</button>
+              <p class="resumo" id="resumo-tp" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="erro" id="erro" role="alert" hidden></div>
+      <div class="acoes">
+        <button type="submit" class="btn pri" id="btn-calcular">Calcular reserva remunerada</button>
+        <button type="button" class="btn sec" id="btn-exemplo">Carregar exemplo</button>
+        <button type="button" class="btn sec" id="btn-limpar">Limpar campos</button>
+      </div>
+    </form>
+
+    <section class="folha" id="res" hidden aria-labelledby="res-titulo">
+      <div class="folha-topo">
+        <div>
+          <h2 id="res-titulo" tabindex="-1">Extrato de apuração</h2>
+          <p>Transferência para a reserva remunerada. <span id="x-em"></span></p>
+        </div>
+        <div class="folha-acoes">
+          <button type="button" class="btn sec" id="btn-copiar">Copiar resumo</button>
+          <button type="button" class="btn pri" id="btn-pdf">Baixar PDF</button>
+          <button type="button" class="btn sec" id="btn-imprimir">Imprimir</button>
+          <span class="msg" id="copia-msg" role="status"></span>
+        </div>
+      </div>
+      <dl class="ident" id="x-id"></dl>
+      <div class="aviso" id="x-av" hidden></div>
+      <div class="hero" id="x-hero"></div>
+      <div class="lt" id="x-lt"></div>
+      <div class="blocos">
+        <article class="bloco g">
+          <div class="bloco-h"><h3>Tempo Geral <small>regra dos 17%</small></h3><span id="x-meta"></span></div>
+          <div class="bloco-c" id="x-a"></div>
+          <div class="bloco-f" id="x-af"></div>
+        </article>
+        <article class="bloco m">
+          <div class="bloco-h"><h3>Tempo Militar <small>Parecer PGE nº 19.794/22</small></h3><span>Base 9.125 d</span></div>
+          <div class="bloco-c" id="x-b"></div>
+          <div class="bloco-f" id="x-bf"></div>
+        </article>
+      </div>
+      <details class="det memoria" id="x-mem" open>
+        <summary>Memória de cálculo detalhada</summary>
+        <div class="tw" id="x-mem-c"></div>
+      </details>
+      <details class="det" id="x-det">
+        <summary>Licenças especiais e averbações lançadas</summary>
+        <div class="tw" id="x-tab"></div>
+      </details>
+      <textarea class="copia" id="copia-area" readonly hidden aria-label="Resumo para copiar"></textarea>
+      <p class="nota">Simulação de apoio às seções administrativas, sujeita à conferência pelo Departamento de Pessoal e Finanças. Base: RHE em 31/12/2019. Simulador, versão <span id="x-ver"></span>.</p>
+    </section>
+  </section>
+
+  <section id="ferr" hidden>
+    <div class="ficha">
+      <div class="passo" style="grid-template-columns:minmax(0,1fr)">
+        <div class="sec-corpo">
+          <div class="ferr-menu" role="group" aria-label="Ferramentas">
+            <button type="button" class="btn sec" id="fb-datas" aria-pressed="true">Calculadora de datas</button>
+            <button type="button" class="btn sec" id="fb-ex" aria-pressed="false">Ex officio de oficiais</button>
+            <button type="button" class="btn sec" id="fb-aps" aria-pressed="false">Suspensão do APS</button>
+          </div>
+          <div class="ferr-p" id="fp-datas">
+          <h2>Calculadora de datas <small>O primeiro dia conta como o dia 1.</small></h2>
+          <h3 class="ft">Dias entre duas datas</h3>
+          <div class="grade">
+            <label for="dd-a">Data inicial
+              <input id="dd-a" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" data-dt>
+            </label>
+            <label for="dd-b">Data final
+              <input id="dd-b" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" data-dt>
+            </label>
+          </div>
+          <div class="acoes" style="margin:14px 0 0">
+            <button type="button" class="btn pri" id="dd-calc1">Calcular dias</button>
+            <button type="button" class="btn sec" id="dd-hoje">Usar hoje na data final</button>
+          </div>
+          <div class="dd-r" id="dd-r1" role="status" aria-live="polite"></div>
+
+          <h3 class="ft ft-sep">Somar ou subtrair dias</h3>
+          <div class="grade">
+            <label for="dd-c">Data de partida
+              <input id="dd-c" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" data-dt>
+            </label>
+            <label for="dd-op">Operação
+              <select id="dd-op"><option value="+">Somar dias</option><option value="-">Subtrair dias</option></select>
+            </label>
+            <label for="dd-n">Quantidade de dias
+              <input id="dd-n" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 90">
+            </label>
+          </div>
+          <div class="acoes" style="margin:14px 0 0">
+            <button type="button" class="btn pri" id="dd-calc2">Calcular data</button>
+          </div>
+          <div class="dd-r" id="dd-r2" role="status" aria-live="polite"></div>
+
+          </div>
+          <div class="ferr-p" id="fp-ex" hidden>
+          <h2>Transferência ex officio de oficiais <small>limite de 35 anos</small></h2>
+          <div class="grade">
+            <label for="dd-i">Data de inclusão na BM
+              <input id="dd-i" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" data-dt>
+            </label>
+          </div>
+          <div class="acoes" style="margin:14px 0 0">
+            <button type="button" class="btn pri" id="dd-calc3">Calcular data</button>
+          </div>
+          <div class="dd-r" id="dd-r3" role="status" aria-live="polite"></div>
+
+          </div>
+          <div class="ferr-p" id="fp-aps" hidden>
+          <h2>Suspensão do APS <small>vigência de 2 anos, limite de 60 dias de LTS e LFC</small></h2>
+          <div class="grade">
+            <label for="aps-ini">Data de início do APS
+              <input id="aps-ini" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" data-dt data-prox="aps-prim">
+            </label>
+          </div>
+          <div id="aps-lista" style="margin-top:6px"></div>
+          <div class="acoes" style="margin:14px 0 0">
+            <button type="button" class="btn sec" id="aps-add">Adicionar afastamento</button>
+            <button type="button" class="btn pri" id="aps-calc">Calcular</button>
+          </div>
+          <div class="dd-r" id="aps-r" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="apoio" hidden>
+    <div class="ficha apoio-ficha">
+      <div class="passo">
+        <div class="sec-corpo">
+          <h2>Como usar</h2>
+          <ol>
+            <li>No RHE, emita o Resumo Funcional com data de corte em 31/12/2019.</li>
+            <li>Informe o Tempo Geral, o Tempo de Serviço Público e, se passar de 1.825 dias, o tempo privado.</li>
+            <li>Responda se há licença especial convertida ou tempo público averbado depois de 24/07/2017. Se houver, lance cada um com a data e os dias que constam no RHE (na licença especial, os dias em dobro).</li>
+            <li>Calcule, confira o extrato e copie o resumo ou salve em PDF.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="sec-corpo">
+          <h2>Dados do RHE</h2>
+          <ul>
+            <li>Resumo Funcional com corte em 31/12/2019, conforme o art. 24-G do DL 667/69 (incluído pela Lei 13.954/19).</li>
+            <li>Na contagem dos dias, o próprio dia 31/12/2019 conta como o dia 1. Um saldo de 2 dias termina em 01/01/2020.</li>
+            <li>As metas usam anos de 365 dias. Tempo Geral: 10.950 d (masculino) e 9.125 d (feminino). Tempo Militar: 9.125 d para os dois.</li>
+            <li>No RHE, o Tempo Militar aparece como “Tempo de Serviço Público”, que soma todo o tempo público averbado.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="sec-corpo">
+          <h2>Marcos temporais</h2>
+          <ul>
+            <li><b>24/07/2017</b> (LC 10.990/97, art. 105, § 2º, incluído pela LC 15.019/17): licenças especiais convertidas e tempo público averbado depois dessa data não contam como Tempo Militar. Valem só para o Tempo Geral. O que ocorreu até essa data não altera o cálculo e não precisa ser informado.</li>
+            <li><b>31/12/2019</b>: o que for convertido ou averbado depois dessa data é retirado da fotografia do Tempo Geral, antes do pedágio de 17%, e devolvido ao final, abatendo o saldo.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="sec-corpo">
+          <h2>Como funciona o cálculo <small>DL 667/69, art. 24-G (Lei 13.954/19)</small></h2>
+          <p class="txt">O simulador apura dois requisitos separados. A data da reserva remunerada é a <b>mais tardia</b> entre os dois. Se coincidirem, vale a do Tempo Geral. O ponto de partida é o RHE em 31/12/2019. Quem já cumpria os requisitos até essa data mantém as regras antigas (art. 24-F).</p>
+          <h3 style="margin:14px 0 6px;font-size:1.15rem">1. Tempo Geral (regra dos 17%)</h3>
+          <p class="txt">Conta todo o tempo de serviço do militar estadual, público e privado.</p>
+          <ol>
+            <li>Parte-se do Tempo Geral bruto do RHE em 31/12/2019.</li>
+            <li>Desconta-se o tempo privado que passar de 1.825 dias (5 anos).</li>
+            <li>Retiram-se os períodos posteriores a 31/12/2019 (a “fotografia” de 31/12/2019). O resultado é o tempo líquido.</li>
+            <li>Calcula-se quanto faltava sem o acréscimo: a meta de 10.950 dias (homem) ou 9.125 dias (mulher) menos o tempo líquido. Somado a 31/12/2019, esse número dá a data em que o Tempo Geral se completaria sem o acréscimo.</li>
+            <li>Acrescenta-se o pedágio de 17% sobre o que faltava, arredondado para cima ao dia inteiro (EC Estadual 78/2020, art. 2º, I, “a”).</li>
+            <li>Devolvem-se os períodos retirados no passo 3, que abatem o saldo.</li>
+            <li>O total a cumprir com o acréscimo (o que faltava, mais o pedágio, menos o que foi devolvido), somado a 31/12/2019, dá a data de conclusão.</li>
+          </ol>
+          <h3 style="margin:14px 0 6px;font-size:1.15rem">2. Tempo Militar (tabela PGE-RS)</h3>
+          <p class="txt">Conta só o serviço militar e o tempo de serviço público que a lei permite contar.</p>
+          <ol>
+            <li>Parte-se do Tempo de Serviço Público bruto do RHE em 31/12/2019.</li>
+            <li>Retiram-se as licenças especiais e os tempos públicos averbados depois de 24/07/2017 (LC 10.990/97, art. 105, § 2º, incluído pela LC 15.019/17). O resultado é o tempo líquido.</li>
+            <li>Calcula-se quanto faltava sem o acréscimo: 9.125 dias menos o tempo líquido. Somado a 31/12/2019, esse número dá a data em que o Tempo Militar se completaria sem o acréscimo.</li>
+            <li>O acréscimo depende do <b>ano de referência</b>: o mais tardio entre o ano em que o Tempo Geral se completa (com o pedágio) e o ano em que o Tempo Militar se completaria sem o acréscimo.</li>
+            <li>O acréscimo é o valor da coluna “Acréscimo em dias” da tabela, naquele ano. A meta de 25 anos (9.125 dias) cresce 4 meses por ano a partir de 01/01/2022, até o teto de 30 anos em 2036 (EC Estadual 78/2020, art. 2º, I, “b”, e Parecer PGE/RS 19.794/22).</li>
+            <li>O total a cumprir com o acréscimo é o que faltava mais o acréscimo da tabela. Se, com ele, o Tempo Militar se completar em ano posterior ao da tabela, usa-se a linha desse ano e a conta é refeita, até o ano de conclusão ser igual ao da tabela.</li>
+            <li>O total a cumprir com o acréscimo, somado a 31/12/2019, dá a data de conclusão.</li>
+          </ol>
+          <h3 style="margin:14px 0 6px;font-size:1.15rem">Exemplo (homem)</h3>
+          <ul>
+            <li><b>Tempo Geral:</b> 8.200 dias no RHE, sem ajustes. Faltavam 2.750 para 10.950, o que completaria em 2027.</li>
+            <li>Acréscimo de 17%: 467,5, que sobe para 468 dias. O total a cumprir é de 3.218 dias, e o Tempo Geral se completa em 2028.</li>
+            <li><b>Tempo Militar:</b> 7.600 dias no RHE, sem ajustes. Faltavam 1.525 para 9.125, o que completaria em 2024.</li>
+            <li>O ano de referência é o mais tardio entre 2028 e 2024, ou seja, 2028. A tabela dá acréscimo de 850 dias. O total a cumprir é 1.525 + 850 = 2.375 dias, e o Tempo Militar se completa em 2026.</li>
+            <li>O Tempo Geral termina depois do Tempo Militar, então prevalece o Tempo Geral.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="sec-corpo">
+          <h2>Pedágio de 17% e tempo privado</h2>
+          <ul>
+            <li>O pedágio é de 17% do que faltava sem o acréscimo em 31/12/2019. Fração de dia sobe para o dia inteiro seguinte.</li>
+            <li>O tempo privado (INSS/CLT) conta até 1.825 dias (5 anos). O excedente não conta no Tempo Geral.</li>
+            <li>O ano de referência (o mais tardio entre a conclusão do Tempo Geral e a do Tempo Militar sem acréscimo) define o acréscimo do Tempo Militar na tabela abaixo.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="sec-corpo">
+          <h2>Tabela progressiva do Tempo Militar <small>Parecer da PGE-RS sobre o art. 24-G, II, do DL 667/69</small></h2>
+          <p class="txt" style="margin-bottom:12px">O ano de referência (o mais tardio entre a conclusão do Tempo Geral, já com o pedágio, e a conclusão do Tempo Militar sem acréscimo) define o Tempo Militar exigido: 25 anos, mais 4 meses a cada ano a partir de 2022, até o teto de 30 anos (10.950 dias) em 2036.</p>
+          <div class="tw" style="padding:0">
+            <table>
+              <thead><tr><th>Ano de referência</th><th>Acréscimo acumulado</th><th>Tempo Militar exigido</th><th>Acréscimo em dias</th><th>Total em dias</th></tr></thead>
+              <tbody id="tabela"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="sec-corpo">
+          <h2>Direito adquirido <small>DL 667/69, art. 24-F</small></h2>
+          <ul>
+            <li>Quem cumpriu os requisitos da lei estadual até 31/12/2019 mantém as regras antigas, a qualquer tempo, sem pedágio e sem acréscimo da tabela.</li>
+            <li>Homem: 30 anos de Tempo Geral e 25 de Tempo Militar. Mulher: 25 anos de Tempo Geral e 20 de Tempo Militar.</li>
+            <li>Quem não cumpriu até essa data segue a regra de transição: 17% sobre o tempo faltante (EC Estadual 78/2020, art. 2º, I, a) e Tempo Militar com acréscimo de 4 meses por ano faltante, a partir de 01/01/2022, limitado a 5 anos (art. 2º, I, b; Parecer PGE/RS 19.794/22).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="sec-corpo">
+          <h2>APS (Abono de Permanência no Serviço Ativo)</h2>
+          <p class="txt">Benefício pago ao militar estadual de carreira de nível médio que já pode ir para a reserva voluntária, mas opta por continuar na ativa. O valor segue o art. 58, § 2º, da LC 10.990/97. Quando este simulador indica que o militar estadual já completou os requisitos, ele pode pedir o APS.</p>
+          <ul>
+            <li><b>Requisitos:</b> ter os requisitos da inatividade voluntária, não estar em situação de transferência ex officio para a reserva, optar formalmente por permanecer e ter parecer favorável do Cmt do OPM.</li>
+            <li><b>Parecer do Cmt:</b> exclusivo do Comandante, não pode ser delegado e vai somente na Folha de Informações Auxiliares, avaliando a conveniência e a oportunidade (MEX 3235).</li>
+            <li><b>Validade:</b> o benefício é precário e transitório. É concedido por até 2 anos, pode ser renovado e vai no máximo até o limite de idade. O militar estadual segue na ativa, com a carreira normal.</li>
+            <li><b>Renovação:</b> o militar estadual protocola o requerimento no OPM com pelo menos 30 dias de antecedência do fim do período. Não precisa de novo cálculo.</li>
+            <li><b>Dever do OPM:</b> informar o militar estadual sobre o APS antes de ele pedir a reserva remunerada, controlar os prazos de renovação e pedir a suspensão (excesso de licenças) ou a revogação (agregação, afastamentos legais ou conveniência administrativa após 1 ano, com justificativa).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <span>Brigada Militar do Rio Grande do Sul. Seções administrativas (OPM / CRPM).</span>
+  <span>Simulação de apoio, sujeita à conferência pelo Departamento de Pessoal e Finanças. Versão <span id="rod-ver"></span>.</span>
+  <span style="flex-basis:100%;border-top:1px solid var(--linha);padding-top:10px;margin-top:4px">Desenvolvido pelo <b>Sd PM Trindade</b>. Este projeto não é institucional: é apenas uma ferramenta de auxílio, sem caráter oficial.</span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = v => v.toLocaleString('pt-BR');
+const pad = v => String(v).padStart(2, '0');
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const VERSAO = '3.9, de 01/12/2026';
+
+/* ---------- regras ---------- */
+const MARCO_1 = '2017-07-24', MARCO_2 = '2019-12-31';
+const BASE_MILITAR = 9125, LIMITE_PRIVADO = 1825;
+/* [ano de conclusão do Tempo Geral, meses, dias] (parecer PGE-RS) */
+const TABELA = [[2020,0,0,9125],[2021,0,0,9125],[2022,4,120,9247],[2023,8,240,9368],[2024,12,365,9490],[2025,16,485,9612],[2026,20,605,9733],[2027,24,730,9855],[2028,28,850,9977],[2029,32,970,10098],[2030,36,1095,10220],[2031,40,1215,10342],[2032,44,1335,10463],[2033,48,1460,10585],[2034,52,1580,10707],[2035,56,1700,10828],[2036,60,1825,10950]];  /* [ano, meses acumulados, acréscimo em dias, total em dias] */
+const acrescimo = ano => ano <= 2021 ? TABELA[0] : ano >= 2036 ? TABELA[TABELA.length - 1] : TABELA.find(r => r[0] === ano);
+
+const FAIXAS = {
+  a: { rot: 'Até 24/07/2017', curto: 'Até 24/07/2017 não altera o cálculo. Remova a linha ou corrija a data.', trat: 'conta no Tempo Geral e no Tempo Militar (sem ajuste)' },
+  b: { rot: '25/07/2017 a 31/12/2019', curto: 'Não conta no Tempo Militar; continua no Tempo Geral.', trat: 'não conta no Tempo Militar; continua no Tempo Geral' },
+  c: { rot: 'Depois de 31/12/2019', curto: 'Não conta no Tempo Militar; retirado da fotografia de 2019 e devolvido ao final.', trat: 'não conta no Tempo Militar e é retirado da fotografia do Tempo Geral de 31/12/2019 (antes dos 17%); devolvido ao final, abatendo o saldo' }
+};
+const LISTAS = {
+  le: { nome: 'licença especial', sobre: 'licença especial convertida', rotulo: 'Licença especial', campoData: 'Data da conversão', campoDias: 'Dias em dobro (RHE)' },
+  tp: { nome: 'averbação de tempo público', sobre: 'tempo público averbado', rotulo: 'Tempo público averbado', rotuloO: 'Outro tempo averbado (não público)', campoData: 'Data da averbação', campoDias: 'Dias averbados (RHE)' }
+};
+const exigido = m => (25 + Math.floor(m / 12)) + ' anos' + (m % 12 ? ' e ' + (m % 12) + ' meses' : '');
+const anoTabela = ano => ano <= 2021 ? 'até 2021' : ano >= 2036 ? '2036 em diante' : String(ano);
+const faixa = d => !d ? null : d <= MARCO_1 ? 'a' : d <= MARCO_2 ? 'b' : 'c';
+const dataOk = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && s >= '1950-01-01' && s <= '2100-12-31';
+const dbr = iso => iso.split('-').reverse().join('/');
+
+/* data = 31/12/2019 + dias (aritmética em UTC, sem efeito de horário de verão) */
+function somar(dias) {
+  const base = Date.UTC(2019, 11, 31);
+  if (dias <= 0) return { t: base, str: '31/12/2019', ano: 2019, ja: true };
+  const d = new Date(base + (dias - 1) * 864e5);   /* o próprio 31/12/2019 conta como o dia 1 */
+  return { t: d.getTime(), str: pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(), ano: d.getUTCFullYear(), ja: false };
+}
+/* anos de 365 dias e meses de 30 dias: valor aproximado, só para conferência visual */
+function amd(total) {
+  const d = Math.max(0, Math.round(total)), a = Math.floor(d / 365), r = d % 365, m = Math.floor(r / 30);
+  return a + 'a ' + m + 'm ' + (r - m * 30) + 'd';
+}
+
+function apurar(e) {
+  const metaGeral = e.sexo === 'M' ? 10950 : 9125;
+  const excedente = Math.max(0, e.privado - LIMITE_PRIVADO);
+  const dG = e.dPosG ?? e.dPos;
+  const baseGeral = Math.max(0, e.rheGeral - excedente - dG);
+  const falta = Math.max(0, metaGeral - baseGeral);
+  const pedagio = Math.floor((falta * 17 + 99) / 100);          /* 17% arredondado para cima, em números inteiros */
+  const pedagioExato = falta * 17 / 100;
+  const saldoGeral = Math.max(0, falta + pedagio - dG);
+  const concGeral = somar(saldoGeral);
+  const baseMilitar = Math.max(0, e.rheMilitar - e.d17 - e.dPos);
+  const concMilSem = somar(Math.max(0, BASE_MILITAR - baseMilitar));   /* Tempo Militar sem acréscimo */
+  let anoTab = Math.max(concGeral.ano, concMilSem.ano);               /* ano de referência: o mais tardio dos dois */
+  const anoInicial = anoTab;
+  let tab = acrescimo(anoTab), metaMilitar = BASE_MILITAR + tab[2], saldoMilitar = Math.max(0, metaMilitar - baseMilitar), concMilitar = somar(saldoMilitar);
+  /* o ano em que o Tempo Militar conclui, já com o acréscimo, tem de ser o ano da tabela: se cair em ano posterior, reaplica a tabela desse ano */
+  for (let i = 0; i < 40 && concMilitar.ano > anoTab && anoTab < 2036; i++) {
+    anoTab = concMilitar.ano;
+    tab = acrescimo(anoTab);
+    metaMilitar = BASE_MILITAR + tab[2];
+    saldoMilitar = Math.max(0, metaMilitar - baseMilitar);
+    concMilitar = somar(saldoMilitar);
+  }
+  const geralPrevalece = concGeral.t >= concMilitar.t;
+  const dif = Math.abs(Math.round((concGeral.t - concMilitar.t) / 864e5));
+  return { metaGeral, excedente, baseGeral, falta, pedagio, pedagioExato, saldoGeral, concGeral, baseMilitar, tab, metaMilitar, saldoMilitar, concMilitar, geralPrevalece, dif, concMilSem, anoTab, anoInicial };
+}
+
+function avisos(e, r) {
+  const a = [];
+  if (e.rheMilitar > e.rheGeral) a.push('O Tempo de Serviço Público do RHE (' + fmt(e.rheMilitar) + ' d) é maior que o Tempo Geral (' + fmt(e.rheGeral) + ' d). Confira os dois valores no RHE.');
+  if (e.rheGeral - r.excedente - (e.dPosG ?? e.dPos) < 0) a.push('O excedente de tempo privado e os ajustes pós-2019 são maiores que o Tempo Geral do RHE. A base do Tempo Geral foi limitada a zero.');
+  if (e.rheMilitar - e.d17 - e.dPos < 0) a.push('Os ajustes de licenças e averbações são maiores que o Tempo de Serviço Público do RHE. A base do Tempo Militar foi limitada a zero.');
+  if (Math.max(e.rheGeral, e.rheMilitar) > 20000) a.push('Um dos valores do RHE passa de 20.000 dias (cerca de 55 anos). Confira a digitação.');
+  return a;
+}
+
+/* ---------- lançamentos (licenças e averbações) ---------- */
+const dados = { le: [], tp: [] };
+let seq = 0, ultimo = null;
+
+function linhaHTML(l, a) {
+  const L = LISTAS[l], id = l + '-' + a.id;
+  const tipo = l === 'tp' ? '<label for="' + id + '-t2">Tipo de tempo<select id="' + id + '-t2" data-k="t"><option value="P"' + (a.t === 'O' ? '' : ' selected') + '>Serviço público</option><option value="O"' + (a.t === 'O' ? ' selected' : '') + '>Qualquer outro tempo (privado, militar etc.)</option></select></label>' : '';
+  return '<div class="linha' + (l === 'tp' ? ' tp' : '') + '" data-id="' + a.id + '">' + tipo +
+    '<label for="' + id + '-d">' + L.campoData + '<input id="' + id + '-d" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" data-k="d" value="' + esc(a.d ? dbr(a.d) : '') + '"></label>' +
+    '<label for="' + id + '-n">' + L.campoDias + '<input id="' + id + '-n" type="number" min="1" step="1" inputmode="numeric" data-k="n" placeholder="Ex.: 180" value="' + esc(a.n) + '"></label>' +
+    '<button type="button" class="btn sec rem" data-acao="remover">Remover</button></div>';
+}
+/* aviso imediato sob o campo de data: data inválida, ano fora do intervalo ou data que não entra no cálculo */
+function marcar(l, id, final) {
+  const a = dados[l].find(x => x.id === id), el = $(l + '-' + id + '-d');
+  if (!a || !el) return;
+  const f = faixa(a.d);
+  let msg = textoDt(el, !!final);
+  if (!msg && a.d) {
+    if (!dataOk(a.d)) msg = 'Ano fora do intervalo aceito (1950 a 2100).';
+    else if (a.t === 'O' && f !== 'c') msg = 'Outro tempo só entra se averbado depois de 31/12/2019. Corrija a data ou remova a linha.';
+    else if (f === 'a') msg = 'Até 24/07/2017 não altera o cálculo. Remova a linha ou corrija a data.';
+  }
+  avisoDt(el, msg);
+}
+function resumir(l) {
+  let s = 0, p = 0, o = 0;
+  for (const a of dados[l]) {
+    const v = Number(a.n), f = faixa(a.d);
+    if (!(v > 0)) continue;
+    if (a.t === 'O') { if (f === 'c') o += v; continue; }
+    if (f === 'b') s += v;
+    if (f === 'c') p += v;
+  }
+  const t = [];
+  if (o) t.push('Outro tempo depois de 2019: ' + fmt(o) + ' d retirados da fotografia do Tempo Geral e devolvidos ao final');
+  if (s + p) t.push('Não contam no Tempo Militar: ' + fmt(s + p) + ' d' + (s && p ? ' (' + fmt(s) + ' de 2017 a 2019 e ' + fmt(p) + ' depois de 2019)' : ''));
+  if (p) t.push('Retirados da fotografia de 2019 do Tempo Geral: ' + fmt(p) + ' d, devolvidos ao final');
+  $('resumo-' + l).textContent = t.length ? t.join('. ') + '.' : '';
+}
+function desenhar(l) {
+  $('lista-' + l).innerHTML = dados[l].length
+    ? dados[l].map(a => linhaHTML(l, a)).join('')
+    : '<p class="vazio">Nenhuma linha. Adicione uma ou responda “Não” na pergunta acima.</p>';
+  $('lista-' + l).querySelectorAll('[data-k="d"]').forEach(enhDt);
+  dados[l].forEach(a => marcar(l, a.id));
+  resumir(l);
+}
+/* pergunta Sim/Não: lê a resposta marcada */
+const porta = nome => { const r = document.querySelector('input[name="' + nome + '-sim"]:checked'); return !!r && r.value === 'S'; };
+const definirPorta = (nome, sim) => { const r = document.querySelector('input[name="' + nome + '-sim"][value="' + (sim ? 'S' : 'N') + '"]'); if (r) r.checked = true; };
+function abrirLista(l) {
+  const sim = porta(l);
+  $(l + '-corpo').hidden = !sim;
+  if (!sim) dados[l] = [];                                   /* Não: nada a informar, apaga as linhas */
+  else if (!dados[l].length) dados[l].push({ id: ++seq, d: '', n: '' });
+  desenhar(l);
+}
+['le', 'tp'].forEach(l => {
+  const box = $('lista-' + l);
+  box.addEventListener('input', ev => {
+    const row = ev.target.closest('.linha');
+    if (!row || !ev.target.dataset.k) return;
+    const a = dados[l].find(x => x.id === Number(row.dataset.id));
+    if (!a) return;
+    if (ev.target.dataset.k === 'd') {
+      const v = ev.target.value.replace(/\D/g, '').slice(0, 8);
+      ev.target.value = v.length > 4 ? v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4) : v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v;
+      const iso = v.slice(4) + '-' + v.slice(2, 4) + '-' + v.slice(0, 2), t = new Date(iso + 'T00:00:00Z');
+      a.d = v.length === 8 && !isNaN(t) && t.toISOString().slice(0, 10) === iso ? iso : '';
+    } else a[ev.target.dataset.k] = ev.target.value;
+    marcar(l, a.id);
+    resumir(l);
+  });
+  box.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-acao="remover"]');
+    if (!b) return;
+    const id = Number(b.closest('.linha').dataset.id);
+    dados[l] = dados[l].filter(x => x.id !== id);
+    desenhar(l);
+  });
+  /* Enter no campo de dias da última linha, com data e dias preenchidos: abre a próxima linha */
+  box.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' || ev.target.dataset.k !== 'n') return;
+    const row = ev.target.closest('.linha'), a = row && dados[l].find(x => x.id === Number(row.dataset.id));
+    if (!a || row !== box.querySelector('.linha:last-child') || !a.d || !(Number(a.n) > 0)) return;
+    ev.preventDefault();
+    $('add-' + l).click();
+  });
+  $('add-' + l).addEventListener('click', () => {
+    dados[l].push({ id: ++seq, d: '', n: '' });
+    desenhar(l);
+    const campo = box.querySelector('.linha:last-child input');
+    if (campo) campo.focus();
+  });
+});
+
+/* ---------- campos de data: calendário, aviso imediato e pulo automático ---------- */
+const CAL_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const PROX_DT = { 'dd-a': 'dd-b', 'dd-c': 'dd-n' };
+const mascDt = v => { const d = v.replace(/\D/g, '').slice(0, 8); return d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; };
+const isoDe = s => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s); if (!m) return ''; const iso = m[3] + '-' + m[2] + '-' + m[1], t = new Date(iso + 'T00:00:00Z'); return !isNaN(t) && t.toISOString().slice(0, 10) === iso ? iso : ''; };
+function textoDt(i, final) {
+  const v = i.value.trim();
+  if (!v) return '';
+  if (v.length < 10) return final ? 'Complete a data no formato dd/mm/aaaa.' : '';
+  return isoDe(v) ? '' : 'Data inválida. Confira o dia e o mês.';
+}
+function avisoDt(i, txt) {
+  if (!i._m) return;
+  i._m.textContent = txt || '';
+  i.classList.toggle('inv', !!txt);
+}
+function irProximo(i) {
+  const row = i.closest('.linha'), nx = i.dataset.prox === 'aps-prim' ? document.querySelector('#aps-lista [data-k="de"]') : i.dataset.prox ? $(i.dataset.prox) : row ? row.querySelector('[data-k="n"]') : $(PROX_DT[i.id]);
+  if (nx) nx.focus();
+}
+function enhDt(i) {
+  if (i.dataset.enh) return;
+  i.dataset.enh = '1';
+  const w = document.createElement('span'), c = document.createElement('span'), m = document.createElement('small');
+  w.className = 'dtw';
+  c.className = 'dtc';
+  c.innerHTML = CAL_SVG + '<input type="date" tabindex="-1" min="1950-01-01" max="2100-12-31" aria-label="Escolher a data no calendário" title="Escolher no calendário">';
+  m.className = 'dt-msg';
+  m.setAttribute('role', 'alert');
+  i.before(w);
+  w.append(i, c);
+  w.after(m);
+  i._m = m;
+  i._ant = i.value;
+  const cal = c.querySelector('input');
+  cal.value = isoDe(i.value);
+  cal.addEventListener('change', () => {
+    if (!cal.value) return;
+    i.value = cal.value.split('-').reverse().join('/');
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+    irProximo(i);
+  });
+  i.addEventListener('input', ev => {
+    i.value = mascDt(i.value);
+    cal.value = isoDe(i.value);
+    if (i.hasAttribute('data-dt')) avisoDt(i, textoDt(i, false));
+    if (/^insert/.test(ev.inputType || '') && i.value.length === 10 && i._ant.length < 10 && isoDe(i.value)) irProximo(i);
+    i._ant = i.value;
+  });
+  i.addEventListener('blur', () => {
+    const d = i.value.replace(/\D/g, '');
+    if (d.length === 6) {                                   /* ddmmaa: completa o ano com 20aa */
+      i.value = d.slice(0, 2) + '/' + d.slice(2, 4) + '/20' + d.slice(4);
+      i.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const row = i.closest('.linha');
+    if (row) { if (row.parentNode) marcar(row.parentNode.id.slice(6), Number(row.dataset.id), true); }
+    else avisoDt(i, textoDt(i, true));
+  });
+}
+
+function lerLancamentos() {
+  let d17 = 0, dPos = 0, dPosG = 0;
+  const itens = [];
+  for (const l of ['le', 'tp']) {
+    if (!porta(l)) continue;
+    const L = LISTAS[l];
+    let validas = 0;
+    for (const a of dados[l]) {
+      if (!a.d && String(a.n).trim() === '') continue;        /* linha em branco */
+      const v = Number(a.n), f = faixa(a.d);
+      if (!dataOk(a.d)) return { erro: 'Há uma linha de ' + L.nome + ' sem data válida. Preencha a data ou remova a linha.' };
+      if (a.t === 'O' && f !== 'c') return { erro: 'Há uma linha de outro tempo averbado (não público) com data até 31/12/2019. Esse tempo só entra se averbado depois de 31/12/2019. Corrija a data ou remova a linha.' };
+      if (f === 'a') return { erro: 'Há uma linha de ' + L.nome + ' com data até 24/07/2017. Essa data não altera o cálculo e não precisa ser informada. Corrija a data ou remova a linha.' };
+      if (!Number.isInteger(v) || v <= 0) return { erro: 'Há uma linha de ' + L.nome + ' sem dias válidos. Informe um número inteiro maior que zero ou remova a linha.' };
+      if (a.t === 'O') { dPosG += v; itens.push({ l, d: a.d, v, f, t: 'O' }); validas++; continue; }
+      if (f === 'b') d17 += v;
+      if (f === 'c') { dPos += v; dPosG += v; }
+      itens.push({ l, d: a.d, v, f });
+      validas++;
+    }
+    if (!validas) return { erro: 'Você marcou “Sim” para ' + L.sobre + ' depois de 24/07/2017, mas não preencheu nenhuma linha. Informe a data e os dias, ou marque “Não”.' };
+  }
+  return { d17, dPos, dPosG, itens };
+}
+
+/* ---------- formulário ---------- */
+function privado() {
+  const sim = porta('privado'), v = Number($('privado-total').value);
+  $('privado-box').hidden = !sim;
+  if (!sim) $('privado-total').value = '';
+  $('privado-dica').textContent = sim && v > LIMITE_PRIVADO
+    ? 'Considerado: 1.825 d. Excedente descontado do Tempo Geral: ' + fmt(v - LIMITE_PRIVADO) + ' d.'
+    : 'Informe o total em dias (acima de 1.825).';
+}
+function entradas() {
+  const num = id => { const s = $(id).value.trim(); return s === '' ? NaN : Number(s); };
+  const sim = porta('privado');
+  return {
+    posto: $('posto').value, nome: $('nome').value.trim(), idf: $('idf').value.trim(), opm: $('opm').value.trim(),
+    sexo: $('sexo').value, rheGeral: num('rhe-geral'), rheMilitar: num('rhe-militar'), privadoSim: sim, privado: sim ? num('privado-total') : 0
+  };
+}
+function falha(msg) {
+  const x = $('erro');
+  x.textContent = msg;
+  x.hidden = false;
+  x.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function calcular(ev) {
+  if (ev) ev.preventDefault();
+  $('erro').hidden = true;
+  const e = entradas(), ok = v => Number.isInteger(v) && v >= 0;
+  if (!ok(e.rheGeral) || !ok(e.rheMilitar)) return falha('Informe o Tempo Geral e o Tempo de Serviço Público do RHE, em dias inteiros.');
+  if (e.privadoSim && !(Number.isInteger(e.privado) && e.privado > LIMITE_PRIVADO)) return falha('Informe o total de tempo privado averbado (mais de 1.825 dias) ou responda “Não”.');
+  const lan = lerLancamentos();
+  if (lan.erro) return falha(lan.erro);
+  e.d17 = lan.d17;
+  e.dPos = lan.dPos;
+  e.dPosG = lan.dPosG;
+  ultimo = { e, r: apurar(e), itens: lan.itens };
+  render(ultimo);
+}
+
+/* ---------- extrato ---------- */
+const dt = c => c.ja ? '31/12/2019 (já cumprido)' : c.str;
+const ln = (rot, val, cls, sub) => '<div class="ln ' + (cls || '') + '"><div>' + rot + (sub ? '<small>' + sub + '</small>' : '') + '</div><b>' + val + '</b></div>';
+
+function linhaDoTempo(r) {
+  const ini = Date.UTC(2019, 11, 31), now = new Date(), hoje = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const tg = r.concGeral.t, tm = r.concMilitar.t;
+  const fim = Math.max(tg, tm, hoje, Date.UTC(2022, 0, 1));
+  const span = (fim - ini) * 1.06;
+  const pc = t => Math.max(0, Math.min(100, (t - ini) / span * 100));
+  const pos = p => 'left:' + p.toFixed(2) + '%';
+  const tr = p => 'transform:' + (p < 14 ? 'none' : p > 86 ? 'translateX(-100%)' : 'translateX(-50%)');
+  const pg = pc(tg), pm = pc(tm), ph = pc(hoje);
+  const anoFim = new Date(fim).getUTCFullYear(), passo = anoFim - 2019 > 12 ? 2 : 1;
+  let anos = '';
+  for (let y = 2020; y <= anoFim; y += passo) anos += '<span class="lt-ano" style="' + pos(pc(Date.UTC(y, 0, 1))) + '">' + y + '</span>';
+  const nivelH = Math.abs(ph - pg) > Math.abs(ph - pm) ? 0 : 1;
+  const rot = (cls, p, n, txt) => '<span class="lt-rot ' + cls + ' n' + n + '" style="' + pos(p) + ';' + tr(p) + '">' + txt + '</span>';
+  return '<h3>Linha do tempo</h3><p class="sub">De 31/12/2019 até as datas apuradas. A barra verde vai até o requisito que prevalece.</p>' +
+    '<div class="lt-pista"><div class="lt-trilho"></div><div class="lt-fill" style="width:' + pc(Math.max(tg, tm)).toFixed(2) + '%"></div>' + anos +
+    '<span class="lt-pt lt-h" style="' + pos(ph) + '"></span>' +
+    '<span class="lt-pt lt-m" style="' + pos(pm) + '"></span>' +
+    '<span class="lt-pt lt-g" style="' + pos(pg) + '"></span>' +
+    rot('lt-g', pg, 0, 'Tempo Geral: ' + (r.concGeral.ja ? 'já cumprido' : r.concGeral.str)) +
+    rot('lt-m', pm, 1, 'Tempo Militar: ' + (r.concMilitar.ja ? 'já cumprido' : r.concMilitar.str)) +
+    rot('lt-h', ph, nivelH, 'Hoje') + '</div>';
+}
+
+function render(u) {
+  const { e, r, itens } = u;
+  const dG = e.dPosG ?? e.dPos, ajG = r.excedente + dG, ajM = e.d17 + e.dPos;
+  const lista = a => a.filter(Boolean).join(', ');
+
+  $('x-em').textContent = 'Emitido em ' + new Date().toLocaleDateString('pt-BR') + '.';
+  const id = [['Militar estadual', e.posto + ' ' + (e.nome || 'Não informado')], ['ID funcional', e.idf || 'Não informado'], ['OPM / CRPM', e.opm || 'Não informada']];
+  id.push(['Sexo', e.sexo === 'M' ? 'Masculino' : 'Feminino']);
+  $('x-id').innerHTML = id.map(p => '<div><dt>' + p[0] + '</dt><dd>' + esc(p[1]) + '</dd></div>').join('');
+
+  const av = avisos(e, r);
+  $('x-av').hidden = !av.length;
+  $('x-av').innerHTML = av.map(t => '<p><b>Confira:</b> ' + esc(t) + '</p>').join('');
+
+  const venc = r.geralPrevalece ? r.concGeral : r.concMilitar;
+  const nomeV = r.geralPrevalece ? 'Tempo Geral' : 'Tempo Militar', nomeO = r.geralPrevalece ? 'Tempo Militar' : 'Tempo Geral';
+  const sub = venc.ja ? 'Os dois requisitos já estavam cumpridos em 31/12/2019.'
+    : r.dif === 0 ? 'Os dois requisitos se completam na mesma data.'
+    : 'Prevalece o <b>' + nomeV + '</b>, ' + fmt(r.dif) + ' dias depois do ' + nomeO + '.';
+  $('x-hero').innerHTML =
+    '<div><div class="hero-l">' + (venc.ja ? 'Requisitos já cumpridos em' : 'Requisitos cumpridos em') + '</div><div class="hero-d">' + venc.str + '</div><div class="hero-s">' + sub + '</div></div>' +
+    '<div class="chips"><div class="chip' + (r.geralPrevalece ? ' venceu' : '') + '"><span>Tempo Geral</span><b>' + (r.concGeral.ja ? 'Já cumprido' : r.concGeral.str) + '</b></div>' +
+    '<div class="chip' + (r.geralPrevalece ? '' : ' venceu') + '"><span>Tempo Militar</span><b>' + (r.concMilitar.ja ? 'Já cumprido' : r.concMilitar.str) + '</b></div></div>';
+
+  $('x-lt').innerHTML = linhaDoTempo(r);
+  $('x-meta').textContent = 'Meta ' + fmt(r.metaGeral) + ' d';
+  $('x-a').innerHTML =
+    ln('Tempo bruto no RHE', fmt(e.rheGeral) + ' d', '', 'Linha “Tempo Geral” do RHE em 31/12/2019') +
+    ln('Ajustes', '− ' + fmt(ajG) + ' d', ajG ? 'neg' : '', lista([r.excedente ? 'excedente privado ' + fmt(r.excedente) : '', dG ? 'pós-2019 ' + fmt(dG) : '']) || 'excedente privado e períodos pós-2019') +
+    ln('Tempo líquido em 31/12/2019', fmt(r.baseGeral) + ' d') +
+    ln('Faltava sem o acréscimo (meta de ' + fmt(r.metaGeral) + ' d)', fmt(r.falta) + ' d') +
+    ln('Completaria sem o acréscimo', dt(somar(r.falta)), '', '31/12/2019 conta como o dia 1: ' + fmt(r.falta) + ' d') +
+    ln('Acréscimo: pedágio de 17%', '+ ' + fmt(r.pedagio) + ' d', 'pos', Number.isInteger(r.pedagioExato) ? '17% de ' + fmt(r.falta) + ' d' : 'exato ' + r.pedagioExato.toFixed(2).replace('.', ',') + ' d, arredondado para cima') +
+    (dG ? ln('Devolução de licenças e averbações pós-2019', '− ' + fmt(dG) + ' d', 'neg') : '') +
+    ln('Total a cumprir com o acréscimo', fmt(r.saldoGeral) + ' d', 'tot', '≈ ' + amd(r.saldoGeral));
+  $('x-af').innerHTML = '<span>Conclui em</span><strong>' + dt(r.concGeral) + '</strong>';
+
+  $('x-b').innerHTML =
+    ln('Tempo bruto no RHE', fmt(e.rheMilitar) + ' d', '', 'Linha “Tempo de Serviço Público” do RHE em 31/12/2019') +
+    ln('Ajustes', '− ' + fmt(ajM) + ' d', ajM ? 'neg' : '', lista([e.d17 ? '2017 a 2019: ' + fmt(e.d17) : '', e.dPos ? 'pós-2019: ' + fmt(e.dPos) : '']) || 'licenças e averbações depois de 24/07/2017') +
+    ln('Tempo líquido em 31/12/2019', fmt(r.baseMilitar) + ' d') +
+    ln('Faltava sem o acréscimo (meta de ' + fmt(BASE_MILITAR) + ' d)', fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' d') +
+    ln('Completaria sem o acréscimo', dt(r.concMilSem), '', '31/12/2019 conta como o dia 1: ' + fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' d') +
+    ln('Acréscimo da tabela PGE-RS', '+ ' + fmt(r.metaMilitar - BASE_MILITAR) + ' d', 'pos', 'ano de referência ' + anoTabela(r.anoTab) + ', ' + exigido(r.tab[1]) + ' (meta de ' + fmt(r.metaMilitar) + ' d)') +
+    ln('Total a cumprir com o acréscimo', fmt(r.saldoMilitar) + ' d', 'tot', fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' + ' + fmt(r.metaMilitar - BASE_MILITAR) + ' d, ≈ ' + amd(r.saldoMilitar));
+  $('x-bf').innerHTML = '<span>Conclui em</span><strong>' + dt(r.concMilitar) + '</strong>';
+
+  $('x-det').hidden = !itens.length;
+  $('x-tab').innerHTML = itens.length
+    ? '<table><thead><tr><th>Tipo</th><th>Data</th><th>Dias (RHE)</th><th>Marco</th><th>Tratamento</th></tr></thead><tbody>' +
+      itens.map(i => '<tr><td>' + (i.t === 'O' ? LISTAS[i.l].rotuloO : LISTAS[i.l].rotulo) + '</td><td>' + dbr(i.d) + '</td><td>' + fmt(i.v) + '</td><td>' + FAIXAS[i.f].rot + '</td><td>' + (i.t === 'O' ? 'retirado da fotografia do Tempo Geral de 31/12/2019 (antes dos 17%); devolvido ao final; não afeta o Tempo Militar' : FAIXAS[i.f].trat) + '</td></tr>').join('') + '</tbody></table>'
+    : '';
+
+  $('copia-area').hidden = true;
+  $('copia-msg').textContent = '';
+  const mem = (t, linhas) => '<h4 class="mem-t">' + t + '</h4><table><thead><tr><th>Etapa</th><th>Cálculo</th><th>Resultado</th></tr></thead><tbody>' + linhas.map(l => '<tr><td>' + l[0] + '</td><td>' + l[1] + '</td><td><b>' + l[2] + '</b></td></tr>').join('') + '</tbody></table>';
+  const anoT = anoTabela(r.anoTab);
+  $('x-mem-c').innerHTML =
+    mem('Tempo Geral (regra dos 17%)', [
+      ['Tempo Geral no RHE', 'Linha “Tempo Geral” em 31/12/2019', fmt(e.rheGeral) + ' d'],
+      ['Excedente de tempo privado', 'privado ' + fmt(e.privado) + ' − limite de 1.825', fmt(r.excedente) + ' d'],
+      ['Períodos posteriores a 31/12/2019 (fotografia)', 'licenças e averbações lançadas', fmt(dG) + ' d'],
+      ['Base líquida em 31/12/2019', fmt(e.rheGeral) + ' − ' + fmt(r.excedente) + ' − ' + fmt(dG), fmt(r.baseGeral) + ' d'],
+      ['Meta do Tempo Geral', e.sexo === 'M' ? 'masculino' : 'feminino', fmt(r.metaGeral) + ' d'],
+      ['Faltava sem o acréscimo', fmt(r.metaGeral) + ' − ' + fmt(r.baseGeral), fmt(r.falta) + ' d'],
+      ['Pedágio de 17%', fmt(r.falta) + ' × 17% = ' + r.pedagioExato.toFixed(2).replace('.', ',') + ', arredondado para cima', fmt(r.pedagio) + ' d'],
+      ['Devolução dos períodos pós-2019', 'abate do saldo', '− ' + fmt(dG) + ' d'],
+      ['Saldo a cumprir', fmt(r.falta) + ' + ' + fmt(r.pedagio) + ' − ' + fmt(dG), fmt(r.saldoGeral) + ' d'],
+      ['Data de conclusão', '31/12/2019 + ' + fmt(r.saldoGeral) + ' d', dt(r.concGeral)]
+    ]) +
+    mem('Tempo Militar (tabela PGE-RS)', [
+      ['Tempo de Serviço Público no RHE', 'Linha “Tempo de Serviço Público” em 31/12/2019', fmt(e.rheMilitar) + ' d'],
+      ['Licenças e averbações de 25/07/2017 a 31/12/2019', '-', fmt(e.d17) + ' d'],
+      ['Licenças e averbações públicas após 31/12/2019', '-', fmt(e.dPos) + ' d'],
+      ['Base líquida em 31/12/2019', fmt(e.rheMilitar) + ' − ' + fmt(e.d17) + ' − ' + fmt(e.dPos), fmt(r.baseMilitar) + ' d'],
+      ['Tempo Geral se completa em', 'com o pedágio de 17%', String(r.concGeral.ano)],
+      ['Tempo Militar sem acréscimo se completaria em', '9.125 − ' + fmt(r.baseMilitar) + ' = ' + fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' d', r.concMilSem.ja ? '31/12/2019 (já cumprido)' : r.concMilSem.str],
+      ['Ano de referência inicial', 'o mais tardio dos dois anos', anoTabela(r.anoInicial)],
+      ['Ano da tabela PGE-RS aplicado', r.anoTab === r.anoInicial ? 'o Tempo Militar conclui no ano da tabela' : 'com o acréscimo, o Tempo Militar caiu em ano posterior; a tabela foi reaplicada até o ano coincidir', anoT],
+      ['Meta do Tempo Militar', exigido(r.tab[1]) + ' (acréscimo de ' + fmt(r.tab[2]) + ' d)', fmt(r.metaMilitar) + ' d'],
+      ['Saldo a cumprir', fmt(r.metaMilitar) + ' − ' + fmt(r.baseMilitar), fmt(r.saldoMilitar) + ' d'],
+      ['Data de conclusão', '31/12/2019 + ' + fmt(r.saldoMilitar) + ' d', dt(r.concMilitar)]
+    ]) +
+    mem('Resultado', [
+      ['Requisito que prevalece', 'a data mais tardia entre os dois', nomeV],
+      ['Data da reserva remunerada', '', venc.str],
+      ['Diferença entre os dois requisitos', '', fmt(r.dif) + ' d']
+    ]);
+  /* memória de cálculo resumida: substitui a versão longa montada acima */
+  const falMil = Math.max(0, BASE_MILITAR - r.baseMilitar);
+  $('x-mem-c').innerHTML =
+    mem('Tempo Geral (regra dos 17%)', [
+      ['Tempo líquido', fmt(e.rheGeral) + ' − ' + fmt(r.excedente) + ' (excedente privado) − ' + fmt(dG) + ' (pós-2019)', fmt(r.baseGeral) + ' d'],
+      ['Faltava sem o acréscimo', fmt(r.metaGeral) + ' (meta) − ' + fmt(r.baseGeral) + '. Sem acréscimo, completaria em ' + dt(somar(r.falta)), fmt(r.falta) + ' d'],
+      ['Acréscimo de 17%', fmt(r.falta) + ' × 17% = ' + r.pedagioExato.toFixed(2).replace('.', ',') + ', arredondado para cima', '+ ' + fmt(r.pedagio) + ' d'],
+      ['Total a cumprir com o acréscimo', fmt(r.falta) + ' + ' + fmt(r.pedagio) + ' − ' + fmt(dG) + ' (devolução pós-2019)', fmt(r.saldoGeral) + ' d'],
+      ['Conclusão', '31/12/2019 conta como o dia 1: ' + fmt(r.saldoGeral) + ' d', dt(r.concGeral)]
+    ]) +
+    mem('Tempo Militar (tabela PGE-RS)', [
+      ['Tempo líquido', fmt(e.rheMilitar) + ' − ' + fmt(e.d17) + ' (2017 a 2019) − ' + fmt(e.dPos) + ' (pós-2019)', fmt(r.baseMilitar) + ' d'],
+      ['Faltava sem o acréscimo', fmt(BASE_MILITAR) + ' (meta) − ' + fmt(r.baseMilitar) + '. Sem acréscimo, completaria em ' + dt(r.concMilSem), fmt(falMil) + ' d'],
+      ['Ano da tabela', 'Tempo Geral em ' + r.concGeral.ano + ', Tempo Militar sem acréscimo em ' + r.concMilSem.ano + ': vale o mais tardio' + (r.anoTab !== r.anoInicial ? '; com o acréscimo caiu em ano posterior e a tabela foi reaplicada' : ''), anoT],
+      ['Acréscimo da tabela', exigido(r.tab[1]) + ': meta de ' + fmt(r.metaMilitar) + ' − ' + fmt(BASE_MILITAR), '+ ' + fmt(r.metaMilitar - BASE_MILITAR) + ' d'],
+      ['Total a cumprir com o acréscimo', fmt(falMil) + ' (faltava) + ' + fmt(r.metaMilitar - BASE_MILITAR) + ' (acréscimo)', fmt(r.saldoMilitar) + ' d'],
+      ['Conclusão', '31/12/2019 conta como o dia 1: ' + fmt(r.saldoMilitar) + ' d', dt(r.concMilitar)]
+    ]) +
+    '<p style="margin:14px 0 0;font-weight:600;color:var(--mata)">Resultado: ' + venc.str + ', prevalece o ' + nomeV + (r.dif ? ' (' + fmt(r.dif) + ' dias depois do ' + (r.geralPrevalece ? 'Tempo Militar' : 'Tempo Geral') + ')' : '') + '.</p>';
+  $('res').hidden = false;
+  $('res').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('res-titulo').focus({ preventScroll: true });
+}
+
+/* ---------- copiar e imprimir ---------- */
+function resumoTexto(u) {
+  const { e, r, itens } = u, t = [];
+  t.push('APURAÇÃO DE RESERVA REMUNERADA (BM/RS)');
+  t.push('Militar estadual: ' + e.posto + ' ' + (e.nome || 'não informado') + ' | ID funcional: ' + (e.idf || 'não informado') + ' | OPM/CRPM: ' + (e.opm || 'não informada') + '');
+  t.push('Sexo: ' + (e.sexo === 'M' ? 'masculino' : 'feminino') + ' | Base: RHE em 31/12/2019 | Emitido em ' + new Date().toLocaleDateString('pt-BR'));
+  t.push('');
+  t.push('TEMPO GERAL (meta ' + fmt(r.metaGeral) + ' d)');
+  t.push('Base líquida: ' + fmt(r.baseGeral) + ' d (RHE ' + fmt(e.rheGeral) + ' d − excedente privado ' + fmt(r.excedente) + ' d − pós-2019 ' + fmt(e.dPosG ?? e.dPos) + ' d)');
+  t.push('Falta ' + fmt(r.falta) + ' d + pedágio de 17% ' + fmt(r.pedagio) + ' d − devolução pós-2019 ' + fmt(e.dPosG ?? e.dPos) + ' d = saldo de ' + fmt(r.saldoGeral) + ' d');
+  t.push('Conclui em ' + dt(r.concGeral));
+  t.push('');
+  t.push('TEMPO MILITAR (meta ' + fmt(r.metaMilitar) + ' d = ' + exigido(r.tab[1]) + ' pela tabela PGE-RS, ano de referência: ' + anoTabela(r.anoTab) + ', o mais tardio entre o Tempo Geral e o Tempo Militar sem acréscimo)');
+  t.push('Base líquida: ' + fmt(r.baseMilitar) + ' d (RHE ' + fmt(e.rheMilitar) + ' d − 2017 a 2019 ' + fmt(e.d17) + ' d − pós-2019 ' + fmt(e.dPos) + ' d)');
+  t.push('Saldo de ' + fmt(r.saldoMilitar) + ' d. Conclui em ' + dt(r.concMilitar));
+  t.push('');
+  t.push('RESULTADO: ' + dt(r.geralPrevalece ? r.concGeral : r.concMilitar) + ' (prevalece o ' + (r.geralPrevalece ? 'Tempo Geral' : 'Tempo Militar') + ')');
+  if (itens.length) {
+    t.push('');
+    t.push('Lançamentos:');
+    itens.forEach(i => t.push('- ' + (i.t === 'O' ? LISTAS[i.l].rotuloO : LISTAS[i.l].rotulo) + ', ' + dbr(i.d) + ', ' + fmt(i.v) + ' d: ' + (i.t === 'O' ? 'retirado da fotografia do Tempo Geral de 31/12/2019; devolvido ao final; não afeta o Tempo Militar' : FAIXAS[i.f].trat)));
+  }
+  t.push('');
+  t.push('Simulação de apoio, sujeita à conferência pelo Departamento de Pessoal e Finanças. Simulador, versão ' + VERSAO + '.');
+  return t.join('\n');
+}
+async function copiar() {
+  if (!ultimo) return;
+  const txt = resumoTexto(ultimo), msg = $('copia-msg'), area = $('copia-area');
+  try {
+    await navigator.clipboard.writeText(txt);
+    area.hidden = true;
+    msg.textContent = 'Resumo copiado.';
+  } catch (err) {
+    area.value = txt;
+    area.hidden = false;
+    area.focus();
+    area.select();
+    msg.textContent = 'Copie o texto com Ctrl+C.';
+  }
+}
+
+/* ---------- PDF do extrato (gerador próprio, sem bibliotecas) ---------- */
+const PDF_W = 595.28, PDF_H = 841.89, PDF_M = 40, PDF_BAIXO = PDF_H - 56;
+const PDF_CP = { 0x201C: 0x93, 0x201D: 0x94, 0x2018: 0x91, 0x2019: 0x92, 0x2013: 0x96, 0x2014: 0x97, 0x2022: 0x95, 0x2026: 0x85, 0x2212: 0x2D, 0x2248: 0x7E };
+function pdfEnc(s) {
+  let o = '';
+  for (const ch of String(s)) {
+    let c = ch.codePointAt(0);
+    c = PDF_CP[c] ?? c;
+    if (c > 255) c = 63;
+    if (c === 40 || c === 41 || c === 92) o += '\\' + String.fromCharCode(c);
+    else if (c < 32 || c > 126) o += '\\' + c.toString(8).padStart(3, '0');
+    else o += String.fromCharCode(c);
+  }
+  return o;
+}
+const pdfCor = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => (v / 255).toFixed(3)).join(' '); };
+const pdfCv = document.createElement('canvas').getContext('2d');
+function pdfLarg(s, sz, b) {
+  pdfCv.font = (b ? 'bold ' : '') + sz + 'px Helvetica, Arial, "Liberation Sans", sans-serif';
+  return pdfCv.measureText(s).width;
+}
+function pdfQuebra(s, sz, b, max) {
+  const out = [];
+  for (const par of String(s).split('\n')) {
+    let lin = '';
+    for (const p of par.split(/\s+/).filter(Boolean)) {
+      const t = lin ? lin + ' ' + p : p;
+      if (lin && pdfLarg(t, sz, b) > max) { out.push(lin); lin = p; } else lin = t;
+    }
+    out.push(lin);
+  }
+  return out;
+}
+class PdfDoc {
+  constructor() { this.pgs = []; this.nova(); }
+  nova() { this.c = []; this.pgs.push(this.c); this.y = PDF_M; }
+  precisa(h) { if (this.y + h > PDF_BAIXO) { this.nova(); return true; } return false; }
+  ret(x, y, w, h, fill, line) {
+    let s = '';
+    if (fill) s += pdfCor(fill) + ' rg ';
+    if (line) s += pdfCor(line) + ' RG 0.6 w ';
+    this.c.push(s + x.toFixed(2) + ' ' + (PDF_H - y - h).toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re ' + (fill && line ? 'B' : fill ? 'f' : 'S'));
+  }
+  lin(x1, y1, x2, y2, cor, esp, trac) {
+    this.c.push(pdfCor(cor) + ' RG ' + (esp || 0.6) + ' w ' + (trac ? '[2 2] 0 d ' : '[] 0 d ') +
+      x1.toFixed(2) + ' ' + (PDF_H - y1).toFixed(2) + ' m ' + x2.toFixed(2) + ' ' + (PDF_H - y2).toFixed(2) + ' l S [] 0 d');
+  }
+  circ(cx, cy, rr, fill, line) {
+    const k = 0.5523 * rr, X = cx, Y = PDF_H - cy, f = v => v.toFixed(2);
+    this.c.push(pdfCor(fill) + ' rg ' + pdfCor(line) + ' RG 1.5 w ' + f(X + rr) + ' ' + f(Y) + ' m ' +
+      f(X + rr) + ' ' + f(Y + k) + ' ' + f(X + k) + ' ' + f(Y + rr) + ' ' + f(X) + ' ' + f(Y + rr) + ' c ' +
+      f(X - k) + ' ' + f(Y + rr) + ' ' + f(X - rr) + ' ' + f(Y + k) + ' ' + f(X - rr) + ' ' + f(Y) + ' c ' +
+      f(X - rr) + ' ' + f(Y - k) + ' ' + f(X - k) + ' ' + f(Y - rr) + ' ' + f(X) + ' ' + f(Y - rr) + ' c ' +
+      f(X + k) + ' ' + f(Y - rr) + ' ' + f(X + rr) + ' ' + f(Y - k) + ' ' + f(X + rr) + ' ' + f(Y) + ' c h B');
+  }
+  txt(x, y, s, sz, o = {}) {
+    const b = !!o.b, w = pdfLarg(s, sz, b), px = o.al === 'r' ? x - w : o.al === 'c' ? x - w / 2 : x;
+    this.c.push('BT ' + pdfCor(o.cor || '#17211b') + ' rg /' + (b ? 'F2' : 'F1') + ' ' + sz + ' Tf ' + px.toFixed(2) + ' ' + (PDF_H - y).toFixed(2) + ' Td (' + pdfEnc(s) + ') Tj ET');
+  }
+  fim(titulo) {
+    const o = [], n = this.pgs.length;
+    o[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    o[2] = '<< /Type /Pages /Kids [' + this.pgs.map((_, i) => (5 + 2 * i) + ' 0 R').join(' ') + '] /Count ' + n + ' >>';
+    o[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    o[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    this.pgs.forEach((pg, i) => {
+      const s = pg.join('\n');
+      o[5 + 2 * i] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PDF_W + ' ' + PDF_H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (6 + 2 * i) + ' 0 R >>';
+      o[6 + 2 * i] = '<< /Length ' + s.length + ' >>\nstream\n' + s + '\nendstream';
+    });
+    o[5 + 2 * n] = '<< /Title (' + pdfEnc(titulo) + ') /Author (Simulador BM/RS) /Producer (Simulador de Transferencia para a Reserva) >>';
+    let out = '%PDF-1.4\n';
+    const off = [];
+    for (let i = 1; i < o.length; i++) { off[i] = out.length; out += i + ' 0 obj\n' + o[i] + '\nendobj\n'; }
+    const x = out.length;
+    out += 'xref\n0 ' + o.length + '\n0000000000 65535 f \n' + off.slice(1).map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('') +
+      'trailer\n<< /Size ' + o.length + ' /Root 1 0 R /Info ' + (5 + 2 * n) + ' 0 R >>\nstartxref\n' + x + '\n%%EOF';
+    const b = new Uint8Array(out.length);
+    for (let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255;
+    return b;
+  }
+}
+
+/* monta o PDF: resultado, linha do tempo, blocos de cálculo e os dados informados pelo operador */
+function gerarPDF() {
+  const d = new PdfDoc(), L = PDF_M, R = PDF_W - PDF_M, LW = R - L, { e, r } = ultimo;
+  const COR3 = ['#15a858', '#ee3638', '#f9eb23'];
+
+  /* cabeçalho */
+  d.ret(0, 0, PDF_W, 52, '#0d3b24');
+  COR3.forEach((c, i) => d.ret(i * PDF_W / 3, 52, PDF_W / 3, 4, c));
+  d.txt(L, 19, 'Brigada Militar do Rio Grande do Sul', 8.5, { cor: '#bfd9c8' });
+  d.txt(L, 40, 'Extrato de apuração', 18, { b: 1, cor: '#ffffff' });
+  d.txt(R, 40, $('x-em').textContent.replace(/\.$/, ''), 9.5, { al: 'r', cor: '#e4f1e8' });
+  d.y = 70;
+
+  /* dados informados pelo operador */
+  const itens = [
+    ['Militar estadual', e.posto + ' ' + (e.nome || 'Não informado')], ['ID funcional', e.idf || 'Não informado'], ['OPM / CRPM', e.opm || 'Não informada'],
+    ['Sexo', e.sexo === 'M' ? 'Masculino' : 'Feminino'], ['Tempo Geral no RHE', fmt(e.rheGeral) + ' d'], ['Tempo de Serviço Público no RHE', fmt(e.rheMilitar) + ' d']
+  ];
+  if (e.privadoSim) itens.push(['Tempo privado averbado', fmt(e.privado) + ' d']);
+  const cw = LW / 4 - 14, vl = itens.map(p => pdfQuebra(p[1], 9.5, true, cw)), alt = [];
+  let hid = 24;
+  for (let i = 0; i < itens.length; i += 4) {
+    const h = 16 + 11.5 * Math.max(...[0, 1, 2, 3].map(k => vl[i + k] ? vl[i + k].length : 1)) + 4;
+    alt.push(h);
+    hid += h;
+  }
+  d.ret(L, d.y, LW, hid, '#f6faf7', '#d3dbd3');
+  d.txt(L + 12, d.y + 15, 'Dados informados', 9.5, { b: 1, cor: '#0d3b24' });
+  let yy = d.y + 24;
+  alt.forEach((h, rw) => {
+    [0, 1, 2, 3].forEach(c => {
+      const i = rw * 4 + c;
+      if (!itens[i]) return;
+      const x = L + 12 + c * (LW / 4);
+      d.txt(x, yy + 9, itens[i][0], 7.5, { cor: '#4a5b50' });
+      vl[i].forEach((t, k) => d.txt(x, yy + 20 + k * 11.5, t, 9.5, { b: 1 }));
+    });
+    yy += h;
+  });
+  d.y += hid + 12;
+
+  /* resultado */
+  const hr = $('x-hero'), sub = pdfQuebra(hr.querySelector('.hero-s').textContent, 9.5, false, 300);
+  const hh = Math.max(98, 74 + sub.length * 12 + 10);
+  d.ret(L, d.y, LW, hh, '#0d3b24');
+  COR3.forEach((c, i) => d.ret(L + i * LW / 3, d.y + hh - 4, LW / 3, 4, c));
+  d.txt(L + 16, d.y + 20, hr.querySelector('.hero-l').textContent, 9.5, { cor: '#bfd9c8' });
+  d.txt(L + 16, d.y + 54, hr.querySelector('.hero-d').textContent, 30, { b: 1, cor: '#f9eb23' });
+  sub.forEach((t, k) => d.txt(L + 16, d.y + 74 + k * 12, t, 9.5, { cor: '#d6e8dc' }));
+  hr.querySelectorAll('.chip').forEach((ch, i) => {
+    const cy = d.y + 12 + i * 40, venceu = ch.classList.contains('venceu');
+    d.ret(R - 176, cy, 160, 34, venceu ? '#2c5e2a' : '#1b5236', venceu ? '#f9eb23' : null);
+    d.txt(R - 166, cy + 13, ch.querySelector('span').textContent, 8.5, { cor: '#bfd9c8' });
+    d.txt(R - 166, cy + 27, ch.querySelector('b').textContent, 12, { b: 1, cor: '#ffffff' });
+  });
+  d.y += hh + 12;
+
+  /* linha do tempo */
+  {
+    const ini = Date.UTC(2019, 11, 31), now = new Date(), hoje = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const tg = r.concGeral.t, tm = r.concMilitar.t, fim = Math.max(tg, tm, hoje, Date.UTC(2022, 0, 1)), span = (fim - ini) * 1.06;
+    const x0 = L + 16, xw = LW - 32, pc = t => Math.max(0, Math.min(100, (t - ini) / span * 100)), X = t => x0 + pc(t) / 100 * xw;
+    d.precisa(116);
+    const y1 = d.y, ty1 = y1 + 66;
+    d.ret(L, y1, LW, 112, '#ffffff', '#d3dbd3');
+    d.txt(L + 12, y1 + 17, 'Linha do tempo', 12, { b: 1, cor: '#0d3b24' });
+    d.txt(L + 12, y1 + 29, 'De 31/12/2019 até as datas apuradas. A barra verde vai até o requisito que prevalece.', 8, { cor: '#4a5b50' });
+    d.ret(x0, ty1, xw, 7, '#dfe6e0');
+    d.ret(x0, ty1, Math.max(0.1, X(Math.max(tg, tm)) - x0), 7, '#137a3f');
+    const anoFim = new Date(fim).getUTCFullYear(), passo = anoFim - 2019 > 12 ? 2 : 1;
+    for (let y = 2020; y <= anoFim; y += passo) {
+      const x = X(Date.UTC(y, 0, 1));
+      d.lin(x, ty1 + 9, x, ty1 + 13, '#9db3a5', 0.6);
+      d.txt(x, ty1 + 22, String(y), 7, { al: 'c', cor: '#4a5b50' });
+    }
+    const pill = (t, txt, cor, ny) => {
+      const w = pdfLarg(txt, 8, true) + 12, p = pc(t), x = p < 14 ? X(t) : p > 86 ? X(t) - w : X(t) - w / 2, y = ny === 0 ? y1 + 36 : y1 + 90;
+      d.ret(x, y, w, 14, cor);
+      d.txt(x + 6, y + 10.5, txt, 8, { b: 1, cor: '#ffffff' });
+    };
+    const nivelH = Math.abs(pc(hoje) - pc(tg)) > Math.abs(pc(hoje) - pc(tm)) ? 0 : 1;
+    d.ret(X(hoje) - 1, ty1 - 10, 2, 27, '#b4262a');
+    d.circ(X(tm), ty1 + 3.5, 5.5, '#137a3f', '#ffffff');
+    d.circ(X(tg), ty1 + 3.5, 5.5, '#a67f00', '#ffffff');
+    pill(tg, 'Tempo Geral: ' + (r.concGeral.ja ? 'já cumprido' : r.concGeral.str), '#a67f00', 0);
+    pill(tm, 'Tempo Militar: ' + (r.concMilitar.ja ? 'já cumprido' : r.concMilitar.str), '#137a3f', 1);
+    pill(hoje, 'Hoje', '#b4262a', nivelH);
+    d.y = y1 + 112 + 12;
+  }
+
+  /* blocos Tempo Geral e Tempo Militar, lado a lado */
+  const GAP = 14, CW = (LW - GAP) / 2, VW = 74;
+  const cfg = (g, tit, peq, meta, corpoId, fimId) => {
+    const lw = CW - 22 - VW;
+    const linhas = [...document.querySelectorAll('#' + corpoId + ' .ln')].map(el => {
+      const rot = el.firstElementChild.firstChild.textContent, sb = el.querySelector('small') ? el.querySelector('small').textContent : '', tot = /\btot\b/.test(el.className);
+      const ls = pdfQuebra(rot, tot ? 10 : 9.5, tot, lw), ss = sb ? pdfQuebra(sb, 7.5, false, lw) : [];
+      return { rot, tot, ls, ss, val: el.querySelector('b').textContent, cls: el.className, h: 8 + ls.length * 12 + ss.length * 9.5 + 7 };
+    });
+    const f = $(fimId);
+    return { g, tit, peq, meta, linhas, fimRot: f.querySelector('span').textContent, fimVal: f.querySelector('strong').textContent, soma: linhas.reduce((t, l) => t + l.h, 0) };
+  };
+  const B = [cfg(true, 'Tempo Geral', 'regra dos 17%', $('x-meta').textContent, 'x-a', 'x-af'), cfg(false, 'Tempo Militar', 'Parecer PGE nº 19.794/22', 'Base ' + fmt(BASE_MILITAR) + ' d', 'x-b', 'x-bf')];
+  const hRows = Math.max(B[0].soma, B[1].soma);
+  d.precisa(30 + hRows + 28);
+  const yB = d.y;
+  B.forEach((b, ci) => {
+    const x = L + ci * (CW + GAP), xr = x + CW, g = b.g;
+    const cBorda = g ? '#d9a800' : '#137a3f', cH = g ? '#fdf6d4' : '#e5f4ea', cF = g ? '#fbeeb0' : '#cfe9d9', cT = g ? '#4f3d00' : '#0d3b24';
+    d.ret(x, yB, CW, 30, cH, '#d3dbd3');
+    d.ret(x, yB, 5, 30, cBorda);
+    d.txt(x + 14, yB + 14, b.tit, 12.5, { b: 1 });
+    d.txt(x + 14, yB + 25, b.peq, 7, { cor: '#4a5b50' });
+    d.txt(xr - 10, yB + 19, b.meta, 8.5, { b: 1, al: 'r', cor: '#4a5b50' });
+    d.lin(x, yB + 30, x, yB + 30 + hRows, '#d3dbd3');
+    d.lin(xr, yB + 30, xr, yB + 30 + hRows, '#d3dbd3');
+    let y = yB + 30;
+    b.linhas.forEach(l => {
+      if (l.tot) d.ret(x + 0.3, y, CW - 0.6, l.h, '#f6faf7');
+      l.ls.forEach((t, k) => d.txt(x + 10, y + 16 + k * 12, t, l.tot ? 10 : 9.5, { b: l.tot }));
+      l.ss.forEach((t, k) => d.txt(x + 10, y + 16 + (l.ls.length - 1) * 12 + 10 + k * 9.5, t, 7.5, { cor: '#4a5b50' }));
+      d.txt(xr - 10, y + 16, l.val, l.tot ? 11.5 : 10, { b: 1, al: 'r', cor: /\bneg\b/.test(l.cls) ? '#b4262a' : /\bpos\b/.test(l.cls) ? '#8a6100' : '#17211b' });
+      if (!l.tot) d.lin(x + 10, y + l.h, xr - 10, y + l.h, '#d3dbd3', 0.5, true);
+      y += l.h;
+    });
+    d.ret(x, yB + 30 + hRows, CW, 28, cF, '#d3dbd3');
+    d.txt(x + 10, yB + 30 + hRows + 18, b.fimRot, 9.5, { b: 1, cor: cT });
+    d.txt(xr - 10, yB + 30 + hRows + 19, b.fimVal, 15, { b: 1, al: 'r', cor: cT });
+  });
+  d.y = yB + 30 + hRows + 28 + 16;
+
+  /* lançamentos informados */
+  const trs = [...document.querySelectorAll('#x-tab tbody tr')];
+  if (trs.length) {
+    d.precisa(80);
+    d.txt(L, d.y + 12, 'Licenças especiais e averbações informadas', 12, { b: 1, cor: '#0d3b24' });
+    d.y += 20;
+    const cols = [[92], [56], [40, 'r'], [112], [LW - 300]], cab = ['Tipo', 'Data', 'Dias (RHE)', 'Marco', 'Tratamento'];
+    const cabeca = () => {
+      d.ret(L, d.y, LW, 20, '#0d3b24');
+      let x = L;
+      cols.forEach((c, i) => { d.txt(c[1] === 'r' ? x + c[0] - 6 : x + 6, d.y + 13.5, cab[i], 8.5, { b: 1, cor: '#ffffff', al: c[1] === 'r' ? 'r' : 'l' }); x += c[0]; });
+      d.y += 20;
+    };
+    cabeca();
+    trs.forEach(tr => {
+      const cel = [...tr.cells].map((c, i) => pdfQuebra(c.textContent, 8.5, false, cols[i][0] - 12)), h = Math.max(...cel.map(c => c.length)) * 10.5 + 9;
+      if (d.y + h > PDF_BAIXO) { d.nova(); cabeca(); }
+      let x = L;
+      cel.forEach((ls, i) => {
+        ls.forEach((t, k) => d.txt(cols[i][1] === 'r' ? x + cols[i][0] - 6 : x + 6, d.y + 12.5 + k * 10.5, t, 8.5, { al: cols[i][1] === 'r' ? 'r' : 'l' }));
+        x += cols[i][0];
+      });
+      d.lin(L, d.y + h, R, d.y + h, '#d3dbd3', 0.5);
+      d.y += h;
+    });
+  }
+
+  /* rodapé e numeração em todas as páginas */
+  const nota = pdfQuebra('Simulação de apoio às seções administrativas, sujeita à conferência pelo Departamento de Pessoal e Finanças. Base: RHE em 31/12/2019. Simulador, versão ' + VERSAO + '.', 7.5, false, LW - 70);
+  d.pgs.forEach((pg, i) => {
+    d.c = pg;
+    d.lin(L, PDF_H - 46, R, PDF_H - 46, '#d3dbd3');
+    nota.forEach((t, k) => d.txt(L, PDF_H - 35 + k * 9, t, 7.5, { cor: '#4a5b50' }));
+    d.txt(L, PDF_H - 35 + nota.length * 9, 'Desenvolvido pelo Sd PM Trindade. Projeto não institucional: ferramenta de auxílio, sem caráter oficial.', 7.5, { cor: '#4a5b50' });
+    if (d.pgs.length > 1) d.txt(R, PDF_H - 35, 'Página ' + (i + 1) + ' de ' + d.pgs.length, 8, { al: 'r', cor: '#4a5b50' });
+  });
+  return d.fim('Extrato de apuração - reserva remunerada');
+}
+
+/* no visualizador do Claude o download passa pela capacidade "downloads"; aberto no navegador, usa o download comum */
+let DL = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { DL = x; }, () => {}); } catch (err) { /* sem a capacidade */ }
+async function baixarPDF() {
+  if (!ultimo) return;
+  const msg = $('copia-msg'), n = new Date();
+  const quem = (ultimo.e.nome || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+  const arq = 'extrato-reserva' + (quem ? '-' + quem : '') + '-' + n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()) + '.pdf';
+  let blob;
+  try { blob = new Blob([gerarPDF()], { type: 'application/pdf' }); } catch (err) { msg.textContent = 'Não foi possível gerar o PDF neste navegador. Use “Copiar resumo”.'; return; }
+  if (DL) {
+    try {
+      await DL.save({ filename: arq, data: blob });
+      msg.textContent = 'PDF salvo.';
+    } catch (err) {
+      msg.textContent = err && err.code === 'declined' ? 'Download cancelado.' : 'Não foi possível salvar o PDF neste ambiente. Abra o site no navegador ou use “Copiar resumo”.';
+    }
+    return;
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url;
+  a.download = arq;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  msg.innerHTML = 'PDF gerado. Se o download não começar, <a href="' + url + '" download="' + arq + '" target="_blank" rel="noopener">clique aqui</a>.';
+}
+
+/* ---------- exemplo, limpeza, abas ---------- */
+function exemplo() {
+  $('posto').value = '1º Sgt PM'; $('nome').value = 'João Carlos da Silva'; $('idf').value = '2845910/01'; $('opm').value = '1º BPM / CRPM';
+  $('sexo').value = 'M'; corSexo(); $('rhe-geral').value = 8200; $('rhe-militar').value = 7600;
+  definirPorta('privado', true); $('privado-total').value = 2000; privado();
+  definirPorta('le', true); definirPorta('tp', true);
+  dados.le = [{ id: ++seq, d: '2018-03-10', n: 180 }, { id: ++seq, d: '2021-05-20', n: 180 }];
+  dados.tp = [{ id: ++seq, d: '2019-06-15', n: 120 }];
+  ['le', 'tp'].forEach(l => { $(l + '-corpo').hidden = false; desenhar(l); });
+  calcular();
+}
+function limpar() {
+  ['nome', 'idf', 'opm', 'rhe-geral', 'rhe-militar', 'privado-total'].forEach(i => { $(i).value = ''; });
+  definirPorta('privado', false); privado();
+  definirPorta('le', false); definirPorta('tp', false);
+  abrirLista('le'); abrirLista('tp');
+  $('erro').hidden = true;
+  $('res').hidden = true;
+  ultimo = null;
+}
+function aba(id) {
+  ['calc', 'apoio', 'ferr'].forEach(s => {
+    $(s).hidden = s !== id;
+    const b = $('tab-' + s);
+    if (s === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
+
+$('form').addEventListener('submit', calcular);
+$('btn-exemplo').addEventListener('click', exemplo);
+$('btn-limpar').addEventListener('click', limpar);
+$('btn-copiar').addEventListener('click', copiar);
+$('btn-pdf').addEventListener('click', baixarPDF);
+$('btn-imprimir').addEventListener('click', () => { try { window.print(); } catch (err) { /* sem impressão neste ambiente */ } });
+$('form').addEventListener('change', ev => {
+  const n = ev.target.name;
+  if (ev.target.id === 'sexo') corSexo();
+  if (n === 'privado-sim') privado();
+  else if (n === 'le-sim') abrirLista('le');
+  else if (n === 'tp-sim') abrirLista('tp');
+});
+$('privado-total').addEventListener('input', privado);
+$('tab-calc').addEventListener('click', () => aba('calc'));
+$('tab-apoio').addEventListener('click', () => aba('apoio'));
+$('modo-av').addEventListener('click', () => {
+  const on = $('modo-av').getAttribute('aria-checked') !== 'true';
+  $('modo-av').setAttribute('aria-checked', String(on));
+  document.body.classList.toggle('avancado', on);
+  try { localStorage.setItem('modoAvancado', on ? '1' : '0'); } catch (err) { /* sem armazenamento */ }
+});
+try { if (localStorage.getItem('modoAvancado') === '1') $('modo-av').click(); } catch (err) { /* sem armazenamento */ }
+window.addEventListener('beforeprint', () => { $('x-det').open = true; });
+
+/* calculadora de datas */
+function lerData(id) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec($(id).value.trim());
+  if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3], t = Date.UTC(y, mo - 1, d), x = new Date(t);
+  return y >= 1900 && y <= 2200 && x.getUTCFullYear() === y && x.getUTCMonth() === mo - 1 && x.getUTCDate() === d ? t : null;
+}
+const dataBR = t => { const x = new Date(t); return pad(x.getUTCDate()) + '/' + pad(x.getUTCMonth() + 1) + '/' + x.getUTCFullYear(); };
+function saidaDd(id, html, erro) { const x = $(id); x.className = 'dd-r' + (erro ? ' e' : ''); x.innerHTML = html; }
+document.querySelectorAll('[data-dt]').forEach(i => i.addEventListener('input', () => {
+  const v = i.value.replace(/\D/g, '').slice(0, 8);
+  i.value = v.length > 4 ? v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4) : v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v;
+}));
+document.querySelectorAll('[data-dt]').forEach(enhDt);
+$('dd-hoje').addEventListener('click', () => { const n = new Date(); $('dd-b').value = pad(n.getDate()) + '/' + pad(n.getMonth() + 1) + '/' + n.getFullYear(); $('dd-b').dispatchEvent(new Event('input', { bubbles: true })); });
+$('dd-calc1').addEventListener('click', () => {
+  const a = lerData('dd-a'), b = lerData('dd-b');
+  if (a === null || b === null) return saidaDd('dd-r1', 'Informe as duas datas no formato dd/mm/aaaa.', true);
+  if (b < a) return saidaDd('dd-r1', 'A data final é anterior à data inicial. Confira as datas.', true);
+  const n = Math.round((b - a) / 864e5) + 1;
+  saidaDd('dd-r1', '<b>' + fmt(n) + (n === 1 ? ' dia' : ' dias') + '</b>');
+});
+$('dd-calc2').addEventListener('click', () => {
+  const a = lerData('dd-c'), n = Number($('dd-n').value.trim() === '' ? NaN : $('dd-n').value), soma = $('dd-op').value === '+';
+  if (a === null) return saidaDd('dd-r2', 'Informe a data de partida no formato dd/mm/aaaa.', true);
+  if (!Number.isInteger(n) || n < 1 || n > 100000) return saidaDd('dd-r2', 'Informe a quantidade de dias, em número inteiro maior que zero.', true);
+  const t = a + (soma ? n - 1 : -(n - 1)) * 864e5;
+  saidaDd('dd-r2', '<b>' + dataBR(t) + '</b>');
+});
+/* ex officio de oficiais: inclusão na BM + 12.775 dias (35 anos); o dia da inclusão conta como o dia 1 */
+$('dd-calc3').addEventListener('click', () => {
+  const a = lerData('dd-i');
+  if (a === null) return saidaDd('dd-r3', 'Informe a data de inclusão no formato dd/mm/aaaa.', true);
+  saidaDd('dd-r3', '<b>' + dataBR(a + (12775 - 1) * 864e5) + '</b>');
+});
+/* suspensão do APS: vigência de 2 anos; LTS e LFC somados não podem passar de 60 dias */
+const DIA = 864e5;
+let apsSeq = 0;
+function apsLinha() {
+  const n = ++apsSeq, w = document.createElement('div');
+  w.className = 'aps-l';
+  w.dataset.id = n;
+  const campo = (k, rot, prox) => '<label for="aps' + k + '-' + n + '">' + rot + '<input id="aps' + k + '-' + n + '" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" data-dt data-k="' + (k === 'd' ? 'de' : 'ate') + '"' + (prox ? ' data-prox="' + prox + '"' : '') + '></label>';
+  w.innerHTML = '<label for="apst-' + n + '">Tipo de licença<select id="apst-' + n + '" data-k="t"><option value="LTS">LTS</option><option value="LFC">LFC</option></select></label>' +
+    campo('d', 'Data inicial', 'apsa-' + n) + campo('a', 'Data final') +
+    '<button type="button" class="btn sec rem" data-acao="remover">Remover</button>';
+  $('aps-lista').appendChild(w);
+  w.querySelectorAll('[data-dt]').forEach(enhDt);
+  return w;
+}
+$('aps-add').addEventListener('click', () => { const w = apsLinha(); w.querySelector('[data-k="de"]').focus(); });
+$('aps-lista').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-acao="remover"]');
+  if (!b) return;
+  b.closest('.aps-l').remove();
+  if (!$('aps-lista').children.length) apsLinha();
+});
+/* Enter na data final da última linha, com as duas datas válidas: abre a próxima linha */
+$('aps-lista').addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' || ev.target.dataset.k !== 'ate') return;
+  const w = ev.target.closest('.aps-l');
+  if (w !== $('aps-lista').lastElementChild || lerData(w.querySelector('[data-k="de"]').id) === null || lerData(ev.target.id) === null) return;
+  ev.preventDefault();
+  $('aps-add').click();
+});
+const apsTab = (cab, linhas) => '<div class="tw" style="padding:0;margin-top:6px"><table><thead><tr>' + cab.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' +
+  linhas.map(l => '<tr>' + l.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+function calcularAps() {
+  const err = m => saidaDd('aps-r', m, true);
+  const ini = lerData('aps-ini');
+  if (ini === null) return err('Informe a data de início do APS no formato dd/mm/aaaa.');
+  const x = new Date(ini), fim = Date.UTC(x.getUTCFullYear() + 2, x.getUTCMonth(), x.getUTCDate()) - DIA;   /* 2 anos, contando o dia do início */
+  const lista = [];
+  for (const w of document.querySelectorAll('#aps-lista .aps-l')) {
+    const ie = w.querySelector('[data-k="de"]'), fe = w.querySelector('[data-k="ate"]');
+    if (!ie.value.trim() && !fe.value.trim()) continue;                    /* linha em branco */
+    const s = lerData(ie.id), e = lerData(fe.id);
+    if (s === null || e === null) return err('Há um afastamento sem data válida. Preencha as duas datas ou remova a linha.');
+    if (e < s) return err('Há um afastamento com a data final anterior à inicial. Confira as datas.');
+    lista.push({ s, e, t: w.querySelector('[data-k="t"]').value });
+  }
+  lista.sort((a, b) => a.s - b.s);
+  for (let i = 1; i < lista.length; i++) if (lista[i].s <= lista[i - 1].e) return err('Há afastamentos com datas que se sobrepõem. Confira as datas.');
+  const dentro = [];
+  let fora = false;
+  for (const l of lista) {
+    const s = Math.max(l.s, ini), e = Math.min(l.e, fim);
+    if (s > e) { fora = true; continue; }
+    if (s !== l.s || e !== l.e) fora = true;
+    dentro.push({ s, e, t: l.t });
+  }
+  if (!lista.length) return err('Informe pelo menos um afastamento por LTS ou LFC.');
+  let acc = 0, excedeu = false, afast = 0;
+  const cortes = [];
+  for (const l of dentro) {
+    const n = (l.e - l.s) / DIA + 1;
+    afast += n;
+    let cs = null;
+    if (excedeu) cs = l.s;                                  /* já passou de 60 dias: corta desde o primeiro dia */
+    else if (acc + n > 60) { cs = l.s + (60 - acc) * DIA; excedeu = true; }   /* corta a partir do 61º dia */
+    else acc += n;
+    if (cs === null) continue;
+    const ult = cortes[cortes.length - 1];
+    if (ult && ult.e + DIA === cs) { ult.e = l.e; if (!ult.t.includes(l.t)) ult.t.push(l.t); }   /* cortes colados viram um só */
+    else cortes.push({ s: cs, e: l.e, t: [l.t] });
+  }
+  const indev = cortes.reduce((t, c) => t + (c.e - c.s) / DIA + 1, 0);
+  const reativ = [];
+  cortes.forEach((c, i) => {
+    const a = c.e + DIA, b = i + 1 < cortes.length ? cortes[i + 1].s - DIA : fim;
+    if (a <= fim && a <= b) reativ.push({ s: a, e: b });
+  });
+  const dias = (s, e) => fmt((e - s) / DIA + 1);
+  let h = ln('Vigência do APS', dataBR(ini) + ' a ' + dataBR(fim)) +
+    ln('Dias afastado na vigência', fmt(afast) + ' d') +
+    (cortes.length ? ln('Dia em que completou o 61º dia de afastamento', dataBR(cortes[0].s)) : '') +
+    ln('Dias recebidos indevidamente', fmt(indev) + ' d', indev ? 'neg' : '');
+  if (!cortes.length) h += '<p style="margin-top:10px">Não há corte: o afastamento ficou dentro do limite de 60 dias.</p>';
+  else {
+    h += '<h4 class="mem-t">Intervalos a cortar</h4>' + apsTab(['Cortar de', 'Até', 'Dias', 'Licença'], cortes.map(c => [dataBR(c.s), dataBR(c.e), fmt((c.e - c.s) / DIA + 1), c.t.join(' e ')]));
+    h += '<h4 class="mem-t">Intervalos a reativar</h4>';
+    h += reativ.length ? apsTab(['Reativar em', 'Até', 'Dias'], reativ.map(r => [dataBR(r.s), dataBR(r.e), dias(r.s, r.e)])) : '<p>Nenhum: a vigência do APS termina antes da volta.</p>';
+  }
+  if (fora) h += '<p style="margin-top:10px;font-size:.85rem;color:var(--mu)">Os dias de afastamento fora da vigência do APS não foram contados.</p>';
+  saidaDd('aps-r', h);
+}
+$('aps-calc').addEventListener('click', calcularAps);
+apsLinha();
+/* ferramentas: um botão para cada uma, só a escolhida aparece */
+const FERR = ['datas', 'ex', 'aps'];
+FERR.forEach(k => $('fb-' + k).addEventListener('click', () => FERR.forEach(o => { $('fp-' + o).hidden = o !== k; $('fb-' + o).setAttribute('aria-pressed', String(o === k)); })));
+$('tab-ferr').addEventListener('click', () => aba('ferr'));
+
+/* início */
+$('posto').innerHTML = ['Sd PM', '3º Sgt PM', '2º Sgt PM', '1º Sgt PM', 'Ten PM', 'Cap PM', 'Maj PM', 'Ten Cel PM', 'Cel PM']
+  .map(p => '<option' + (p === '1º Sgt PM' ? ' selected' : '') + '>' + p + '</option>').join('');
+$('tabela').innerHTML = TABELA.slice(1).map(r => '<tr class="' + (r[0] === 2036 ? 'teto' : '') + '"><td>' + anoTabela(r[0]) + '</td><td>' + r[1] + ' meses</td><td>' + exigido(r[1]) + '</td><td>' + fmt(r[2]) + '</td><td><b>' + fmt(BASE_MILITAR + r[2]) + '</b></td></tr>').join('');
+$('x-ver').textContent = VERSAO;
+$('rod-ver').textContent = VERSAO;
+let embutido = true;
+try { embutido = window.self !== window.top; } catch (err) { embutido = true; }
+if (embutido) $('btn-imprimir').hidden = true;   /* a impressão é bloqueada dentro do visualizador; vale quando o arquivo é aberto no navegador */
+privado();
+abrirLista('le');
+abrirLista('tp');
+function corSexo() { const e = $('sexo'); e.classList.toggle('m', e.value === 'M'); e.classList.toggle('f', e.value === 'F'); }
+corSexo();
+</script>
+</body>
+</html>
