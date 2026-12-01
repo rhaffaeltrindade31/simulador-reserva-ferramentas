@@ -261,6 +261,14 @@ tr.teto td{background:#fdf6d4;font-weight:700;color:#5c4900}
 .apoio-ficha .passo{grid-template-columns:minmax(0,1fr)}
 .apoio-ficha ul,.apoio-ficha ol{padding-left:22px;max-width:75ch}
 .apoio-ficha li{margin-bottom:6px;font-size:.98rem}
+.rf-grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:16px 24px;align-items:start;margin-top:4px}
+.rf-fig{margin:0}
+.rf-fig img{display:block;width:100%;max-width:630px;height:auto;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 14px rgba(13,59,36,.12)}
+.rf-fig figcaption{font-size:.82rem;color:var(--mu);margin-top:8px}
+@media(max-width:900px){.rf-grid{grid-template-columns:minmax(0,1fr)}}
+.rf-passos{list-style:none;padding-left:0!important;display:grid;gap:8px;max-width:75ch}
+.rf-passos li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;margin:0!important}
+.rf-passos b.n{width:26px;height:26px;border-radius:50%;background:var(--grena);color:#fff;display:grid;place-items:center;font:600 .95rem var(--fonte-titulo)}
 
 /* campos de data: calendário e aviso imediato */
 .dtw{display:flex;gap:6px;align-items:stretch}
@@ -623,16 +631,41 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
   </section>
 
   <section id="apoio" hidden>
+    <div class="ferr-menu" id="ap-menu" role="group" aria-label="Assuntos do material de apoio">
+      <button type="button" class="btn sec" data-ap="inicio" aria-pressed="true">Primeiros passos</button>
+      <button type="button" class="btn sec" data-ap="regras" aria-pressed="false">Regras do cálculo</button>
+      <button type="button" class="btn sec" data-ap="tabela" aria-pressed="false">Tabela PGE-RS</button>
+      <button type="button" class="btn sec" data-ap="direito" aria-pressed="false">Direito adquirido</button>
+      <button type="button" class="btn sec" data-ap="aps" aria-pressed="false">APS</button>
+    </div>
     <div class="ficha apoio-ficha">
+    <div data-grupo="inicio">
       <div class="passo">
         <div class="sec-corpo">
           <h2>Como usar</h2>
           <ol>
-            <li>No RHE, emita o Resumo Funcional com data de corte em 31/12/2019.</li>
+            <li>No RHE, emita o Resumo Funcional com data de referência 31/12/2019 (passo a passo logo abaixo).</li>
             <li>Informe o Tempo Geral, o Tempo de Serviço Público e, se passar de 1.825 dias, o tempo privado.</li>
             <li>Responda se há licença especial convertida ou tempo público averbado depois de 24/07/2017. Se houver, lance cada um com a data e os dias que constam no RHE (na licença especial, os dias em dobro).</li>
             <li>Calcule, confira o extrato e copie o resumo ou salve em PDF.</li>
           </ol>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="sec-corpo">
+          <h2>Como emitir o Resumo Funcional no RHE</h2>
+          <div class="rf-grid">
+          <figure class="rf-fig">
+            <img src="img/resumo-funcional-tela.jpg" width="630" height="381" loading="lazy" alt="Tela Resumo Funcional do RHE com os campos numerados: 1 Id. Func, 2 Data Referência, 3 parâmetros do relatório e 4 botão Executar Relatório Resumo Funcional.">
+            <figcaption>Os números em vermelho na tela correspondem aos passos.</figcaption>
+          </figure>
+          <ol class="rf-passos">
+            <li><b class="n">1</b><span><b>Id. Func:</b> coloque a ID do militar solicitante.</span></li>
+            <li><b class="n">2</b><span><b>Data Referência:</b> para o cálculo da inatividade, use <b>31/12/2019</b> (marco temporal da regra de transição).</span></li>
+            <li><b class="n">3</b><span><b>Parâmetros do relatório:</b> deixe marcados apenas Pasta Funcional, Efetividade, Saldo Licença Prêmio e Com Contagem. Eventos de Substituição e Férias ficam desmarcados.</span></li>
+            <li><b class="n">4</b><span>Clique em <b>Executar Relatório Resumo Funcional</b>.</span></li>
+          </ol>
+          </div>
         </div>
       </div>
       <div class="passo">
@@ -646,6 +679,8 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
           </ul>
         </div>
       </div>
+    </div>
+    <div data-grupo="regras" hidden>
       <div class="passo">
         <div class="sec-corpo">
           <h2>Marcos temporais</h2>
@@ -701,6 +736,8 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
           </ul>
         </div>
       </div>
+    </div>
+    <div data-grupo="tabela" hidden>
       <div class="passo">
         <div class="sec-corpo">
           <h2>Tabela progressiva do Tempo Militar <small>Parecer da PGE-RS sobre o art. 24-G, II, do DL 667/69</small></h2>
@@ -713,6 +750,8 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
           </div>
         </div>
       </div>
+    </div>
+    <div data-grupo="direito" hidden>
       <div class="passo">
         <div class="sec-corpo">
           <h2>Direito adquirido <small>DL 667/69, art. 24-F</small></h2>
@@ -723,6 +762,8 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
           </ul>
         </div>
       </div>
+    </div>
+    <div data-grupo="aps" hidden>
       <div class="passo">
         <div class="sec-corpo">
           <h2>APS (Abono de Permanência no Serviço Ativo)</h2>
@@ -737,6 +778,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
         </div>
       </div>
     </div>
+    </div>
   </section>
 </main>
 
@@ -747,11 +789,23 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
 </footer>
 
 <script>
+{
+  const botoes = [...document.querySelectorAll('#ap-menu button')];
+  const grupos = [...document.querySelectorAll('#apoio [data-grupo]')];
+  const mostrar = k => {
+    botoes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ap === k)));
+    grupos.forEach(g => { g.hidden = g.dataset.grupo !== k; });
+  };
+  botoes.forEach(b => b.addEventListener('click', () => mostrar(b.dataset.ap)));
+  mostrar('inicio');
+}
+</script>
+<script>
 const $ = id => document.getElementById(id);
 const fmt = v => v.toLocaleString('pt-BR');
 const pad = v => String(v).padStart(2, '0');
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSAO = '4.3, de 01/12/2026';
+const VERSAO = '4.4, de 01/12/2026';
 
 /* ---------- regras ---------- */
 const MARCO_1 = '2017-07-24', MARCO_2 = '2019-12-31';
