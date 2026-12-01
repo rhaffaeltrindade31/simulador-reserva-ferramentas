@@ -139,9 +139,8 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(19,122,63,.25);bo
 .modo[aria-checked=true]{color:var(--mata)}
 .modo[aria-checked=true] .chave{background:var(--campo)}
 .modo[aria-checked=true] .chave::after{left:18px}
-.marcos-min{display:none;font-size:.9rem;color:var(--mu)}
-.avancado .marcos-min{display:block}
 .avancado .porque,.avancado .marcos,.avancado .lei,.avancado .dica,.avancado .passo p.txt,.avancado #form .passo h2 small,.avancado .vazio{display:none!important}
+.avancado .passo-marcos{display:none!important}
 .avancado .passo{padding:14px 0}
 .avancado .passo h2{margin-bottom:10px}
 .avancado .acoes{margin:12px 0 18px}
@@ -417,11 +416,10 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
           </div>
         </div>
 
-        <div class="passo">
+        <div class="passo passo-marcos">
           <div aria-hidden="true"></div>
           <div class="sec-corpo">
             <h2>Marcos temporais <small>Leia antes de preencher os passos 3 e 4.</small></h2>
-            <p class="marcos-min">Marcos: até 24/07/2017 não informar | depois de 24/07/2017 não conta no Tempo Militar (art. 105, § 2º) | depois de 31/12/2019 é retirado da fotografia do Tempo Geral e devolvido ao final.</p>
             <div class="porque">
               <strong>Por que preciso lançar?</strong>
               <p>O RHE soma todo o tempo, sem olhar a data. Mas a legislação manda <b>não contar</b> parte desses períodos, conforme a data em que foram convertidos ou averbados. O RHE não faz esse desconto sozinho, então o operador informa esses períodos <b>manualmente</b> nos passos 3 e 4. O sistema faz as contas.</p>
@@ -430,7 +428,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
               <article class="mc a">
                 <div class="mc-data">Até 24/07/2017</div>
                 <h3>Não informe nada</h3>
-                <p>Não altera o cálculo. Se o Resumo Funcional (RHE) não mostrar nenhuma data de conversão ou averbação depois de 24/07/2017, responda <b>“Não”</b> nos passos 3 e 4.</p>
+                <p>Não altera o cálculo. Se o Resumo Funcional (RHE) não mostrar nenhuma data de conversão ou averbação, ou só mostrar datas até 24/07/2017, não informe nada: responda <b>“Não”</b> nos passos 3 e 4.</p>
                 <ul class="efeito"><li class="nada">Nenhum efeito no cálculo</li></ul>
               </article>
               <article class="mc b">
@@ -442,7 +440,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
               <article class="mc c">
                 <div class="mc-data">Depois de 31/12/2019</div>
                 <h3>Sai da fotografia do Tempo Geral</h3>
-                <p>Vale para <b>qualquer tempo averbado</b> (privado, militar etc.) e para <b>licença especial convertida</b>. Esse tempo não entra na base dos 17%. No final, o sistema devolve os dias e abate do saldo. Licença especial e serviço público também seguem a regra anterior e não contam como Tempo Militar.</p>
+                <p>Vale para <b>qualquer tempo averbado</b> (privado, militar etc.) e para <b>licença especial convertida</b>. Esse tempo não entra na base dos 17%. No final, o sistema devolve os dias e abate do saldo.</p>
                 <ul class="efeito"><li class="sai">Fotografia do Tempo Geral: retirado</li><li class="volta">No final: devolvido ao saldo</li></ul>
               </article>
             </div>
@@ -753,7 +751,7 @@ const $ = id => document.getElementById(id);
 const fmt = v => v.toLocaleString('pt-BR');
 const pad = v => String(v).padStart(2, '0');
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSAO = '3.9, de 01/12/2026';
+const VERSAO = '4.3, de 01/12/2026';
 
 /* ---------- regras ---------- */
 const MARCO_1 = '2017-07-24', MARCO_2 = '2019-12-31';
