@@ -1802,8 +1802,8 @@ function resumoDados(u) {
       ['Sexo', e.sexo === 'M' ? 'masculino' : 'feminino']
     ] },
     { t: 'Resultado', w: '📅 *RESULTADO*', l: [
-      [venc.ja ? 'Requisitos já cumpridos em' : 'Requisitos cumpridos em', venc.str, 'f'],
-      [faltam > 0 && !venc.ja ? 'Faltam' : 'Situação', situacao]
+      /* os dias que faltam (contados de hoje) ficam só na tela; o que é copiado ou exportado não envelhece */
+      [venc.ja ? 'Requisitos já cumpridos em' : 'Requisitos cumpridos em', venc.str, 'f']
     ] },
     { t: 'Tempo Geral (regra dos 17%) · Base ' + d(r.metaGeral), w: '🟡 *TEMPO GERAL*\n_Regra dos 17% · base ' + d(r.metaGeral) + '_', l: [
       ['Tempo bruto no RHE', d(e.rheGeral)],
@@ -1834,7 +1834,6 @@ function resumoDados(u) {
       ['Tempo Geral', dt(m.r2.concGeral)],
       ['Tempo Militar', dt(m.r2.concMilitar)],
       ['Reserva simulada', m.f2.str, 'f'],
-      ['Faltariam', m.falt > 0 ? fmt(m.falt) + (m.falt === 1 ? ' dia' : ' dias') + ' (≈ ' + amd(m.falt) + ')' : m.falt === 0 ? 'completaria hoje' : 'já estaria completo'],
       ['Efeito', st.efeito, 'n']
     ] });
   }
@@ -1952,7 +1951,7 @@ function seiTexto(u) {
 }
 /* desenha o destaque e os dois blocos numa imagem PNG, igual ao extrato da tela (o editor do SEI não guarda o estilo do HTML colado) */
 async function seiImagem(u) {
-  const { r } = u, W = 1240, S = 2, PAD = 0, GAP = 18;
+  const { r } = u, W = 1240, S = 3, PAD = 0, GAP = 18;
   const TIT = "'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif", TXT = "'Source Sans 3','Segoe UI',Arial,sans-serif";
   try { await Promise.all(['700 60px Barlow Condensed', '600 24px Barlow Condensed', '400 16px "Source Sans 3"', '600 16px "Source Sans 3"', '700 16px "Source Sans 3"'].map(f => document.fonts.load(f))); } catch (e) { /* segue com as fontes do sistema */ }
   const cv = document.createElement('canvas'), c = cv.getContext('2d');
@@ -1978,8 +1977,8 @@ async function seiImagem(u) {
   });
   const A = medir(linhas('x-a')), B = medir(linhas('x-b'));
   const HH = 50, HF = 54, corpo = Math.max(A.reduce((t, l) => t + l.h, 0), B.reduce((t, l) => t + l.h, 0)) + 10;
-  const HERO = 206, BH = HH + corpo + HF, H = HERO + GAP + BH + 2;
-  cv.width = W * S; cv.height = H * S; c.scale(S, S);
+  const HERO = 162, BH = HH + corpo + HF, H = HERO + GAP + BH + 2;
+  cv.width = W * S; cv.height = H * S; c.scale(S, S); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
   /* destaque */
   const venc = fimDe(r), agora = new Date(), hojeT = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()), faltam = Math.round((venc.t - hojeT) / 864e5);
@@ -1988,28 +1987,31 @@ async function seiImagem(u) {
   const logo = $('logo');
   if (logo && logo.complete && logo.naturalWidth) {
     c.globalAlpha = 0.08; c.translate(W - 110, HERO + 10); c.rotate(-12 * Math.PI / 180); c.drawImage(logo, -190, -198, 380, 396); c.setTransform(S, 0, 0, S, 0, 0); c.globalAlpha = 1;
-    const rg = c.createRadialGradient(W - 125, HERO / 2 - 6, 10, W - 125, HERO / 2 - 6, 130); rg.addColorStop(0, 'rgba(249,235,35,.22)'); rg.addColorStop(.4, 'rgba(21,168,88,.12)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = rg; c.fillRect(W - 280, 0, 280, HERO);
-    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 20; c.shadowOffsetY = 12; c.drawImage(logo, W - 200, HERO / 2 - 84, 150, 157); c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
   }
+  /* brasão como selo, à esquerda, com divisória */
+  if (logo && logo.complete && logo.naturalWidth) { c.imageSmoothingQuality = 'high'; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 12; c.shadowOffsetY = 6; c.drawImage(logo, 26, (HERO - 6 - 118) / 2, 112, 118); c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0; }
+  c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(160, 28, 1.5, HERO - 62);
   [['#15a858', 0], ['#ee3638', 1], ['#f9eb23', 2]].forEach(([cor, i]) => { c.fillStyle = cor; c.fillRect(i * W / 3, HERO - 6, W / 3 + 1, 6); });
   c.restore();
   c.textBaseline = 'alphabetic';
-  font(400, 15.2, TXT); c.fillStyle = '#bfd9c8'; c.fillText(venc.ja ? 'Requisitos já cumpridos em' : 'Requisitos cumpridos em', 26, 40);
-  font(700, 60, TIT); c.fillStyle = '#f9eb23'; c.fillText(venc.str, 26, 98);
-  const sub = venc.ja ? [['Os dois requisitos já estavam cumpridos em 31/12/2019.', 0]]
-    : faltam > 0 ? [['Faltam ', 0], [fmt(faltam) + (faltam === 1 ? ' dia' : ' dias'), 1], [' para completar os requisitos da reserva remunerada (≈ ' + amd(faltam) + ').', 0]]
-    : faltam === 0 ? [['Os requisitos da reserva remunerada se completam ', 0], ['hoje', 1], ['.', 0]]
-    : [['Os requisitos da reserva remunerada já foram completados há ' + fmt(-faltam) + (faltam === -1 ? ' dia.' : ' dias.'), 0]];
-  let x = 26; sub.forEach(([t, b]) => { font(b ? 700 : 400, 15.2, TXT); c.fillStyle = '#d6e8dc'; c.fillText(t, x, 124); x += larg(t); });
+  c.textAlign = 'left';
+  /* nome do departamento, data e os dois requisitos */
+  const cy = (HERO - 6) / 2, mx = 184;
+  if ('letterSpacing' in c) c.letterSpacing = '2px';
+  font(700, 15, TXT); c.fillStyle = '#f9eb23'; c.fillText('DEPARTAMENTO DE PESSOAL E FINANÇAS · BRIGADA MILITAR DO RS', mx, cy - 40);
+  if ('letterSpacing' in c) c.letterSpacing = '0px';
+  font(400, 15.2, TXT); c.fillStyle = '#bfd9c8'; c.fillText(venc.ja ? 'Requisitos já cumpridos em' : 'Requisitos cumpridos em', mx, cy - 12);
+  font(700, 58, TIT); c.fillStyle = '#ffffff'; c.fillText(venc.str, mx - 2, cy + 44);
+  const CW = 210, CH = 76, CG = 16, cx = W - 26 - 2 * CW - CG;
   const chip = (x0, nome, cc, vence) => {
-    font(600, 23, TIT); const v = cc.ja ? 'Já cumprido' : cc.str; const w = Math.max(158, larg(v) + 32);
-    rr(x0, 140, w, 52, 6); c.fillStyle = vence ? 'rgba(249,235,35,.16)' : 'rgba(255,255,255,.1)'; c.fill();
-    if (vence) { c.strokeStyle = '#f9eb23'; c.lineWidth = 1; c.stroke(); }
-    font(400, 13.6, TXT); c.fillStyle = '#bfd9c8'; c.fillText(nome, x0 + 16, 160);
-    font(600, 23, TIT); c.fillStyle = '#ffffff'; c.fillText(v, x0 + 16, 184);
-    return x0 + w + 10;
+    const y0 = cy - CH / 2 + 4, v = cc.ja ? 'Já cumprido' : cc.str;
+    rr(x0, y0, CW, CH, 8); c.fillStyle = vence ? 'rgba(249,235,35,.16)' : 'rgba(255,255,255,.1)'; c.fill();
+    if (vence) { c.strokeStyle = '#f9eb23'; c.lineWidth = 1.5; c.stroke(); }
+    font(400, 14, TXT); c.fillStyle = '#bfd9c8'; c.fillText(nome, x0 + 18, y0 + 26);
+    font(600, 29, TIT); c.fillStyle = '#ffffff'; c.fillText(v, x0 + 18, y0 + CH - 14);
   };
-  chip(chip(26, 'Tempo Geral', r.concGeral, r.geralPrevalece), 'Tempo Militar', r.concMilitar, !r.geralPrevalece);
+  chip(cx, 'Tempo Geral', r.concGeral, r.geralPrevalece);
+  chip(cx + CW + CG, 'Tempo Militar', r.concMilitar, !r.geralPrevalece);
   /* blocos */
   const bloco = (x0, ls, titulo, nota, base, cor, fH, fF, tF, fim) => {
     const y0 = HERO + GAP;
