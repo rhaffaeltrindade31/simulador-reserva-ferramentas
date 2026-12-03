@@ -512,6 +512,14 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
 @media(max-width:640px){#aps-v .dc-kv,#dd-r3 .dc-kv,#fg-v .dc-kv{grid-template-columns:1fr}#aps-v .dc-kv div:last-child,#dd-r3 .dc-kv div:last-child,#fg-v .dc-kv div:last-child{grid-column:auto}.dc-h h3{font-size:1.1rem}.dc-tag{display:none}}
 @media(max-width:480px){.dc-in{grid-template-columns:1fr}.dc-big{font-size:2.1rem}.dc-kv{grid-template-columns:1fr 1fr}.dc-kv div:last-child{grid-column:1/-1}}
 
+.sei-prev{margin:14px 26px 0;padding:12px;border:2px dashed var(--ouro);border-radius:8px;background:#fffbe3}
+.sei-prev-h{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:10px;font-size:.92rem;color:#4a3d00}
+.sei-prev-h span{flex:1;min-width:220px}
+.sei-prev-h .btn{min-height:34px;padding:4px 12px}
+.sei-prev img{display:block;width:100%;height:auto;border-radius:6px;background:#fff}
+@media(max-width:640px){.sei-prev{margin:12px 16px 0}}
+@media print{.sei-prev{display:none!important}}
+
 /* rodapé */
 .rodape{max-width:1040px;margin:0 auto;padding:6px 20px 32px;font-size:.85rem;color:var(--mu);display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
 
@@ -788,10 +796,15 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
         </div>
         <div class="folha-acoes">
           <button type="button" class="btn sec" id="btn-copiar">Copiar resumo</button>
+          <button type="button" class="btn sec" id="btn-sei">Copiar para o SEI</button>
           <button type="button" class="btn pri" id="btn-pdf">Baixar PDF</button>
           <button type="button" class="btn sec" id="btn-imprimir">Imprimir</button>
           <span class="msg" id="copia-msg" role="status"></span>
         </div>
+      </div>
+      <div class="sei-prev" id="sei-prev" hidden>
+        <div class="sei-prev-h"><b>Imagem para o SEI</b><span>Clique com o botão direito na imagem → <b>Copiar imagem</b>. Depois cole no SEI com Ctrl+V.</span><button type="button" class="btn sec" id="sei-fechar">Fechar</button></div>
+        <img alt="Resultado da apuração para colar no SEI">
       </div>
       <dl class="ident" id="x-id"></dl>
       <div class="aviso" id="x-av" hidden></div>
@@ -850,7 +863,8 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
             <button type="button" class="btn sec" id="fb-datas" aria-pressed="true">Calculadora de datas</button>
             <button type="button" class="btn sec" id="fb-ex" aria-pressed="false">Ex officio de oficiais</button>
             <button type="button" class="btn sec" id="fb-aps" aria-pressed="false">Suspensão do APS</button>
-            <button type="button" class="btn sec" id="fb-fg" aria-pressed="false">Incorporação de FG</button>
+            <!-- Incorporação de FG: guardada para uso futuro; para reativar, tire o atributo hidden -->
+            <button type="button" class="btn sec" id="fb-fg" aria-pressed="false" hidden>Incorporação de FG</button>
           </div>
           <div class="ferr-p" id="fp-datas">
           <h2>Calculadora de datas <small>O primeiro dia conta como o dia 1.</small></h2>
@@ -1615,6 +1629,7 @@ function render(u) {
     : '';
 
   $('copia-area').hidden = true;
+  $('sei-prev').hidden = true;
   $('copia-msg').textContent = '';
   const mem = (t, linhas) => '<h4 class="mem-t">' + t + '</h4><table><thead><tr><th>Etapa</th><th>Cálculo</th><th>Resultado</th></tr></thead><tbody>' + linhas.map(l => '<tr><td>' + l[0] + '</td><td>' + l[1] + '</td><td><b>' + l[2] + '</b></td></tr>').join('') + '</tbody></table>';
   const anoT = anoTabela(r.anoTab);
@@ -1881,6 +1896,179 @@ function resumoHTML(u) {
   h += '</div>';
   return h;
 }
+/* ---------- copiar para o SEI: só o destaque e os dois blocos, lado a lado, em tabelas com estilo inline (página em paisagem) ---------- */
+function seiHTML(u) {
+  const { r } = u, F = "font-family:Calibri,Arial,Helvetica,sans-serif;";
+  const venc = fimDe(r), agora = new Date(), hojeT = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()), faltam = Math.round((venc.t - hojeT) / 864e5);
+  const sub = venc.ja ? 'Os dois requisitos já estavam cumpridos em 31/12/2019.'
+    : faltam > 0 ? 'Faltam <b>' + fmt(faltam) + (faltam === 1 ? ' dia' : ' dias') + '</b> para completar os requisitos da reserva remunerada (≈ ' + amd(faltam) + ').'
+    : faltam === 0 ? 'Os requisitos da reserva remunerada se completam <b>hoje</b>.'
+    : 'Os requisitos da reserva remunerada já foram completados há ' + fmt(-faltam) + (faltam === -1 ? ' dia' : ' dias') + '.';
+  const chip = (nome, c, vence) => '<td style="' + F + 'background:' + (vence ? '#3d5a1f' : '#1f5236') + ';border:' + (vence ? '2px solid #f9eb23' : '2px solid #1f5236') + ';padding:6px 14px;color:#ffffff;">' +
+    '<span style="font-size:9pt;color:#cfe3d5;">' + nome + '</span><br><b style="font-size:14pt;">' + (c.ja ? 'Já cumprido' : c.str) + '</b></td>';
+  const hero = '<table cellspacing="0" cellpadding="0" style="' + F + 'border-collapse:collapse;width:100%;">' +
+    '<tr><td style="' + F + 'background:#0d3b24;padding:14px 20px 16px;color:#ffffff;">' +
+    '<span style="font-size:10pt;color:#bfd9c8;">' + (venc.ja ? 'Requisitos já cumpridos em' : 'Requisitos cumpridos em') + '</span><br>' +
+    '<b style="font-size:30pt;color:#f9eb23;line-height:1.15;">' + venc.str + '</b><br>' +
+    '<span style="font-size:10.5pt;color:#ffffff;">' + sub + '</span>' +
+    '<table cellspacing="8" cellpadding="0" style="' + F + 'border-collapse:separate;margin:8px 0 0 -8px;"><tr>' +
+    chip('Tempo Geral', r.concGeral, r.geralPrevalece) + chip('Tempo Militar', r.concMilitar, !r.geralPrevalece) + '</tr></table>' +
+    '</td></tr>' +
+    '<tr><td style="padding:0;"><table cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%;"><tr>' + ['#15a858', '#ee3638', '#f9eb23'].map(c => '<td style="width:33.3%;height:5px;padding:0;font-size:1px;line-height:5px;background:' + c + ';">&nbsp;</td>').join('') + '</tr></table></td></tr></table>';
+  /* linhas dos blocos lidas do extrato na tela, iguais ao que o operador vê */
+  const linhas = id => [...$(id).querySelectorAll('.ln')].map(el => {
+    const d = el.querySelector('div'), sm = d.querySelector('small'), rot = [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+    const subt = sm ? [...sm.childNodes].map(n => n.textContent.trim()).filter(Boolean).join('<br>') : '';
+    return { rot, sub: subt, val: el.querySelector('b').textContent, neg: el.classList.contains('neg'), pos: el.classList.contains('pos'), tot: el.classList.contains('tot') };
+  });
+  const bloco = (titulo, nota, base, id, fim, cor, fundoH, fundoF, tinta) => {
+    let h = '<table cellspacing="0" cellpadding="0" style="' + F + 'border-collapse:collapse;width:100%;border:1px solid #d3dbd3;">' +
+      '<tr><td style="' + F + 'background:' + fundoH + ';border-left:6px solid ' + cor + ';padding:8px 12px;"><b style="font-size:14pt;color:#17211b;">' + titulo + '</b> <span style="font-size:9pt;color:#4a5b50;">' + nota + '</span></td>' +
+      '<td style="' + F + 'background:' + fundoH + ';padding:8px 12px;text-align:right;white-space:nowrap;font-size:10pt;color:#4a5b50;"><b>' + base + '</b></td></tr>';
+    linhas(id).forEach(l => {
+      const fundo = l.tot ? 'background:#f6faf7;' : '', corV = l.neg ? '#b4262a' : l.pos ? '#8a6100' : '#17211b';
+      h += '<tr><td style="' + F + fundo + 'padding:6px 12px;border-top:1px dashed #d3dbd3;font-size:10.5pt;color:#17211b;">' + l.rot + (l.sub ? '<br><span style="font-size:8.5pt;color:#4a5b50;">' + l.sub + '</span>' : '') + '</td>' +
+        '<td style="' + F + fundo + 'padding:6px 12px;border-top:1px dashed #d3dbd3;text-align:right;white-space:nowrap;vertical-align:top;font-size:' + (l.tot ? '12pt' : '10.5pt') + ';color:' + corV + ';"><b>' + l.val + '</b></td></tr>';
+    });
+    h += '<tr><td style="' + F + 'background:' + fundoF + ';padding:8px 12px;border-top:1px solid #d3dbd3;font-size:10.5pt;color:' + tinta + ';"><b>Conclui em</b></td>' +
+      '<td style="' + F + 'background:' + fundoF + ';padding:8px 12px;border-top:1px solid #d3dbd3;text-align:right;white-space:nowrap;font-size:18pt;color:' + tinta + ';"><b>' + fim + '</b></td></tr></table>';
+    return h;
+  };
+  const blocos = '<table cellspacing="0" cellpadding="0" style="' + F + 'border-collapse:collapse;width:100%;margin-top:12px;"><tr>' +
+    '<td style="width:49%;vertical-align:top;padding:0;">' + bloco('Tempo Geral', 'regra dos 17%', 'Base ' + fmt(r.metaGeral) + ' d', 'x-a', dt(r.concGeral), '#d9a800', '#fdf6d4', '#fbeeb0', '#4f3d00') + '</td>' +
+    '<td style="width:2%;padding:0;">&nbsp;</td>' +
+    '<td style="width:49%;vertical-align:top;padding:0;">' + bloco('Tempo Militar', 'Parecer PGE nº 19.794/22', 'Base ' + fmt(BASE_MILITAR) + ' d', 'x-b', dt(r.concMilitar), '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24') + '</td>' +
+    '</tr></table>';
+  return '<div style="' + F + 'width:100%;max-width:980px;">' + hero + blocos + '</div><p>&nbsp;</p>';
+}
+function seiTexto(u) {
+  const { r } = u, v = fimDe(u.r);
+  const bl = id => [...$(id).querySelectorAll('.ln')].map(el => {
+    const d = el.querySelector('div'); return [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() + ': ' + el.querySelector('b').textContent;
+  });
+  return ['Requisitos cumpridos em ' + v.str, 'Tempo Geral: ' + dt(r.concGeral) + ' · Tempo Militar: ' + dt(r.concMilitar), '',
+    'TEMPO GERAL (regra dos 17%) · Base ' + fmt(r.metaGeral) + ' d', ...bl('x-a'), 'Conclui em: ' + dt(r.concGeral), '',
+    'TEMPO MILITAR (Parecer PGE nº 19.794/22) · Base ' + fmt(BASE_MILITAR) + ' d', ...bl('x-b'), 'Conclui em: ' + dt(r.concMilitar)].join('\n');
+}
+/* desenha o destaque e os dois blocos numa imagem PNG, igual ao extrato da tela (o editor do SEI não guarda o estilo do HTML colado) */
+async function seiImagem(u) {
+  const { r } = u, W = 1240, S = 2, PAD = 0, GAP = 18;
+  const TIT = "'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif", TXT = "'Source Sans 3','Segoe UI',Arial,sans-serif";
+  try { await Promise.all(['700 60px Barlow Condensed', '600 24px Barlow Condensed', '400 16px "Source Sans 3"', '600 16px "Source Sans 3"', '700 16px "Source Sans 3"'].map(f => document.fonts.load(f))); } catch (e) { /* segue com as fontes do sistema */ }
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  const font = (w, px, fam) => { c.font = w + ' ' + px + 'px ' + fam; };
+  const larg = t => c.measureText(t).width;
+  const quebra = (t, max) => { const ps = t.split(' '), out = []; let l = ''; ps.forEach(p => { const tt = l ? l + ' ' + p : p; if (larg(tt) > max && l) { out.push(l); l = p; } else l = tt; }); if (l) out.push(l); return out; };
+  const rr = (x, y, w, h, rad) => { c.beginPath(); c.moveTo(x + rad, y); c.arcTo(x + w, y, x + w, y + h, rad); c.arcTo(x + w, y + h, x, y + h, rad); c.arcTo(x, y + h, x, y, rad); c.arcTo(x, y, x + w, y, rad); c.closePath(); };
+  /* dados dos blocos, lidos do extrato na tela */
+  const linhas = id => [...$(id).querySelectorAll('.ln')].map(el => {
+    const d = el.querySelector('div'), sm = d.querySelector('small');
+    const rot = [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+    const subs = sm ? (sm.querySelector('.it') ? [...sm.querySelectorAll('.it')].map(x => x.textContent.trim()) : [sm.textContent.trim()]) : [];
+    return { rot, subs, val: el.querySelector('b').textContent, neg: el.classList.contains('neg'), pos: el.classList.contains('pos'), tot: el.classList.contains('tot') };
+  });
+  const BW = (W - GAP) / 2, IN = 16;
+  /* mede a altura de cada linha de um bloco */
+  const medir = ls => ls.map(l => {
+    font(l.tot ? 700 : 700, l.tot ? 18.4 : 16, TXT); const vw = larg(l.val) + 14;
+    font(400, 16, TXT); const rl = quebra(l.rot, BW - 2 * IN - vw);
+    font(400, 13, TXT); const sl = l.subs.flatMap(x => quebra(x, BW - 2 * IN - vw));
+    l.rl = rl; l.sl = sl; l.h = 16 + rl.length * 22 + sl.length * 17;
+    return l;
+  });
+  const A = medir(linhas('x-a')), B = medir(linhas('x-b'));
+  const HH = 50, HF = 54, corpo = Math.max(A.reduce((t, l) => t + l.h, 0), B.reduce((t, l) => t + l.h, 0)) + 10;
+  const HERO = 206, BH = HH + corpo + HF, H = HERO + GAP + BH + 2;
+  cv.width = W * S; cv.height = H * S; c.scale(S, S);
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+  /* destaque */
+  const venc = fimDe(r), agora = new Date(), hojeT = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()), faltam = Math.round((venc.t - hojeT) / 864e5);
+  c.save(); rr(0, 0, W, HERO, 8); c.clip();
+  const g = c.createLinearGradient(0, 0, W, HERO); g.addColorStop(0, '#0d3b24'); g.addColorStop(1, '#12492c'); c.fillStyle = g; c.fillRect(0, 0, W, HERO);
+  const logo = $('logo');
+  if (logo && logo.complete && logo.naturalWidth) {
+    c.globalAlpha = 0.08; c.translate(W - 110, HERO + 10); c.rotate(-12 * Math.PI / 180); c.drawImage(logo, -190, -198, 380, 396); c.setTransform(S, 0, 0, S, 0, 0); c.globalAlpha = 1;
+    const rg = c.createRadialGradient(W - 125, HERO / 2 - 6, 10, W - 125, HERO / 2 - 6, 130); rg.addColorStop(0, 'rgba(249,235,35,.22)'); rg.addColorStop(.4, 'rgba(21,168,88,.12)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = rg; c.fillRect(W - 280, 0, 280, HERO);
+    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 20; c.shadowOffsetY = 12; c.drawImage(logo, W - 200, HERO / 2 - 84, 150, 157); c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+  }
+  [['#15a858', 0], ['#ee3638', 1], ['#f9eb23', 2]].forEach(([cor, i]) => { c.fillStyle = cor; c.fillRect(i * W / 3, HERO - 6, W / 3 + 1, 6); });
+  c.restore();
+  c.textBaseline = 'alphabetic';
+  font(400, 15.2, TXT); c.fillStyle = '#bfd9c8'; c.fillText(venc.ja ? 'Requisitos já cumpridos em' : 'Requisitos cumpridos em', 26, 40);
+  font(700, 60, TIT); c.fillStyle = '#f9eb23'; c.fillText(venc.str, 26, 98);
+  const sub = venc.ja ? [['Os dois requisitos já estavam cumpridos em 31/12/2019.', 0]]
+    : faltam > 0 ? [['Faltam ', 0], [fmt(faltam) + (faltam === 1 ? ' dia' : ' dias'), 1], [' para completar os requisitos da reserva remunerada (≈ ' + amd(faltam) + ').', 0]]
+    : faltam === 0 ? [['Os requisitos da reserva remunerada se completam ', 0], ['hoje', 1], ['.', 0]]
+    : [['Os requisitos da reserva remunerada já foram completados há ' + fmt(-faltam) + (faltam === -1 ? ' dia.' : ' dias.'), 0]];
+  let x = 26; sub.forEach(([t, b]) => { font(b ? 700 : 400, 15.2, TXT); c.fillStyle = '#d6e8dc'; c.fillText(t, x, 124); x += larg(t); });
+  const chip = (x0, nome, cc, vence) => {
+    font(600, 23, TIT); const v = cc.ja ? 'Já cumprido' : cc.str; const w = Math.max(158, larg(v) + 32);
+    rr(x0, 140, w, 52, 6); c.fillStyle = vence ? 'rgba(249,235,35,.16)' : 'rgba(255,255,255,.1)'; c.fill();
+    if (vence) { c.strokeStyle = '#f9eb23'; c.lineWidth = 1; c.stroke(); }
+    font(400, 13.6, TXT); c.fillStyle = '#bfd9c8'; c.fillText(nome, x0 + 16, 160);
+    font(600, 23, TIT); c.fillStyle = '#ffffff'; c.fillText(v, x0 + 16, 184);
+    return x0 + w + 10;
+  };
+  chip(chip(26, 'Tempo Geral', r.concGeral, r.geralPrevalece), 'Tempo Militar', r.concMilitar, !r.geralPrevalece);
+  /* blocos */
+  const bloco = (x0, ls, titulo, nota, base, cor, fH, fF, tF, fim) => {
+    const y0 = HERO + GAP;
+    c.save(); rr(x0 + .5, y0 + .5, BW - 1, BH - 1, 8); c.clip();
+    c.fillStyle = '#ffffff'; c.fillRect(x0, y0, BW, BH);
+    c.fillStyle = fH; c.fillRect(x0, y0, BW, HH); c.fillStyle = cor; c.fillRect(x0, y0, 6, HH);
+    c.fillStyle = fF; c.fillRect(x0, y0 + BH - HF, BW, HF);
+    c.restore();
+    rr(x0 + .5, y0 + .5, BW - 1, BH - 1, 8); c.strokeStyle = '#d3dbd3'; c.lineWidth = 1; c.stroke();
+    font(600, 24, TIT); c.fillStyle = '#17211b'; c.fillText(titulo, x0 + 22, y0 + 33); const tw = larg(titulo);
+    font(400, 14, TXT); c.fillStyle = '#4a5b50'; c.fillText(nota, x0 + 22 + tw + 9, y0 + 33);
+    font(600, 14.7, TXT); c.textAlign = 'right'; c.fillText(base, x0 + BW - 16, y0 + 32); c.textAlign = 'left';
+    let y = y0 + HH + 2;
+    ls.forEach((l, i) => {
+      if (l.tot) { c.fillStyle = '#f6faf7'; c.fillRect(x0 + 1, y, BW - 2, l.h + (i === ls.length - 1 ? corpo - ls.reduce((t, q) => t + q.h, 0) - 2 : 0)); }
+      let yy = y + 24;
+      font(400, 16, TXT); c.fillStyle = '#17211b'; l.rl.forEach(t => { c.fillText(t, x0 + IN, yy); yy += 22; });
+      font(400, 13, TXT); c.fillStyle = '#4a5b50'; yy -= 3; l.sl.forEach(t => { c.fillText(t, x0 + IN, yy); yy += 17; });
+      font(700, l.tot ? 18.4 : 16, TXT); c.fillStyle = l.neg ? '#b4262a' : l.pos ? '#8a6100' : '#17211b'; c.textAlign = 'right'; c.fillText(l.val, x0 + BW - IN, y + 24); c.textAlign = 'left';
+      y += l.h;
+      if (i < ls.length - 1 && !ls[i + 1].tot) { c.save(); c.setLineDash([3, 3]); c.strokeStyle = '#d3dbd3'; c.beginPath(); c.moveTo(x0 + IN, y - .5); c.lineTo(x0 + BW - IN, y - .5); c.stroke(); c.restore(); }
+    });
+    const yf = y0 + BH - HF; c.strokeStyle = '#d3dbd3'; c.beginPath(); c.moveTo(x0, yf + .5); c.lineTo(x0 + BW, yf + .5); c.stroke();
+    font(600, 16, TXT); c.fillStyle = tF; c.fillText('Conclui em', x0 + IN, yf + 33);
+    font(700, 27.2, TIT); c.textAlign = 'right'; c.fillText(fim, x0 + BW - IN, yf + 37); c.textAlign = 'left';
+  };
+  bloco(0, A, 'Tempo Geral', 'regra dos 17%', 'Base ' + fmt(r.metaGeral) + ' d', '#d9a800', '#fdf6d4', '#fbeeb0', '#4f3d00', dt(r.concGeral));
+  bloco(BW + GAP, B, 'Tempo Militar', 'Parecer PGE nº 19.794/22', 'Base ' + fmt(BASE_MILITAR) + ' d', '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24', dt(r.concMilitar));
+  return cv;
+}
+function copiarSei() {
+  if (!ultimo) return;
+  const msg = $('copia-msg');
+  msg.textContent = 'Gerando a imagem…';
+  /* a promessa da imagem entra no ClipboardItem já no clique: o navegador só libera a área de transferência durante o gesto do usuário */
+  const png = seiImagem(ultimo).then(cv => new Promise(res => cv.toBlob(res, 'image/png')));
+  let pedido;
+  try {
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('sem api');
+    pedido = navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+  } catch (e) {
+    pedido = Promise.reject(e);
+  }
+  pedido.then(() => {
+    $('sei-prev').hidden = true;
+    msg.textContent = 'Imagem copiada. No SEI, clique no documento e cole com Ctrl+V.';
+  }).catch(() => png.then(blob => {
+    /* navegador bloqueou: mostra a imagem para copiar com o botão direito */
+    const box = $('sei-prev'), img = box.querySelector('img');
+    if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+    img.dataset.url = img.src = URL.createObjectURL(blob);
+    box.hidden = false;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    msg.textContent = 'O navegador bloqueou a cópia automática. Clique com o botão direito na imagem e escolha "Copiar imagem".';
+  }));
+}
+$('btn-sei').addEventListener('click', copiarSei);
+$('sei-fechar').addEventListener('click', () => { $('sei-prev').hidden = true; });
+
 async function copiar() {
   if (!ultimo) return;
   const txt = resumoTexto(ultimo), html = resumoHTML(ultimo), msg = $('copia-msg'), area = $('copia-area');
