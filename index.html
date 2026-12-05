@@ -327,6 +327,7 @@ tr.teto td{background:#fdf6d4;font-weight:700;color:#5c4900}
 .rhe b{font-weight:700}
 .rhe .cz{color:#888}
 .rhe .mk{background:#fff4b8;box-shadow:0 0 0 2px var(--grena);border-radius:3px;padding:0 3px}
+.rhe-leg .onde{display:block;font-style:normal;font-size:.88em;color:var(--grena);margin-top:2px}
 .rhe .n,.rhe-leg b.n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--grena);color:#fff;font:600 12px/1 var(--fonte-titulo);margin-left:5px;vertical-align:1px}
 .rhe-t{display:grid;grid-template-columns:minmax(0,190px) auto;column-gap:14px}
 .rhe-aviso{font-size:.82rem;color:var(--mu);margin-top:8px}
@@ -648,7 +649,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
                   <label><input type="radio" name="privado-sim" value="N" checked><span>Não</span></label>
                   <label><input type="radio" name="privado-sim" value="S"><span>Sim</span></label>
                 </div>
-                <p class="dica">O limite é de 5 anos. O excedente não conta no Tempo Geral.</p>
+                <p class="dica">Até 1.825 dias, responda “Não”. Se passar, responda “Sim” e informe o total da linha “Privado” do RHE.</p>
               </fieldset>
               <label for="privado-total" id="privado-box" hidden>Total de tempo privado averbado (dias)
                 <input id="privado-total" type="number" min="1826" step="1" inputmode="numeric" placeholder="Ex.: 2000">
@@ -676,14 +677,14 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
               <article class="mc b">
                 <div class="mc-data">Depois de 24/07/2017</div>
                 <h3>Não conta mais como Tempo Militar</h3>
-                <p>Vale para <b>licença especial convertida</b> e <b>tempo de serviço público averbado</b> (LC 10.990/97, art. 105, § 2º). O RHE ainda os soma no Tempo Militar, e o sistema os desconta. Continuam no Tempo Geral.</p>
+                <p>Vale para <b>tempo de serviço público averbado</b> (LC 10.990/97, art. 105, § 2º) e para <b>licença especial convertida</b>. O RHE ainda os soma no Tempo Militar, e o sistema os desconta. Continuam no Tempo Geral.</p>
                 <ul class="efeito"><li class="sai">Tempo Militar: não conta</li><li class="fica">Tempo Geral: continua</li></ul>
               </article>
               <article class="mc c">
                 <div class="mc-data">Depois de 31/12/2019</div>
-                <h3>Sai da fotografia do Tempo Geral</h3>
-                <p>Vale para <b>qualquer tempo averbado</b> (privado, militar etc.) e para <b>licença especial convertida</b>. Esse tempo não entra na base dos 17%. No final, o sistema devolve os dias e abate do saldo.</p>
-                <ul class="efeito"><li class="sai">Fotografia do Tempo Geral: retirado</li><li class="volta">No final: devolvido ao saldo</li></ul>
+                <h3>Fora do tempo computado até 31/12/2019</h3>
+                <p>Vale para <b>qualquer tempo averbado</b> (privado, militar etc.) e para <b>licença especial convertida</b>. Esse tempo não integra o tempo de serviço computado até 31/12/2019 e é considerado pelo sistema ao final do cálculo.</p>
+                <ul class="efeito"><li class="sai">Tempo computado até 31/12/2019: não integra</li><li class="volta">No final: considerado no saldo</li></ul>
               </article>
             </div>
           </div>
@@ -705,7 +706,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
               <div class="rap-tab">
                 <div class="rt-h rt-0">Tipo de lançamento</div>
                 <div class="rt-h rt-b"><b>De 25/07/2017 a 31/12/2019</b><small>Sai do Tempo Militar. Continua no Tempo Geral.</small></div>
-                <div class="rt-h rt-c"><b>Após 31/12/2019</b><small>Sai da fotografia do Tempo Geral e volta no final. Se for tempo público, sai também do Tempo Militar.</small></div>
+                <div class="rt-h rt-c"><b>Após 31/12/2019</b><small>Não integra o tempo computado até 31/12/2019 e é considerado ao final. Se for tempo público, sai também do Tempo Militar.</small></div>
 
                 <div class="rt-l"><b>Licença especial convertida</b><small>Dias em dobro.</small></div>
                 <div class="rt-i"><label class="rt-m" for="r-le17">De 25/07/2017 a 31/12/2019</label><input id="r-le17" type="number" min="0" step="1" inputmode="numeric" aria-label="Licença especial convertida de 25/07/2017 a 31/12/2019, em dias"></div>
@@ -762,13 +763,13 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
                 <label><input type="radio" name="tp-sim" value="N" checked><span>Não</span></label>
                 <label><input type="radio" name="tp-sim" value="S"><span>Sim</span></label>
               </div>
-              <p class="dica">Serviço público averbado até 24/07/2017 não altera o cálculo. Depois dessa data, não conta como Tempo Militar. Qualquer outro tempo (privado, militar etc.) averbado depois de 31/12/2019 também deve ser informado, pois muda o Tempo Geral e os 17%.</p>
+              <p class="dica">Serviço público averbado até 24/07/2017 não altera o cálculo. Depois dessa data, não conta como Tempo Militar. Qualquer outro tempo (privado, militar etc.) averbado depois de 31/12/2019 também deve ser informado, pois altera o cálculo do Tempo Geral.</p>
             </fieldset>
             <div class="corpo-lista" id="tp-corpo" hidden>
               <div class="lei">
                 <strong class="t">24/07/2017: LC 10.990/97, art. 105, § 2º (incluído pela LC 15.019/17)</strong>
                 <p><b>Texto resumido:</b> na transferência para a reserva a pedido, exige-se tempo mínimo de efetivo serviço militar prestado à Corporação, computando-se para isso o tempo de serviço público já averbado até a data de publicação da lei. O averbado depois, por ser estranho ao serviço propriamente militar, não conta como Tempo Militar.</p>
-                <p><b>31/12/2019:</b> informe todo tempo averbado depois dessa data. Ele é retirado da fotografia do Tempo Geral (base dos 17%) e devolvido ao final, abatendo o saldo.</p>
+                <p><b>31/12/2019:</b> informe todo tempo averbado depois dessa data. Ele não integra o tempo de serviço computado até 31/12/2019 e é considerado ao final do cálculo.</p>
               </div>
               <p class="txt">Uma linha por averbação. Escolha o tipo, informe a data da averbação (não a do serviço) e os dias como estão no RHE. Tempo que não é serviço público só entra se averbado depois de 31/12/2019.</p>
               <div id="lista-tp"></div>
@@ -817,7 +818,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
           <div class="bloco-f" id="x-af"></div>
         </article>
         <article class="bloco m">
-          <div class="bloco-h"><h3>Tempo Militar <small>Parecer PGE nº 19.794/22</small></h3><span>Base 9.125 d</span></div>
+          <div class="bloco-h"><h3>Tempo Militar <small>DL 667/69, art. 24-G</small></h3><span>Base 9.125 d</span></div>
           <div class="bloco-c" id="x-b"></div>
           <div class="bloco-f" id="x-bf"></div>
         </article>
@@ -830,7 +831,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
             <div class="sim-gc">
               <label for="sim-le"><span class="sim-l">Licença especial <small>· em dobro</small></span><span class="sim-c"><span class="sim-d"><input id="sim-le" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></span><button type="button" class="btn sec" data-mais="sim-le" title="Somar um período de 180 dias">+180</button></span></label>
               <label for="sim-tp"><span class="sim-l">Tempo público civil</span><span class="sim-d"><input id="sim-tp" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></span></label>
-              <label for="sim-pr"><span class="sim-l">Privado / INSS <small>· até 1.825</small></span><span class="sim-d"><input id="sim-pr" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></span></label>
+              <label for="sim-pr"><span class="sim-l">Privado / INSS</span><span class="sim-d"><input id="sim-pr" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></span></label>
             </div>
           </div>
           <div class="sim-g">
@@ -1065,19 +1066,16 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
               <p class="rhe-aviso">Dados fictícios, só para mostrar onde fica cada informação. As linhas em cinza não são informadas no simulador.</p>
             </div>
             <ol class="rf-passos rhe-leg">
-              <li><b class="n">1</b><span><b>DtRef.:</b> confira se o relatório saiu com data de referência <b>31/12/2019</b>. Com outra data, os números não servem para o simulador.</span></li>
-              <li><b class="n">2</b><span><b>Passo 1, ID funcional e Nome:</b> junte a Identificação Funcional e o Vínculo com barra (ex.: 1234567/1). O nome vem da linha “Nome”. Os dois são opcionais.</span></li>
-              <li><b class="n">3</b><span><b>Passo 2, Sexo:</b> F = Feminino, M = Masculino. Muda a base do Tempo Geral.</span></li>
-              <li><b class="n">4</b><span><b>Passo 1, Posto ou graduação:</b> linha “Cargo” da Identificação Funcional (opcional).</span></li>
-              <li><b class="n">5</b><span><b>Passo 1, OPM / CRPM:</b> linha “Setor”. Ignore o código numérico e use só os <b>dois primeiros itens</b> depois dele: em “CRPM-Serra/3ºBPM/2ªCia”, informe <b>CRPM-Serra/3ºBPM</b> (opcional).</span></li>
-              <li><b class="n">6</b><span><b>Passo 3, Licenças especiais:</b> olhe a “Data da Conversão” de cada período. Só informe as convertidas <b>depois de 24/07/2017</b>. Lance a data da conversão e os dias <b>em dobro</b>: 90 “Dias Convertidos” viram <b>180</b>, que é como o RHE soma na linha “Conversão de LP”. No exemplo, só a de 10/03/2018 entra (180 dias). Períodos com saldo e sem data de conversão não entram.</span></li>
-              <li><b class="n">7</b><span><b>Passo 4, Averbações:</b> na seção “Averbação de Tempo de Serviço”, olhe a <b>Data Averbação</b> de cada item (não o Início e o Término, que são do período trabalhado). Lance uma linha por item, com essa data e o <b>Total de Dias</b>. Escolha o tipo pelo “Tipo de Tempo”:
-                <br>• <b>Serviço público civil</b>, estranho ao militar (federal, municipal, outro estado): “Serviço público”, se a data for <b>depois de 24/07/2017</b>.
-                <br>• <b>Privado</b> (RGPS, INSS), <b>Forças Armadas</b> e outros tempos militares: “Qualquer outro tempo”, só se a data for <b>depois de 31/12/2019</b>. Tempo militar não é estranho ao serviço militar, então não sai do Tempo Militar.
-                <br>No exemplo: Qualquer outro tempo, 15/06/2021, 701 dias. Averbações mais antigas que esses marcos não entram.</span></li>
-              <li><b class="n">8</b><span><b>Passo 2, Tempo privado:</b> linha “Privado”, que soma todo o tempo privado averbado. Se passar de 1.825, responda “Sim” e informe esse total. Até 1.825 (como os 701 do exemplo), responda “Não”.</span></li>
-              <li><b class="n">9</b><span><b>Passo 2, Tempo Geral (dias):</b> o número de dias do “Total Geral” (no exemplo, 8515). Use os dias, não os anos e meses entre parênteses.</span></li>
-              <li><b class="n">10</b><span><b>Passo 2, Tempo de Serviço Público (dias):</b> o número de dias da linha “Tempo de Serviço Público” (no exemplo, 7814). Ele não inclui o tempo privado.</span></li>
+              <li><b class="n">1</b><span><b>Data de referência:</b> tem que ser <b>31/12/2019</b>.<em class="onde">Preencher em: confira antes de começar; não há campo.</em></span></li>
+              <li><b class="n">2</b><span><b>ID funcional e nome:</b> ID/vínculo (ex.: 1234567/1) e nome. Opcionais.<em class="onde">Preencher em: Passo 1 (Identificação) → “ID funcional / vínculo” e “Nome completo”.</em></span></li>
+              <li><b class="n">3</b><span><b>Sexo:</b> F ou M.<em class="onde">Preencher em: Passo 2 (Dados do RHE) → “Sexo”.</em></span></li>
+              <li><b class="n">4</b><span><b>Posto ou graduação:</b> linha “Cargo”. Opcional.<em class="onde">Preencher em: Passo 1 (Identificação) → “Posto ou graduação”.</em></span></li>
+              <li><b class="n">5</b><span><b>OPM / CRPM:</b> linha “Setor”, sem o código (ex.: CRPM-Serra/3ºBPM). Opcional.<em class="onde">Preencher em: Passo 1 (Identificação) → “OPM / CRPM”.</em></span></li>
+              <li><b class="n">6</b><span><b>Licenças especiais:</b> só as convertidas <b>depois de 24/07/2017</b>, com a data e os dias em dobro (90 = 180).<em class="onde">Preencher em: Passo 3 (Licenças especiais) → responda “Sim” e adicione uma linha por conversão.</em></span></li>
+              <li><b class="n">7</b><span><b>Averbações:</b> use a <b>Data Averbação</b> e o Total de Dias. Serviço público civil: só depois de 24/07/2017. Qualquer outro tempo: só depois de 31/12/2019.<em class="onde">Preencher em: Passo 4 (Averbações) → responda “Sim” e adicione uma linha por averbação.</em></span></li>
+              <li><b class="n">8</b><span><b>Tempo privado:</b> linha “Privado”. Só informe se <b>passar de 1.825 dias</b>: responda “Sim” e informe o total. Até 1.825, responda “Não”.<em class="onde">Preencher em: Passo 2 (Dados do RHE) → “O tempo privado averbado passa de 1.825 dias?”.</em></span></li>
+              <li><b class="n">9</b><span><b>Tempo Geral:</b> dias do “Total Geral”.<em class="onde">Preencher em: Passo 2 (Dados do RHE) → “Tempo Geral (dias)”.</em></span></li>
+              <li><b class="n">10</b><span><b>Tempo de Serviço Público:</b> dias da linha “Tempo de Serviço Público”.<em class="onde">Preencher em: Passo 2 (Dados do RHE) → “Tempo de Serviço Público (dias)”.</em></span></li>
             </ol>
           </div>
         </div>
@@ -1086,52 +1084,52 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
     <div data-grupo="regras" hidden>
       <div class="passo">
         <div class="sec-corpo">
-          <h2>1. Direito adquirido <small>DL 667/69, art. 24-F</small></h2>
+          <h2>1. Direito adquirido <small>EC Estadual 78/2020, art. 2º, II</small></h2>
           <ul>
             <li>Quem cumpriu os requisitos da lei estadual até 31/12/2019 mantém as regras antigas, a qualquer tempo, sem pedágio e sem acréscimo da tabela.</li>
             <li>Homem: 30 anos de Tempo Geral e 25 de Tempo Militar. Mulher: 25 anos de Tempo Geral e 20 de Tempo Militar.</li>
-            <li>Quem não cumpriu até essa data segue a regra de transição do art. 24-G, explicada abaixo: 17% sobre o tempo faltante (EC Estadual 78/2020, art. 2º, I, a) e Tempo Militar com acréscimo de 4 meses por ano faltante, a partir de 01/01/2022, limitado a 5 anos (art. 2º, I, b; Parecer PGE/RS 19.794/22).</li>
+            <li>Quem não cumpriu até essa data segue a regra de transição do art. 24-G, explicada abaixo: 17% sobre o tempo faltante (EC Estadual 78/2020, art. 2º, I, a) e Tempo Militar com acréscimo de 4 meses por ano faltante, limitado a 5 anos (art. 2º, I, b; DL 667/69, art. 24-G, parágrafo único).</li>
           </ul>
         </div>
       </div>
       <div class="passo">
         <div class="sec-corpo">
           <h2>2. Regra de transição <small>DL 667/69, art. 24-G (Lei 13.954/19)</small></h2>
-          <p class="txt">Vale para quem não tinha os requisitos em 31/12/2019. É a regra que o simulador calcula. Os itens a seguir detalham os marcos temporais, o cálculo, o pedágio de 17% e a tabela PGE-RS.</p>
+          <p class="txt">Vale para quem não tinha os requisitos em 31/12/2019. É a regra que o simulador calcula. Os itens a seguir detalham os marcos temporais, o cálculo, o pedágio de 17% e a tabela progressiva.</p>
         </div>
       </div>
       <div class="passo">
         <div class="sec-corpo">
           <h2>Marcos temporais</h2>
           <ul>
-            <li><b>24/07/2017</b> (LC 10.990/97, art. 105, § 2º, incluído pela LC 15.019/17): licenças especiais convertidas e tempo público averbado depois dessa data não contam como Tempo Militar. Valem só para o Tempo Geral. O que ocorreu até essa data não altera o cálculo e não precisa ser informado.</li>
-            <li><b>31/12/2019</b>: o que for convertido ou averbado depois dessa data é retirado da fotografia do Tempo Geral, antes do pedágio de 17%, e devolvido ao final, abatendo o saldo.</li>
+            <li><b>24/07/2017</b>: tempo público averbado depois dessa data não conta como Tempo Militar (LC 10.990/97, art. 105, § 2º, incluído pela LC 15.019/17). Licenças especiais convertidas depois dessa data têm o mesmo tratamento. Ambos valem só para o Tempo Geral. O que ocorreu até essa data não altera o cálculo e não precisa ser informado.</li>
+            <li><b>31/12/2019</b>: o que for convertido ou averbado depois dessa data não integra o tempo de serviço computado até 31/12/2019 e é considerado ao final do cálculo.</li>
           </ul>
         </div>
       </div>
       <div class="passo">
         <div class="sec-corpo">
           <h2>Como funciona o cálculo <small>DL 667/69, art. 24-G (Lei 13.954/19)</small></h2>
-          <p class="txt">O simulador apura dois requisitos separados. A data da reserva remunerada é a <b>mais tardia</b> entre os dois. Se coincidirem, vale a do Tempo Geral. O ponto de partida é o RHE em 31/12/2019. Quem já cumpria os requisitos até essa data mantém as regras antigas (art. 24-F).</p>
+          <p class="txt">O simulador apura dois requisitos separados. A data da reserva remunerada é a <b>mais tardia</b> entre os dois. Se coincidirem, vale a do Tempo Geral. O ponto de partida é o RHE em 31/12/2019. Quem já cumpria os requisitos até essa data mantém as regras antigas (EC Estadual 78/2020, art. 2º, II).</p>
           <h3 style="margin:14px 0 6px;font-size:1.15rem">1. Tempo Geral (regra dos 17%)</h3>
           <p class="txt">Conta todo o tempo de serviço do militar estadual, público e privado.</p>
           <ol>
             <li>Parte-se do Tempo Geral bruto do RHE em 31/12/2019.</li>
-            <li>Desconta-se o tempo privado que passar de 1.825 dias (5 anos).</li>
-            <li>Retiram-se os períodos posteriores a 31/12/2019 (a “fotografia” de 31/12/2019). O resultado é o tempo líquido.</li>
+            <li>Aplicam-se os ajustes relativos ao tempo privado averbado.</li>
+            <li>Retiram-se os períodos convertidos ou averbados depois de 31/12/2019. O resultado é o tempo de serviço computado até 31/12/2019 (tempo líquido).</li>
             <li>Calcula-se quanto faltava sem o acréscimo: a meta de 10.950 dias (homem) ou 9.125 dias (mulher) menos o tempo líquido. Somado a 31/12/2019, esse número dá a data em que o Tempo Geral se completaria sem o acréscimo.</li>
             <li>Acrescenta-se o pedágio de 17% sobre o que faltava (EC Estadual 78/2020, art. 2º, I, “a”).</li>
-            <li>Devolvem-se os períodos retirados no passo 3, que abatem o saldo.</li>
-            <li>O total com o acréscimo (o que faltava, mais o pedágio, menos o que foi devolvido), somado a 31/12/2019, dá a data de conclusão.</li>
+            <li>Os períodos do passo 3 são considerados ao final e abatem o saldo.</li>
+            <li>O total com o acréscimo (o que faltava, mais o pedágio, menos os períodos posteriores a 31/12/2019), somado a 31/12/2019, dá a data de conclusão.</li>
           </ol>
-          <h3 style="margin:14px 0 6px;font-size:1.15rem">2. Tempo Militar (tabela PGE-RS)</h3>
+          <h3 style="margin:14px 0 6px;font-size:1.15rem">2. Tempo Militar (tabela progressiva)</h3>
           <p class="txt">Conta só o serviço militar e o tempo de serviço público que a lei permite contar.</p>
           <ol>
             <li>Parte-se do Tempo de Serviço Público bruto do RHE em 31/12/2019.</li>
-            <li>Retiram-se as licenças especiais e os tempos públicos averbados depois de 24/07/2017 (LC 10.990/97, art. 105, § 2º, incluído pela LC 15.019/17). O resultado é o tempo líquido.</li>
+            <li>Retiram-se os tempos públicos averbados depois de 24/07/2017 (LC 10.990/97, art. 105, § 2º, incluído pela LC 15.019/17) e as licenças especiais convertidas depois dessa data. O resultado é o tempo líquido.</li>
             <li>Calcula-se quanto faltava sem o acréscimo: 9.125 dias menos o tempo líquido. Somado a 31/12/2019, esse número dá a data em que o Tempo Militar se completaria sem o acréscimo.</li>
             <li>O acréscimo depende do <b>ano de referência</b>: o mais tardio entre o ano em que o Tempo Geral se completa (com o pedágio) e o ano em que o Tempo Militar se completaria sem o acréscimo.</li>
-            <li>O acréscimo é o valor da coluna “Acréscimo em dias” da tabela, naquele ano. A meta de 25 anos (9.125 dias) cresce 4 meses por ano a partir de 01/01/2022, até o teto de 30 anos em 2036 (EC Estadual 78/2020, art. 2º, I, “b”, e Parecer PGE/RS 19.794/22).</li>
+            <li>O acréscimo é o valor da coluna “Acréscimo em dias” da tabela, naquele ano. A meta de 25 anos (9.125 dias) cresce 4 meses por ano a partir de 01/01/2022, até o teto de 30 anos em 2036 (DL 667/69, art. 24-G, parágrafo único).</li>
             <li>O total com o acréscimo é o que faltava mais o acréscimo da tabela. Se, com ele, o Tempo Militar se completar em ano posterior ao da tabela, usa-se a linha desse ano e a conta é refeita, até o ano de conclusão ser igual ao da tabela.</li>
             <li>O total com o acréscimo, somado a 31/12/2019, dá a data de conclusão.</li>
           </ol>
@@ -1147,10 +1145,9 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
       </div>
       <div class="passo">
         <div class="sec-corpo">
-          <h2>Pedágio de 17% e tempo privado</h2>
+          <h2>Pedágio de 17%</h2>
           <ul>
             <li>O pedágio é de 17% do que faltava sem o acréscimo em 31/12/2019.</li>
-            <li>O tempo privado (INSS/CLT) conta até 1.825 dias (5 anos). O excedente não conta no Tempo Geral.</li>
             <li>O ano de referência (o mais tardio entre a conclusão do Tempo Geral e a do Tempo Militar sem acréscimo) define o acréscimo do Tempo Militar na tabela abaixo.</li>
           </ul>
         </div>
@@ -1159,7 +1156,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
     <div data-grupo="regras" hidden>
       <div class="passo">
         <div class="sec-corpo">
-          <h2>Tabela progressiva do Tempo Militar <small>Parecer da PGE-RS sobre o art. 24-G, II, do DL 667/69</small></h2>
+          <h2>Tabela progressiva do Tempo Militar <small>DL 667/69, art. 24-G, parágrafo único</small></h2>
           <p class="txt" style="margin-bottom:12px">O ano de referência (o mais tardio entre a conclusão do Tempo Geral, já com o pedágio, e a conclusão do Tempo Militar sem acréscimo) define o Tempo Militar exigido: 25 anos, mais 4 meses a cada ano a partir de 2022, até o teto de 30 anos (10.950 dias) em 2036.</p>
           <div class="tw" style="padding:0">
             <table>
@@ -1173,14 +1170,14 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
     <div data-grupo="aps" hidden>
       <div class="passo">
         <div class="sec-corpo">
-          <h2>APS (Abono de Permanência no Serviço Ativo)</h2>
-          <p class="txt">Benefício pago ao militar estadual de carreira de nível médio que já pode ir para a reserva voluntária, mas opta por continuar na ativa. O valor segue o art. 58, § 2º, da LC 10.990/97. Quando este simulador indica que o militar estadual já completou os requisitos, ele pode pedir o APS.</p>
+          <h2>APS (Abono de Incentivo à Permanência no Serviço)</h2>
+          <p class="txt">Benefício do militar estadual que já cumpre os requisitos da inatividade voluntária e permanece na ativa (LC 10.990/97, art. 58, § 2º). Desde a LC 15.454/20, o valor equivale à contribuição previdenciária, a contar da data do requerimento. Quando este simulador indica que o militar estadual já completou os requisitos, ele pode pedir o APS.</p>
           <ul>
-            <li><b>Requisitos:</b> ter os requisitos da inatividade voluntária, não estar em situação de transferência ex officio para a reserva, optar formalmente por permanecer e ter parecer favorável do Cmt do OPM.</li>
-            <li><b>Parecer do Cmt:</b> exclusivo do Comandante, não pode ser delegado e vai somente na Folha de Informações Auxiliares, avaliando a conveniência e a oportunidade (MEX 3235).</li>
-            <li><b>Validade:</b> o benefício é precário e transitório. É concedido por até 2 anos, pode ser renovado e vai no máximo até o limite de idade. O militar estadual segue na ativa, com a carreira normal.</li>
-            <li><b>Renovação:</b> o militar estadual protocola o requerimento no OPM com pelo menos 30 dias de antecedência do fim do período. Não precisa de novo cálculo.</li>
-            <li><b>Dever do OPM:</b> informar o militar estadual sobre o APS antes de ele pedir a reserva remunerada, controlar os prazos de renovação e pedir a suspensão (excesso de licenças) ou a revogação (agregação, afastamentos legais ou conveniência administrativa após 1 ano, com justificativa).</li>
+            <li><b>Requisitos:</b> tempo de serviço da inatividade voluntária, tempo de efetivo serviço militar e parecer favorável do Cmt do OPM (NI 1.22/EMBM/2018).</li>
+            <li><b>Parecer do Cmt:</b> exclusivo do Cmt do OPM, não pode ser delegado e vai somente na Folha de Informações Auxiliares (NI 1.22/EMBM/2018). Deve ser fundamentado na necessidade do militar para a segurança pública e no menor custo da permanência em relação a incluir ou movimentar outro militar (MEx nº 3235/DADP-SVI/2022).</li>
+            <li><b>Validade:</b> até 2 anos, renovável por iguais períodos até o limite de idade, por iniciativa do Cmt imediato e juízo de conveniência do Executivo (LC 10.990/97, art. 58, § 4º).</li>
+            <li><b>Renovação:</b> requerimento no P1 com pelo menos 30 dias de antecedência do fim do período (NI 1.22/EMBM/2018).</li>
+            <li><b>Dever do OPM:</b> informar o militar estadual sobre o APS antes de ele pedir a reserva remunerada, controlar os prazos de renovação e pedir a suspensão (excesso de licenças) ou a revogação (agregação, afastamentos legais ou inconveniência após 1 ano, com exposição de motivos), conforme a NI 1.22/EMBM/2018.</li>
           </ul>
         </div>
       </div>
@@ -1212,19 +1209,19 @@ const $ = id => document.getElementById(id);
 const fmt = v => v.toLocaleString('pt-BR');
 const pad = v => String(v).padStart(2, '0');
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSAO = '5.6, de 02/12/2026';
+const VERSAO = '5.7, de 05/12/2026';
 
 /* ---------- regras ---------- */
 const MARCO_1 = '2017-07-24', MARCO_2 = '2019-12-31';
 const BASE_MILITAR = 9125, LIMITE_PRIVADO = 1825;
-/* [ano de conclusão do Tempo Geral, meses, dias] (parecer PGE-RS) */
+/* [ano de conclusão do Tempo Geral, meses, dias] (DL 667/69, art. 24-G, parágrafo único) */
 const TABELA = [[2020,0,0,9125],[2021,0,0,9125],[2022,4,120,9247],[2023,8,240,9368],[2024,12,365,9490],[2025,16,485,9612],[2026,20,605,9733],[2027,24,730,9855],[2028,28,850,9977],[2029,32,970,10098],[2030,36,1095,10220],[2031,40,1215,10342],[2032,44,1335,10463],[2033,48,1460,10585],[2034,52,1580,10707],[2035,56,1700,10828],[2036,60,1825,10950]];  /* [ano, meses acumulados, acréscimo em dias, total em dias] */
 const acrescimo = ano => ano <= 2021 ? TABELA[0] : ano >= 2036 ? TABELA[TABELA.length - 1] : TABELA.find(r => r[0] === ano);
 
 const FAIXAS = {
   a: { rot: 'Até 24/07/2017', curto: 'Até 24/07/2017 não altera o cálculo. Remova a linha ou corrija a data.', trat: 'conta no Tempo Geral e no Tempo Militar (sem ajuste)' },
   b: { rot: '25/07/2017 a 31/12/2019', curto: 'Não conta no Tempo Militar; continua no Tempo Geral.', trat: 'não conta no Tempo Militar; continua no Tempo Geral' },
-  c: { rot: 'Depois de 31/12/2019', curto: 'Não conta no Tempo Militar; retirado da fotografia de 2019 e devolvido ao final.', trat: 'não conta no Tempo Militar e é retirado da fotografia do Tempo Geral de 31/12/2019 (antes dos 17%); devolvido ao final, abatendo o saldo' }
+  c: { rot: 'Depois de 31/12/2019', curto: 'Não conta no Tempo Militar; fora do tempo computado até 31/12/2019 e considerado ao final.', trat: 'não conta no Tempo Militar e não integra o tempo de serviço computado até 31/12/2019; considerado ao final do cálculo' }
 };
 const LISTAS = {
   le: { nome: 'licença especial', sobre: 'licença especial convertida', rotulo: 'Licença especial', campoData: 'Data da conversão', campoDias: 'Dias em dobro (RHE)' },
@@ -1255,7 +1252,7 @@ function apurar(e) {
   const dG = e.dPosG ?? e.dPos;
   const baseGeral = Math.max(0, e.rheGeral - excedente - dG);
   const falta = Math.max(0, metaGeral - baseGeral);
-  const pedagio = Math.floor((falta * 17 + 49) / 100);          /* 17% em números inteiros: fração acima de 0,5 sobe; até 0,5 é desprezada (ata DA/SVI com o TCE-RS, 27/04/2022) */
+  const pedagio = Math.floor((falta * 17 + 49) / 100);          /* 17% em números inteiros */
   const pedagioExato = falta * 17 / 100;
   const saldoGeral = Math.max(0, falta + pedagio - dG);
   const concGeral = somar(saldoGeral);
@@ -1280,7 +1277,7 @@ function apurar(e) {
 function avisos(e, r) {
   const a = [];
   if (e.rheMilitar > e.rheGeral) a.push('O Tempo de Serviço Público do RHE (' + fmt(e.rheMilitar) + ' d) é maior que o Tempo Geral (' + fmt(e.rheGeral) + ' d). Confira os dois valores no RHE.');
-  if (e.rheGeral - r.excedente - (e.dPosG ?? e.dPos) < 0) a.push('O excedente de tempo privado e os ajustes pós-2019 são maiores que o Tempo Geral do RHE. A base do Tempo Geral foi limitada a zero.');
+  if (e.rheGeral - r.excedente - (e.dPosG ?? e.dPos) < 0) a.push('Os ajustes do Tempo Geral são maiores que o Tempo Geral do RHE. A base do Tempo Geral foi limitada a zero.');
   if (e.rheMilitar - e.d17 - e.dPos - (e.agreg || 0) < 0) a.push('Os ajustes de licenças e averbações são maiores que o Tempo de Serviço Público do RHE. A base do Tempo Militar foi limitada a zero.');
   if (Math.max(e.rheGeral, e.rheMilitar) > 20000) a.push('Um dos valores do RHE passa de 20.000 dias (cerca de 55 anos). Confira a digitação.');
   return a;
@@ -1321,9 +1318,9 @@ function resumir(l) {
     if (f === 'c') p += v;
   }
   const t = [];
-  if (o) t.push('Outro tempo depois de 2019: ' + fmt(o) + ' d retirados da fotografia do Tempo Geral e devolvidos ao final');
+  if (o) t.push('Outro tempo depois de 2019: ' + fmt(o) + ' d fora do tempo computado até 31/12/2019, considerados ao final');
   if (s + p) t.push('Não contam no Tempo Militar: ' + fmt(s + p) + ' d' + (s && p ? ' (' + fmt(s) + ' de 2017 a 2019 e ' + fmt(p) + ' depois de 2019)' : ''));
-  if (p) t.push('Retirados da fotografia de 2019 do Tempo Geral: ' + fmt(p) + ' d, devolvidos ao final');
+  if (p) t.push('Fora do tempo computado até 31/12/2019: ' + fmt(p) + ' d, considerados ao final');
   $('resumo-' + l).textContent = t.length ? t.join('. ') + '.' : '';
 }
 function desenhar(l) {
@@ -1483,7 +1480,7 @@ function resumirRapido() {
   const v = k => Math.max(0, Math.floor(Number($('r-' + k).value) || 0));
   const mil = v('le17') + v('lePos') + v('tp17') + v('tpPos') + v('agreg'), foto = v('lePos') + v('tpPos') + v('outPos'), t = [];
   if (mil) t.push('Sai do Tempo Militar: ' + fmt(mil) + ' d');
-  if (foto) t.push('Retirados da fotografia do Tempo Geral e devolvidos ao final: ' + fmt(foto) + ' d');
+  if (foto) t.push('Fora do tempo computado até 31/12/2019, considerados ao final: ' + fmt(foto) + ' d');
   $('resumo-rap').textContent = t.length ? t.join('. ') + '.' : '';
 }
 $('rap-corpo').addEventListener('input', resumirRapido);
@@ -1502,9 +1499,7 @@ function privado() {
   const sim = porta('privado'), v = Number($('privado-total').value);
   $('privado-box').hidden = !sim;
   if (!sim) $('privado-total').value = '';
-  $('privado-dica').textContent = sim && v > LIMITE_PRIVADO
-    ? 'Considerado: 1.825 d. Excedente descontado do Tempo Geral: ' + fmt(v - LIMITE_PRIVADO) + ' d.'
-    : 'Informe o total em dias (acima de 1.825).';
+  $('privado-dica').textContent = 'Informe o total em dias (acima de 1.825), como consta na linha “Privado” do RHE.';
 }
 function entradas() {
   const num = id => { const s = $(id).value.trim(); return s === '' ? NaN : Number(s); };
@@ -1603,12 +1598,12 @@ function render(u) {
   $('x-meta').textContent = 'Base ' + fmt(r.metaGeral) + ' d';
   $('x-a').innerHTML =
     ln('Tempo bruto no RHE', fmt(e.rheGeral) + ' d', '', 'Linha “Tempo Geral” do RHE em 31/12/2019') +
-    ln('Ajustes', '− ' + fmt(ajG) + ' d', ajG ? 'neg' : '', topicos([['excedente do tempo privado', r.excedente], ['licença especial convertida pós 31/12/2019', lePos], ['tempo público averbado pós 31/12/2019', tpPos], ['outro tempo averbado pós 31/12/2019', outPos]])) +
+    ln('Ajustes', '− ' + fmt(ajG) + ' d', ajG ? 'neg' : '', topicos([['ajuste do tempo privado', r.excedente], ['licença especial convertida pós 31/12/2019', lePos], ['tempo público averbado pós 31/12/2019', tpPos], ['outro tempo averbado pós 31/12/2019', outPos]])) +
     ln('Tempo líquido em 31/12/2019', fmt(r.baseGeral) + ' d') +
     ln('Faltava sem o acréscimo', fmt(r.falta) + ' d') +
     ln('Completaria sem o acréscimo', dt(somar(r.falta))) +
     ln('Acréscimo: pedágio de 17%', '+ ' + fmt(r.pedagio) + ' d', 'pos', '17% de ' + fmt(r.falta) + ' d') +
-    (dG ? ln('Devolução de licenças e averbações pós-2019', '− ' + fmt(dG) + ' d', 'neg') : '') +
+    (dG ? ln('Licenças e averbações pós-2019', '− ' + fmt(dG) + ' d', 'neg') : '') +
     ln('Total com o acréscimo', fmt(r.saldoGeral) + ' d', 'tot', '≈ ' + amd(r.saldoGeral));
   $('x-af').innerHTML = '<span>Conclui em</span><strong>' + dt(r.concGeral) + '</strong>';
 
@@ -1618,14 +1613,14 @@ function render(u) {
     ln('Tempo líquido em 31/12/2019', fmt(r.baseMilitar) + ' d') +
     ln('Faltava sem o acréscimo', fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' d') +
     ln('Completaria sem o acréscimo', dt(r.concMilSem)) +
-    ln('Acréscimo da tabela PGE-RS', '+ ' + fmt(r.metaMilitar - BASE_MILITAR) + ' d', 'pos', 'ano de referência ' + anoTabela(r.anoTab) + ', ' + exigido(r.tab[1])) +
+    ln('Acréscimo da tabela progressiva', '+ ' + fmt(r.metaMilitar - BASE_MILITAR) + ' d', 'pos', 'ano de referência ' + anoTabela(r.anoTab) + ', ' + exigido(r.tab[1])) +
     ln('Total com o acréscimo', fmt(r.saldoMilitar) + ' d', 'tot', fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' + ' + fmt(r.metaMilitar - BASE_MILITAR) + ' d, ≈ ' + amd(r.saldoMilitar));
   $('x-bf').innerHTML = '<span>Conclui em</span><strong>' + dt(r.concMilitar) + '</strong>';
 
   $('x-det').hidden = !itens.length;
   $('x-tab').innerHTML = itens.length
     ? '<table><thead><tr><th>Tipo</th><th>Data</th><th>Dias (RHE)</th><th>Marco</th><th>Tratamento</th></tr></thead><tbody>' +
-      itens.map(i => '<tr><td>' + (i.t === 'O' ? LISTAS[i.l].rotuloO : LISTAS[i.l].rotulo) + '</td><td>' + dbr(i.d) + '</td><td>' + fmt(i.v) + '</td><td>' + FAIXAS[i.f].rot + '</td><td>' + (i.t === 'O' ? 'retirado da fotografia do Tempo Geral de 31/12/2019 (antes dos 17%); devolvido ao final; não afeta o Tempo Militar' : FAIXAS[i.f].trat) + '</td></tr>').join('') + '</tbody></table>'
+      itens.map(i => '<tr><td>' + (i.t === 'O' ? LISTAS[i.l].rotuloO : LISTAS[i.l].rotulo) + '</td><td>' + dbr(i.d) + '</td><td>' + fmt(i.v) + '</td><td>' + FAIXAS[i.f].rot + '</td><td>' + (i.t === 'O' ? 'não integra o tempo de serviço computado até 31/12/2019; considerado ao final; não afeta o Tempo Militar' : FAIXAS[i.f].trat) + '</td></tr>').join('') + '</tbody></table>'
     : '';
 
   $('copia-area').hidden = true;
@@ -1636,17 +1631,17 @@ function render(u) {
   $('x-mem-c').innerHTML =
     mem('Tempo Geral (regra dos 17%)', [
       ['Tempo Geral no RHE', 'Linha “Tempo Geral” em 31/12/2019', fmt(e.rheGeral) + ' d'],
-      ['Excedente de tempo privado', 'privado ' + fmt(e.privado) + ' − limite de 1.825', fmt(r.excedente) + ' d'],
-      ['Períodos posteriores a 31/12/2019 (fotografia)', 'licenças e averbações lançadas', fmt(dG) + ' d'],
+      ['Ajuste do tempo privado', 'tempo privado informado: ' + fmt(e.privado) + ' d', fmt(r.excedente) + ' d'],
+      ['Períodos posteriores a 31/12/2019', 'licenças e averbações lançadas', fmt(dG) + ' d'],
       ['Base líquida em 31/12/2019', fmt(e.rheGeral) + ' − ' + fmt(r.excedente) + ' − ' + fmt(dG), fmt(r.baseGeral) + ' d'],
       ['Meta do Tempo Geral', e.sexo === 'M' ? 'masculino' : 'feminino', fmt(r.metaGeral) + ' d'],
       ['Faltava sem o acréscimo', fmt(r.metaGeral) + ' − ' + fmt(r.baseGeral), fmt(r.falta) + ' d'],
       ['Pedágio de 17%', fmt(r.falta) + ' × 17%', fmt(r.pedagio) + ' d'],
-      ['Devolução dos períodos pós-2019', 'abate do saldo', '− ' + fmt(dG) + ' d'],
+      ['Períodos pós-2019', 'abate do saldo', '− ' + fmt(dG) + ' d'],
       ['Saldo a cumprir', fmt(r.falta) + ' + ' + fmt(r.pedagio) + ' − ' + fmt(dG), fmt(r.saldoGeral) + ' d'],
       ['Data de conclusão', '31/12/2019 + ' + fmt(r.saldoGeral) + ' d', dt(r.concGeral)]
     ]) +
-    mem('Tempo Militar (tabela PGE-RS)', [
+    mem('Tempo Militar (tabela progressiva)', [
       ['Tempo de Serviço Público no RHE', 'Linha “Tempo de Serviço Público” em 31/12/2019', fmt(e.rheMilitar) + ' d'],
       ['Licenças e averbações de 25/07/2017 a 31/12/2019', '-', fmt(e.d17) + ' d'],
       ['Licenças e averbações públicas após 31/12/2019', '-', fmt(e.dPos) + ' d'],
@@ -1654,7 +1649,7 @@ function render(u) {
       ['Tempo Geral se completa em', 'com o pedágio de 17%', String(r.concGeral.ano)],
       ['Tempo Militar sem acréscimo se completaria em', '9.125 − ' + fmt(r.baseMilitar) + ' = ' + fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' d', r.concMilSem.ja ? '31/12/2019 (já cumprido)' : r.concMilSem.str],
       ['Ano de referência inicial', 'o mais tardio dos dois anos', anoTabela(r.anoInicial)],
-      ['Ano da tabela PGE-RS aplicado', r.anoTab === r.anoInicial ? 'o Tempo Militar conclui no ano da tabela' : 'com o acréscimo, o Tempo Militar caiu em ano posterior; a tabela foi reaplicada até o ano coincidir', anoT],
+      ['Ano da tabela aplicado', r.anoTab === r.anoInicial ? 'o Tempo Militar conclui no ano da tabela' : 'com o acréscimo, o Tempo Militar caiu em ano posterior; a tabela foi reaplicada até o ano coincidir', anoT],
       ['Meta do Tempo Militar', exigido(r.tab[1]) + ' (acréscimo de ' + fmt(r.tab[2]) + ' d)', fmt(r.metaMilitar) + ' d'],
       ['Saldo a cumprir', fmt(r.metaMilitar) + ' − ' + fmt(r.baseMilitar), fmt(r.saldoMilitar) + ' d'],
       ['Data de conclusão', '31/12/2019 + ' + fmt(r.saldoMilitar) + ' d', dt(r.concMilitar)]
@@ -1668,13 +1663,13 @@ function render(u) {
   const falMil = Math.max(0, BASE_MILITAR - r.baseMilitar);
   $('x-mem-c').innerHTML =
     mem('Tempo Geral (regra dos 17%)', [
-      ['Tempo líquido', fmt(e.rheGeral) + ' − ' + fmt(r.excedente) + ' (excedente privado) − ' + fmt(dG) + ' (pós-2019)', fmt(r.baseGeral) + ' d'],
+      ['Tempo líquido', fmt(e.rheGeral) + ' − ' + fmt(r.excedente) + ' (ajuste privado) − ' + fmt(dG) + ' (pós-2019)', fmt(r.baseGeral) + ' d'],
       ['Faltava sem o acréscimo', fmt(r.metaGeral) + ' (meta) − ' + fmt(r.baseGeral) + '. Sem acréscimo, completaria em ' + dt(somar(r.falta)), fmt(r.falta) + ' d'],
       ['Acréscimo de 17%', fmt(r.falta) + ' × 17%', '+ ' + fmt(r.pedagio) + ' d'],
-      ['Total com o acréscimo', fmt(r.falta) + ' + ' + fmt(r.pedagio) + ' − ' + fmt(dG) + ' (devolução pós-2019)', fmt(r.saldoGeral) + ' d'],
+      ['Total com o acréscimo', fmt(r.falta) + ' + ' + fmt(r.pedagio) + ' − ' + fmt(dG) + ' (pós-2019)', fmt(r.saldoGeral) + ' d'],
       ['Conclusão', '31/12/2019 + ' + fmt(r.saldoGeral) + ' d', dt(r.concGeral)]
     ]) +
-    mem('Tempo Militar (tabela PGE-RS)', [
+    mem('Tempo Militar (tabela progressiva)', [
       ['Tempo líquido', fmt(e.rheMilitar) + ' − ' + fmt(e.d17) + ' (2017 a 2019) − ' + fmt(e.dPos) + ' (pós-2019)' + (e.agreg ? ' − ' + fmt(e.agreg) + ' (agregação)' : ''), fmt(r.baseMilitar) + ' d'],
       ['Faltava sem o acréscimo', fmt(BASE_MILITAR) + ' (meta) − ' + fmt(r.baseMilitar) + '. Sem acréscimo, completaria em ' + dt(r.concMilSem), fmt(falMil) + ' d'],
       ['Ano da tabela', 'Tempo Geral em ' + r.concGeral.ano + ', Tempo Militar sem acréscimo em ' + r.concMilSem.ano + ': vale o mais tardio' + (r.anoTab !== r.anoInicial ? '; com o acréscimo caiu em ano posterior e a tabela foi reaplicada' : ''), anoT],
@@ -1693,7 +1688,7 @@ function render(u) {
    O RHE de 31/12/2019 ainda não tem a averbação simulada: ela entra no Tempo Geral (e no Tempo de Serviço
    Público, se for licença, público ou militar) e é tratada como lançamento posterior a 31/12/2019.
    Licença e tempo público civil: abatem o saldo do Tempo Geral e não contam no Tempo Militar.
-   Privado: abate o Tempo Geral até o limite de 1.825 d. Forças Armadas/militar: abate o Tempo Geral e conta no Tempo Militar. */
+   Privado: abate o Tempo Geral, com os ajustes do tempo privado. Forças Armadas/militar: abate o Tempo Geral e conta no Tempo Militar. */
 const SIM = ['le', 'tp', 'pr', 'fa'];
 const fimDe = r => r.geralPrevalece ? r.concGeral : r.concMilitar;
 function simValores() {
@@ -1702,7 +1697,7 @@ function simValores() {
   return s;
 }
 function simApurar(e, s) {
-  const prEf = e.privadoSim ? 0 : Math.min(s.pr, LIMITE_PRIVADO), pub = s.le + s.tp;
+  const prEf = Math.min(s.pr, Math.max(0, LIMITE_PRIVADO - (e.privado || 0))), pub = s.le + s.tp;
   const e2 = Object.assign({}, e, {
     rheGeral: e.rheGeral + pub + prEf + s.fa, rheMilitar: e.rheMilitar + pub + s.fa,
     dPos: e.dPos + pub, dPosG: (e.dPosG ?? e.dPos) + pub + prEf + s.fa
@@ -1723,8 +1718,8 @@ function simular() {
   const { e, r } = ultimo, s = simValores(), tem = SIM.some(k => s[k] > 0);
   const util = simUtil(e, Object.assign({}, s, { le: 0, tp: 0 })), pub = s.le + s.tp, notas = [];
   if (util !== null && pub > util) notas.push(['al', fmt(pub - util) + ' d de licença/tempo público lançados aqui não têm efeito.']);
-  if (s.pr && e.privadoSim) notas.push(['al', 'O privado já passa de 1.825 d: averbar mais não altera.']);
-  else if (s.pr > LIMITE_PRIVADO) notas.push(['al', 'Privado limitado a 1.825 d.']);
+  { const prOk = Math.min(s.pr, Math.max(0, LIMITE_PRIVADO - (ultimo.e.privado || 0)));
+    if (s.pr > prOk) notas.push(['al', fmt(s.pr - prOk) + ' d de tempo privado lançados aqui não têm efeito.']); }
   const nh = notas.length ? '<div class="sim-notas">' + notas.map(n => '<p' + (n[0] ? ' class="' + n[0] + '"' : '') + '><span>' + n[1] + '</span></p>').join('') + '</div>' : '';
   if (!tem) { ultimo.sim = null; $('x-sim').classList.remove('ativo'); box.innerHTML = nh + '<p class="sim-vazio">Informe os dias em um ou mais campos para ver a nova data.</p>'; return; }
   const { r: r2, prEf } = simApurar(e, s), f1 = fimDe(r), f2 = fimDe(r2);
@@ -1738,7 +1733,7 @@ function simular() {
   const porG = abG ? 'a averbação abate ' + fmt(abG) + ' d do saldo' : 'nada abate este requisito';
   const pM = [];
   if (s.fa) pM.push('Forças Armadas/militar soma ' + fmt(s.fa) + ' d');
-  if (r2.tab[2] !== r.tab[2]) pM.push('o acréscimo da tabela PGE-RS ' + (r2.tab[2] < r.tab[2] ? 'caiu' : 'subiu') + ' de ' + fmt(r.tab[2]) + ' para ' + fmt(r2.tab[2]) + ' d (ano ' + anoTabela(r.anoTab) + ' → ' + anoTabela(r2.anoTab) + '), porque o Tempo Geral mudou de ano');
+  if (r2.tab[2] !== r.tab[2]) pM.push('o acréscimo da tabela ' + (r2.tab[2] < r.tab[2] ? 'caiu' : 'subiu') + ' de ' + fmt(r.tab[2]) + ' para ' + fmt(r2.tab[2]) + ' d (ano ' + anoTabela(r.anoTab) + ' → ' + anoTabela(r2.anoTab) + '), porque o Tempo Geral mudou de ano');
   if (!pM.length) pM.push(s.le + s.tp ? 'licença e tempo público não contam no Tempo Militar' : 'sem alteração');
   const porM = pM.join('; ');
   const porR = 'vale a data mais tardia entre os dois: ' + quem + (quem !== quem1 ? ' (antes era o ' + quem1 + ')' : '');
@@ -1807,22 +1802,22 @@ function resumoDados(u) {
     ] },
     { t: 'Tempo Geral (regra dos 17%) · Base ' + d(r.metaGeral), w: '🟡 *TEMPO GERAL*\n_Regra dos 17% · base ' + d(r.metaGeral) + '_', l: [
       ['Tempo bruto no RHE', d(e.rheGeral)],
-      ['Ajustes', '− ' + d(ajG), '', tops([['excedente do tempo privado', r.excedente], ['licença especial convertida pós 31/12/2019', lePos], ['tempo público averbado pós 31/12/2019', tpPos], ['outro tempo averbado pós 31/12/2019', outPos]])],
+      ['Ajustes', '− ' + d(ajG), '', tops([['ajuste do tempo privado', r.excedente], ['licença especial convertida pós 31/12/2019', lePos], ['tempo público averbado pós 31/12/2019', tpPos], ['outro tempo averbado pós 31/12/2019', outPos]])],
       ['Tempo líquido em 31/12/2019', d(r.baseGeral)],
       ['Faltava sem o acréscimo', d(r.falta)],
       ['Completaria sem o acréscimo', dt(somar(r.falta))],
       ['Acréscimo (pedágio de 17%)', '+ ' + d(r.pedagio)]
-    ].concat(dG ? [['Devolução de licenças e averbações pós-2019', '− ' + d(dG)]] : []).concat([
+    ].concat(dG ? [['Licenças e averbações pós-2019', '− ' + d(dG)]] : []).concat([
       ['Total com o acréscimo', d(r.saldoGeral) + ' (≈ ' + amd(r.saldoGeral) + ')', 'n'],
       ['Conclui em', dt(r.concGeral), 'n']
     ]) },
-    { t: 'Tempo Militar (Parecer PGE nº 19.794/22) · Base ' + d(BASE_MILITAR), w: '🟢 *TEMPO MILITAR*\n_Parecer PGE nº 19.794/22 · base ' + d(BASE_MILITAR) + '_', l: [
+    { t: 'Tempo Militar (DL 667/69, art. 24-G) · Base ' + d(BASE_MILITAR), w: '🟢 *TEMPO MILITAR*\n_DL 667/69, art. 24-G · base ' + d(BASE_MILITAR) + '_', l: [
       ['Tempo bruto no RHE', d(e.rheMilitar)],
       ['Ajustes', '− ' + d(ajM), '', tops([['licença especial convertida após 24/07/2017', le17 + lePos], ['tempo público averbado após 24/07/2017', tp17 + tpPos], ['agregação (alíneas “p” e “i”)', agreg]])],
       ['Tempo líquido em 31/12/2019', d(r.baseMilitar)],
       ['Faltava sem o acréscimo', d(falMil)],
       ['Completaria sem o acréscimo', dt(r.concMilSem)],
-      ['Acréscimo da tabela PGE-RS', '+ ' + d(r.metaMilitar - BASE_MILITAR), '', ['ano de referência ' + anoTabela(r.anoTab) + ', ' + exigido(r.tab[1])]],
+      ['Acréscimo da tabela progressiva', '+ ' + d(r.metaMilitar - BASE_MILITAR), '', ['ano de referência ' + anoTabela(r.anoTab) + ', ' + exigido(r.tab[1])]],
       ['Total com o acréscimo', d(r.saldoMilitar) + ' (≈ ' + amd(r.saldoMilitar) + ')', 'n'],
       ['Conclui em', dt(r.concMilitar), 'n']
     ] }
@@ -1849,12 +1844,12 @@ function resumoTexto(u) {
   const CURTO = {
     'Militar estadual': 'Militar', 'Tempo líquido em 31/12/2019': 'Tempo líquido', 'Faltava sem o acréscimo': 'Faltava',
     'Completaria sem o acréscimo': 'Completaria sem acréscimo', 'Acréscimo (pedágio de 17%)': 'Pedágio de 17%',
-    'Devolução de licenças e averbações pós-2019': 'Devolução pós-2019', 'Acréscimo da tabela PGE-RS': 'Acréscimo PGE-RS',
+    'Licenças e averbações pós-2019': 'Pós-2019', 'Acréscimo da tabela progressiva': 'Acréscimo da tabela',
     'Total com o acréscimo': 'Total com o acréscimo'
   };
   const fixo = v => v.replace(/ d\b/g, NB + 'd').replace(/([−+≈]) /g, '$1' + NB).replace(/\((≈[^)]*)\)/g, m => m.replace(/ /g, NB));
   const det = x => x.replace('licença especial convertida', 'licença especial').replace('tempo público averbado', 'tempo público')
-    .replace('excedente do tempo privado', 'excedente privado').replace(/ − ([\d.]+ d)$/, ': $1');
+    .replace('ajuste do tempo privado', 'ajuste privado').replace(/ − ([\d.]+ d)$/, ': $1');
   t.push('📋 *RESERVA REMUNERADA – BM/RS*', '_' + R.sub + '_');
   R.secoes.forEach(s => {
     t.push('', s.w);
@@ -1936,7 +1931,7 @@ function seiHTML(u) {
   const blocos = '<table cellspacing="0" cellpadding="0" style="' + F + 'border-collapse:collapse;width:100%;margin-top:12px;"><tr>' +
     '<td style="width:49%;vertical-align:top;padding:0;">' + bloco('Tempo Geral', 'regra dos 17%', 'Base ' + fmt(r.metaGeral) + ' d', 'x-a', dt(r.concGeral), '#d9a800', '#fdf6d4', '#fbeeb0', '#4f3d00') + '</td>' +
     '<td style="width:2%;padding:0;">&nbsp;</td>' +
-    '<td style="width:49%;vertical-align:top;padding:0;">' + bloco('Tempo Militar', 'Parecer PGE nº 19.794/22', 'Base ' + fmt(BASE_MILITAR) + ' d', 'x-b', dt(r.concMilitar), '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24') + '</td>' +
+    '<td style="width:49%;vertical-align:top;padding:0;">' + bloco('Tempo Militar', 'DL 667/69, art. 24-G', 'Base ' + fmt(BASE_MILITAR) + ' d', 'x-b', dt(r.concMilitar), '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24') + '</td>' +
     '</tr></table>';
   return '<div style="' + F + 'width:100%;max-width:980px;">' + hero + blocos + '</div><p>&nbsp;</p>';
 }
@@ -1947,7 +1942,7 @@ function seiTexto(u) {
   });
   return ['Requisitos cumpridos em ' + v.str, 'Tempo Geral: ' + dt(r.concGeral) + ' · Tempo Militar: ' + dt(r.concMilitar), '',
     'TEMPO GERAL (regra dos 17%) · Base ' + fmt(r.metaGeral) + ' d', ...bl('x-a'), 'Conclui em: ' + dt(r.concGeral), '',
-    'TEMPO MILITAR (Parecer PGE nº 19.794/22) · Base ' + fmt(BASE_MILITAR) + ' d', ...bl('x-b'), 'Conclui em: ' + dt(r.concMilitar)].join('\n');
+    'TEMPO MILITAR (DL 667/69, art. 24-G) · Base ' + fmt(BASE_MILITAR) + ' d', ...bl('x-b'), 'Conclui em: ' + dt(r.concMilitar)].join('\n');
 }
 /* desenha o destaque e os dois blocos numa imagem PNG, igual ao extrato da tela (o editor do SEI não guarda o estilo do HTML colado) */
 async function seiImagem(u) {
@@ -2039,7 +2034,7 @@ async function seiImagem(u) {
     font(700, 27.2, TIT); c.textAlign = 'right'; c.fillText(fim, x0 + BW - IN, yf + 37); c.textAlign = 'left';
   };
   bloco(0, A, 'Tempo Geral', 'regra dos 17%', 'Base ' + fmt(r.metaGeral) + ' d', '#d9a800', '#fdf6d4', '#fbeeb0', '#4f3d00', dt(r.concGeral));
-  bloco(BW + GAP, B, 'Tempo Militar', 'Parecer PGE nº 19.794/22', 'Base ' + fmt(BASE_MILITAR) + ' d', '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24', dt(r.concMilitar));
+  bloco(BW + GAP, B, 'Tempo Militar', 'DL 667/69, art. 24-G', 'Base ' + fmt(BASE_MILITAR) + ' d', '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24', dt(r.concMilitar));
   return cv;
 }
 function copiarSei() {
@@ -2287,7 +2282,7 @@ function gerarPDF() {
     const f = $(fimId);
     return { g, tit, peq, meta, linhas, fimRot: f.querySelector('span').textContent, fimVal: f.querySelector('strong').textContent, soma: linhas.reduce((t, l) => t + l.h, 0) };
   };
-  const B = [cfg(true, 'Tempo Geral', 'regra dos 17%', $('x-meta').textContent, 'x-a', 'x-af'), cfg(false, 'Tempo Militar', 'Parecer PGE nº 19.794/22', 'Base ' + fmt(BASE_MILITAR) + ' d', 'x-b', 'x-bf')];
+  const B = [cfg(true, 'Tempo Geral', 'regra dos 17%', $('x-meta').textContent, 'x-a', 'x-af'), cfg(false, 'Tempo Militar', 'DL 667/69, art. 24-G', 'Base ' + fmt(BASE_MILITAR) + ' d', 'x-b', 'x-bf')];
   const hRows = Math.max(B[0].soma, B[1].soma);
   d.precisa(30 + hRows + 28);
   const yB = d.y;
