@@ -693,12 +693,12 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
         <div class="passo rapido" id="passo-rap">
           <div aria-hidden="true"></div>
           <div class="sec-corpo">
-            <h2>Forma de lançamento <small>Só no modo avançado.</small></h2>
-            <fieldset class="porta">
+            <h2>Lançamento rápido <small>Totais de licenças, averbações e agregação.</small></h2>
+            <fieldset class="porta" hidden>
               <legend>Como informar licenças, averbações e agregação?</legend>
               <div class="sn">
-                <label><input type="radio" name="rap-sim" value="N" checked><span>Por linha (com datas)</span></label>
-                <label><input type="radio" name="rap-sim" value="S"><span>Rápido (totais)</span></label>
+                <label><input type="radio" name="rap-sim" value="N"><span>Por linha (com datas)</span></label>
+                <label><input type="radio" name="rap-sim" value="S" checked><span>Rápido (totais)</span></label>
               </div>
             </fieldset>
             <div class="corpo-lista" id="rap-corpo" hidden>
@@ -926,7 +926,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
           <h2>Suspensão do APS <small>Calcula enquanto você digita.</small></h2>
           <div class="dc dc-1">
             <section class="dc-m" aria-labelledby="dc-t4">
-              <header class="dc-h"><span class="dc-ic" aria-hidden="true">60</span><h3 id="dc-t4">Limite de 60 dias de LTS e LFC</h3><span class="dc-tag">VIGÊNCIA 2 ANOS</span><button type="button" class="btn sec dc-lim" data-limpar="aps">Limpar</button></header>
+              <header class="dc-h"><span class="dc-ic" aria-hidden="true">60</span><h3 id="dc-t4">Limites de LTS, LFC e licença especial</h3><span class="dc-tag">VIGÊNCIA 2 ANOS</span><button type="button" class="btn sec dc-lim" data-limpar="aps">Limpar</button></header>
               <div class="dc-in dc-aps">
                 <label for="aps-ini">Data de início do APS
                   <input id="aps-ini" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" data-dt data-prox="aps-prim">
@@ -937,6 +937,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
               <div class="dc-out" id="aps-v" role="status" aria-live="polite"></div>
             </section>
           </div>
+          <p class="aps-nota">LTS e LFC: até 60 dias na vigência de 2 anos. Licença especial gozada: até 30 dias a cada 12 meses (NI 1.22/EMBM/2018).</p>
           <div id="aps-r"></div>
           </div>
           <div class="ferr-p" id="fp-fg" hidden>
@@ -2559,7 +2560,7 @@ function apsLinha() {
   w.className = 'aps-l';
   w.dataset.id = n;
   const campo = (k, rot, prox) => '<label for="aps' + k + '-' + n + '">' + rot + '<input id="aps' + k + '-' + n + '" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off" data-dt data-k="' + (k === 'd' ? 'de' : 'ate') + '"' + (prox ? ' data-prox="' + prox + '"' : '') + '></label>';
-  w.innerHTML = '<label for="apst-' + n + '">Tipo de licença<select id="apst-' + n + '" data-k="t"><option value="LTS">LTS</option><option value="LFC">LFC</option></select></label>' +
+  w.innerHTML = '<label for="apst-' + n + '">Tipo de licença<select id="apst-' + n + '" data-k="t"><option value="LTS">LTS</option><option value="LFC">LFC</option><option value="LE">Licença especial</option></select></label>' +
     campo('d', 'Data inicial', 'apsa-' + n) + campo('a', 'Data final') +
     '<div class="aps-n" aria-live="polite"><span>Dias</span><b>—</b></div>' +
     '<button type="button" class="btn sec rem" data-acao="remover">Remover</button>';
@@ -2612,25 +2613,37 @@ function calcularAps() {
   lista.sort((a, b) => a.s - b.s);
   for (let i = 1; i < lista.length; i++) if (lista[i].s <= lista[i - 1].e) return err('Há afastamentos com datas que se sobrepõem. Confira as datas.');
   if (!lista.length) return espera();
-  const LIM = 60, linhas = [], cortes = [];
-  let acc = 0, fora = false;
+  /* LTS + LFC: 60 dias na vigência; licença especial: 30 dias em cada ano da vigência */
+  const LIM = 60, LIM_LE = 30, linhas = [], cortes = [];
+  const ano2 = Date.UTC(x.getUTCFullYear() + 1, x.getUTCMonth(), x.getUTCDate());
+  const acc = { g: 0, le1: 0, le2: 0 };
+  let fora = false, divid = false, temLE = false;
   for (const l of lista) {
-    const s = Math.max(l.s, ini), e = Math.min(l.e, fim), it = { t: l.t, os: l.s, oe: l.e };
-    linhas.push(it);
-    if (s > e) { it.fora = true; fora = true; continue; }
-    const n = (e - s) / DIA + 1;
-    let cs = null;
-    if (acc >= LIM) cs = s;                                   /* já passou de 60 dias: corta desde o primeiro dia */
-    else if (acc + n > LIM) cs = s + (LIM - acc) * DIA;        /* corta a partir do 61º dia */
-    acc += n;
-    Object.assign(it, { s, e, n, acc, cs });
-    if (s !== l.s || e !== l.e) fora = true;
-    if (cs === null) continue;
-    const ult = cortes[cortes.length - 1];
-    if (ult && ult.e + DIA === cs) { ult.e = e; if (!ult.t.includes(l.t)) ult.t.push(l.t); }   /* cortes colados viram um só */
-    else cortes.push({ s: cs, e, t: [l.t] });
+    const s0 = Math.max(l.s, ini), e0 = Math.min(l.e, fim);
+    if (l.t === 'LE') temLE = true;
+    if (s0 > e0) { linhas.push({ t: l.t, os: l.s, oe: l.e, fora: true }); fora = true; continue; }
+    if (s0 !== l.s || e0 !== l.e) fora = true;
+    let partes = [{ s: s0, e: e0, b: 'g' }];
+    if (l.t === 'LE') {
+      partes = [];
+      if (s0 < ano2) partes.push({ s: s0, e: Math.min(e0, ano2 - DIA), b: 'le1' });
+      if (e0 >= ano2) partes.push({ s: Math.max(s0, ano2), e: e0, b: 'le2' });
+      if (partes.length > 1) divid = true;
+    }
+    for (const p of partes) {
+      const lim = p.b === 'g' ? LIM : LIM_LE, n = (p.e - p.s) / DIA + 1;
+      let cs = null;
+      if (acc[p.b] >= lim) cs = p.s;                              /* limite já atingido: corta desde o primeiro dia */
+      else if (acc[p.b] + n > lim) cs = p.s + (lim - acc[p.b]) * DIA;   /* corta a partir do dia seguinte ao limite */
+      acc[p.b] += n;
+      linhas.push({ t: l.t, os: l.s, oe: l.e, s: p.s, e: p.e, n, acc: acc[p.b], lim, ano: p.b === 'le1' ? '1º ano' : p.b === 'le2' ? '2º ano' : '', cs });
+      if (cs === null) continue;
+      const ult = cortes[cortes.length - 1];
+      if (ult && ult.e + DIA === cs) { ult.e = p.e; if (!ult.t.includes(l.t)) ult.t.push(l.t); }   /* cortes colados viram um só */
+      else cortes.push({ s: cs, e: p.e, t: [l.t] });
+    }
   }
-  const afast = acc;
+  const afast = acc.g;
   const indev = cortes.reduce((t, c) => t + (c.e - c.s) / DIA + 1, 0);
   const reativ = [];
   cortes.forEach((c, i) => {
@@ -2640,11 +2653,12 @@ function calcularAps() {
   const dias = (s, e) => fmt((e - s) / DIA + 1);
   /* visor: resumo e medidor do limite de 60 dias */
   const esc60 = Math.max(afast, LIM), pA = Math.min(afast, LIM) / esc60 * 100, pC = Math.max(0, afast - LIM) / esc60 * 100;
-  visor('aps-v', cortes.length ? 'Completou o 61º dia em · APS suspenso' : 'Situação do APS', cortes.length ? dataBR(cortes[0].s) : 'Sem suspensão', [
+  visor('aps-v', cortes.length ? 'APS suspenso a partir de' : 'Situação do APS', cortes.length ? dataBR(cortes[0].s) : 'Sem suspensão', [
     ['Vigência', dataBR(ini) + ' a ' + dataBR(fim)],
     ['Afastado (LTS + LFC)', fmt(afast) + ' / ' + LIM + ' d' + (afast > LIM ? ' · +' + fmt(afast - LIM) : ' · restam ' + fmt(LIM - afast))],
+  ].concat(temLE ? [['Licença especial (1º · 2º ano)', fmt(acc.le1) + ' / ' + LIM_LE + ' · ' + fmt(acc.le2) + ' / ' + LIM_LE + ' d']] : []).concat([
     ['Recebidos indevidamente', indev ? fmt(indev) + ' d a cortar' : 'nada a cortar']
-  ], cortes.length ? 'alerta' : '',
+  ]), cortes.length ? 'alerta' : '',
   '<div class="dc-bar"><i class="a" style="width:' + pA.toFixed(2) + '%"></i>' + (pC ? '<i class="c" style="left:' + pA.toFixed(2) + '%;width:' + pC.toFixed(2) + '%"></i>' : '') + '<i class="lim" style="left:calc(' + (LIM / esc60 * 100).toFixed(2) + '% - 1px)"></i></div>' +
   '<div class="dc-esc"><span>0 d</span><span>limite 60 d</span><span>' + fmt(esc60) + ' d</span></div>');
   let h = '';
@@ -2661,17 +2675,17 @@ function calcularAps() {
   const meio = Date.UTC(x.getUTCFullYear() + 1, x.getUTCMonth(), x.getUTCDate());
   h += '<div class="aps-box"><h4>Linha do tempo da vigência</h4><div class="aps-bar">' + segs + '<span class="aps-mei" style="left:' + pc(meio) + '%"></span></div>' +
     '<div class="aps-esc"><span>' + dataBR(ini) + '</span><span>' + dataBR(meio) + '</span><span>' + dataBR(fim) + '</span></div>' +
-    '<div class="aps-leg"><span style="--c:#9fd3b2">APS pago</span><span style="--c:var(--b-amar)">Afastado, dentro dos 60 dias</span><span style="--c:var(--grena)">APS suspenso (corte)</span></div></div>';
+    '<div class="aps-leg"><span style="--c:#9fd3b2">APS pago</span><span style="--c:var(--b-amar)">Afastado, dentro do limite</span><span style="--c:var(--grena)">APS suspenso (corte)</span></div></div>';
   /* tabela dos afastamentos, com o acumulado e a situação de cada um */
   const tag = (c, t) => '<span class="aps-tag ' + c + '">' + t + '</span>';
   const rows = linhas.map((it, i) => {
     if (it.fora) return '<tr class="fora"><td class="n">' + (i + 1) + '</td><td>' + it.t + '</td><td>' + dataBR(it.os) + '</td><td>' + dataBR(it.oe) + '</td><td class="n">—</td><td class="n">—</td><td>' + tag('fora', 'Fora da vigência') + '</td></tr>';
     const st = it.cs === null ? tag('ok', 'Dentro do limite') : it.cs === it.s ? tag('cort', 'Suspenso o período todo') : tag('parc', 'Suspender a partir de ' + dataBR(it.cs) + ' (' + dias(it.cs, it.e) + ' d)');
-    return '<tr><td class="n">' + (i + 1) + '</td><td><b>' + it.t + '</b></td><td>' + dataBR(it.s) + (it.s !== it.os ? '*' : '') + '</td><td>' + dataBR(it.e) + (it.e !== it.oe ? '*' : '') + '</td><td class="n">' + fmt(it.n) + '</td><td class="n' + (it.acc > LIM ? ' exc' : '') + '">' + fmt(it.acc) + ' / ' + LIM + '</td><td>' + st + '</td></tr>';
+    return '<tr><td class="n">' + (i + 1) + '</td><td><b>' + it.t + '</b></td><td>' + dataBR(it.s) + (it.s !== it.os ? '*' : '') + '</td><td>' + dataBR(it.e) + (it.e !== it.oe ? '*' : '') + '</td><td class="n">' + fmt(it.n) + '</td><td class="n' + (it.acc > it.lim ? ' exc' : '') + '">' + fmt(it.acc) + ' / ' + it.lim + (it.ano ? ' (' + it.ano + ')' : '') + '</td><td>' + st + '</td></tr>';
   });
   h += '<h4 class="mem-t">Afastamentos lançados</h4>' + apsTab('', [['Nº', 1], ['Licença'], ['Início'], ['Fim'], ['Dias', 1], ['Acumulado', 1], ['Situação']], rows,
-    '<tfoot><tr><td colspan="4">Total na vigência</td><td class="n">' + fmt(afast) + '</td><td class="n' + (afast > LIM ? ' exc' : '') + '">' + fmt(afast) + ' / ' + LIM + '</td><td></td></tr></tfoot>');
-  if (!cortes.length) h += '<p class="aps-sem">Não há corte: o afastamento ficou dentro do limite de 60 dias.</p>';
+    '<tfoot><tr><td colspan="4">Total na vigência</td><td class="n">' + fmt(afast + acc.le1 + acc.le2) + '</td><td class="n' + (afast > LIM ? ' exc' : '') + '">LTS + LFC: ' + fmt(afast) + ' / ' + LIM + '</td><td></td></tr></tfoot>');
+  if (!cortes.length) h += '<p class="aps-sem">Não há corte: os afastamentos ficaram dentro dos limites.</p>';
   else {
     h += '<div class="aps-2"><div><h4 class="mem-t">Intervalos a cortar</h4>' + apsTab('corte', [['Cortar de'], ['Até'], ['Dias', 1], ['Licença']],
       cortes.map(c => '<tr><td>' + dataBR(c.s) + '</td><td>' + dataBR(c.e) + '</td><td class="n">' + dias(c.s, c.e) + '</td><td>' + c.t.join(' e ') + '</td></tr>'),
@@ -2680,6 +2694,7 @@ function calcularAps() {
       reativ.map(r => '<tr><td>' + dataBR(r.s) + '</td><td>' + dataBR(r.e) + '</td><td class="n">' + dias(r.s, r.e) + '</td></tr>')) : '<p class="aps-nota">Nenhum: a vigência do APS termina antes da volta.</p>') + '</div></div>';
   }
   if (fora) h += '<p class="aps-nota">* Data ajustada à vigência do APS. Os dias de afastamento fora da vigência não foram contados.</p>';
+  if (divid) h += '<p class="aps-nota">* Licença especial que passa do 1º para o 2º ano da vigência foi dividida entre os dois anos.</p>';
   $('aps-r').innerHTML = h;
 }
 $('fp-aps').addEventListener('input', calcularAps);
@@ -2889,7 +2904,7 @@ if (embutido) $('btn-imprimir').hidden = true;   /* a impressão é bloqueada de
 privado();
 abrirLista('le');
 abrirLista('tp');
-try { if (localStorage.getItem('lancRapido') === '1') definirPorta('rap', true); } catch (err) { /* sem armazenamento */ }
+definirPorta('rap', true);   /* modo avançado usa sempre o lançamento rápido (totais) */
 aplicarRapido();
 function corSexo() { const e = $('sexo'); e.classList.toggle('m', e.value === 'M'); e.classList.toggle('f', e.value === 'F'); }
 corSexo();
