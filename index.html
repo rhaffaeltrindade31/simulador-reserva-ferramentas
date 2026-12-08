@@ -215,7 +215,7 @@ select#sexo.f{background-color:#fde9e9;border-color:#b4262a;color:#7d1a1d;font-w
 .blocos{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 26px 8px}
 @media(max-width:820px){.blocos{grid-template-columns:1fr}}
 @media(max-width:640px){.folha-topo{padding:18px 16px 12px}.ident{padding:12px 16px}.aviso{margin:14px 16px 0}.hero{margin:14px 16px 0;padding:18px 18px 22px}.blocos{padding:14px 16px 6px}.det{margin:12px 16px 0}.nota{padding:12px 16px 18px}.copia{width:calc(100% - 32px);margin:0 16px 14px}.chip{min-width:0;flex:1 1 140px}}
-.bloco{border:1px solid var(--linha);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.bloco{border:1px solid var(--linha);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .bloco-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px;border-left:6px solid var(--cor);flex-wrap:wrap}
 .bloco-h h3{font-size:1.5rem;color:var(--tinta)}
 .bloco-h h3 small{font:400 .88rem var(--fonte-texto);color:var(--mu);margin-left:8px}
@@ -223,14 +223,15 @@ select#sexo.f{background-color:#fde9e9;border-color:#b4262a;color:#7d1a1d;font-w
 .bloco.g{--cor:var(--ouro)}.bloco.g .bloco-h{background:#fdf6d4}
 .bloco.m{--cor:var(--campo)}.bloco.m .bloco-h{background:#e5f4ea}
 .bloco-c{padding:2px 16px 12px;flex:1}
-.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:10px 0;border-bottom:1px dashed var(--linha);align-items:baseline}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:10px 0;border-bottom:1px solid #e9ede8;align-items:baseline}
+.ln .ref{font-size:.78rem;color:#555;background:#f1f1ee;border-radius:4px;padding:1px 6px;margin-left:8px;white-space:nowrap}
 .ln small{display:block;font-size:.82rem;color:var(--mu);line-height:1.35;margin-top:1px}
 .ln small .it{display:block}
 .ln b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .ln.neg b{color:var(--grena)}
 .ln.pos b{color:#8a6100}
-.ln.tot{border-bottom:0;margin:8px -16px 0;padding:11px 16px;background:var(--v0)}
-.ln.tot b{font-size:1.15rem}
+.ln.tot{border-bottom:0;margin:10px -4px 4px;padding:12px 14px;border-radius:8px;background:var(--v0)}
+.ln.tot b{font-size:1.2rem}
 .bloco-f{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 16px;border-top:1px solid var(--linha);font-weight:600}
 .bloco-f strong{font:700 1.7rem var(--fonte-titulo);font-variant-numeric:tabular-nums}
 .bloco-f small{font-weight:400;font-size:.85rem}
@@ -534,7 +535,7 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
   .topo{background:#fff;color:var(--tinta);border-bottom:2px solid var(--mata)}
   .topo h1{color:var(--mata)}.topo p{color:var(--mu)}
   .folha{border:0;margin:0}
-  .faixa,.hero::after,.bloco-h,.bloco-f,.ln.tot,.chip,.tag,.lt-fill,.lt-pt,.lt-rot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .faixa,.hero::after,.bloco-h,.bloco-f,.ln.tot,.ln .ref,.chip,.tag,.lt-fill,.lt-pt,.lt-rot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .hero{background:#fff;color:var(--tinta);border:2px solid var(--mata)}
   .hero-l,.hero-s{color:var(--mu)}
   .hero-d{color:var(--mata)}
@@ -813,12 +814,12 @@ input.inv:focus{outline-color:rgba(180,35,24,.25);border-color:#b42318}
       <div class="lt" id="x-lt"></div>
       <div class="blocos">
         <article class="bloco g">
-          <div class="bloco-h"><h3>Tempo Geral <small>regra dos 17%</small></h3><span id="x-meta"></span></div>
+          <div class="bloco-h"><h3>Tempo Geral</h3><span id="x-meta"></span></div>
           <div class="bloco-c" id="x-a"></div>
           <div class="bloco-f" id="x-af"></div>
         </article>
         <article class="bloco m">
-          <div class="bloco-h"><h3>Tempo Militar <small>DL 667/69, art. 24-G</small></h3><span>Base 9.125 d</span></div>
+          <div class="bloco-h"><h3>Tempo Militar</h3><span>Base 9.125 dias</span></div>
           <div class="bloco-c" id="x-b"></div>
           <div class="bloco-f" id="x-bf"></div>
         </article>
@@ -1242,6 +1243,15 @@ function somar(dias) {
   return { t: d.getTime(), str: pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(), ano: d.getUTCFullYear(), ja: false };
 }
 /* anos de 365 dias e meses de 30 dias: valor aproximado, só para conferência visual */
+function amdExt(total) {
+  const d = Math.max(0, Math.round(total)), a = Math.floor(d / 365), r = d % 365, m = Math.floor(r / 30), dd = r - m * 30;
+  const p = [];
+  if (a) p.push(a + (a === 1 ? ' ano' : ' anos'));
+  if (m) p.push(m + (m === 1 ? ' mês' : ' meses'));
+  if (dd || !p.length) p.push(dd + (dd === 1 ? ' dia' : ' dias'));
+  return p.length > 1 ? p.slice(0, -1).join(', ') + ' e ' + p[p.length - 1] : p[0];
+}
+const REF_G = 'DL 667/69, art. 24-G, inciso I', REF_M = 'DL 667/69, art. 24-G, parágrafo único';
 function amd(total) {
   const d = Math.max(0, Math.round(total)), a = Math.floor(d / 365), r = d % 365, m = Math.floor(r / 30);
   return a + 'a ' + m + 'm ' + (r - m * 30) + 'd';
@@ -1536,7 +1546,7 @@ function calcular(ev) {
 /* ---------- extrato ---------- */
 const dt = c => c.ja ? '31/12/2019 (já cumprido)' : c.str;
 const militar = (e, nd) => [e.posto, e.nome || nd].filter(Boolean).join(' ');
-const ln = (rot, val, cls, sub) => '<div class="ln ' + (cls || '') + '"><div>' + rot + (sub ? '<small>' + sub + '</small>' : '') + '</div><b>' + val + '</b></div>';
+const ln = (rot, val, cls, sub, ref) => '<div class="ln ' + (cls || '') + '"><div>' + rot + (ref ? '<span class="ref">' + ref + '</span>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</div><b>' + val + '</b></div>';
 
 function linhaDoTempo(r) {
   const ini = Date.UTC(2019, 11, 31), now = new Date(), hoje = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1571,7 +1581,7 @@ function render(u) {
   const lePos = cat ? cat.lePos : soma(i => i.l === 'le' && i.f === 'c'), le17 = cat ? cat.le17 : soma(i => i.l === 'le' && i.f === 'b');
   const tpPos = cat ? cat.tpPos : soma(i => i.l === 'tp' && i.t !== 'O' && i.f === 'c'), tp17 = cat ? cat.tp17 : soma(i => i.l === 'tp' && i.t !== 'O' && i.f === 'b');
   const outPos = cat ? cat.outPos : soma(i => i.t === 'O'), agreg = e.agreg || 0;
-  const topicos = arr => arr.filter(x => x[1]).map(x => '<span class="it">• ' + x[0] + ' − ' + fmt(x[1]) + ' d</span>').join('') || 'nenhum ajuste';
+  const topicos = arr => arr.filter(x => x[1]).map(x => '<span class="it">• ' + x[0] + ' − ' + fmt(x[1]) + ' dias</span>').join('') || 'nenhum ajuste';
 
   $('x-em').textContent = 'Emitido em ' + new Date().toLocaleDateString('pt-BR') + '.';
   const id = [['Militar estadual', militar(e, 'Não informado')], ['ID funcional', e.idf || 'Não informado'], ['OPM / CRPM', e.opm || 'Não informada']];
@@ -1586,7 +1596,7 @@ function render(u) {
   const nomeV = r.geralPrevalece ? 'Tempo Geral' : 'Tempo Militar', nomeO = r.geralPrevalece ? 'Tempo Militar' : 'Tempo Geral';
   const agora = new Date(), hojeT = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()), faltam = Math.round((venc.t - hojeT) / 864e5);
   const sub = venc.ja ? 'Os dois requisitos já estavam cumpridos em 31/12/2019.'
-    : faltam > 0 ? 'Faltam <b>' + fmt(faltam) + (faltam === 1 ? ' dia' : ' dias') + '</b> para completar os requisitos da reserva remunerada (≈ ' + amd(faltam) + ').'
+    : faltam > 0 ? 'Faltam <b>' + fmt(faltam) + (faltam === 1 ? ' dia' : ' dias') + '</b> para completar os requisitos da reserva remunerada (≈ ' + amdExt(faltam) + ').'
     : faltam === 0 ? 'Os requisitos da reserva remunerada se completam <b>hoje</b>.'
     : 'Os requisitos da reserva remunerada já foram completados há ' + fmt(-faltam) + (faltam === -1 ? ' dia' : ' dias') + '.';
   $('x-hero').innerHTML =
@@ -1596,26 +1606,26 @@ function render(u) {
     '<div class="chip' + (r.geralPrevalece ? '' : ' venceu') + '"><span>Tempo Militar</span><b>' + (r.concMilitar.ja ? 'Já cumprido' : r.concMilitar.str) + '</b></div></div>';
 
   $('x-lt').innerHTML = linhaDoTempo(r);
-  $('x-meta').textContent = 'Base ' + fmt(r.metaGeral) + ' d';
+  $('x-meta').textContent = 'Base ' + fmt(r.metaGeral) + ' dias';
   $('x-a').innerHTML =
-    ln('Tempo bruto no RHE', fmt(e.rheGeral) + ' d', '', 'Linha “Tempo Geral” do RHE em 31/12/2019') +
-    ln('Ajustes', '− ' + fmt(ajG) + ' d', ajG ? 'neg' : '', topicos([['ajuste do tempo privado', r.excedente], ['licença especial convertida pós 31/12/2019', lePos], ['tempo público averbado pós 31/12/2019', tpPos], ['outro tempo averbado pós 31/12/2019', outPos]])) +
-    ln('Tempo líquido em 31/12/2019', fmt(r.baseGeral) + ' d') +
-    ln('Faltava sem o acréscimo', fmt(r.falta) + ' d') +
+    ln('Tempo bruto no RHE', fmt(e.rheGeral) + ' dias', '', 'Linha “Tempo Geral” do RHE em 31/12/2019') +
+    ln('Ajustes', '− ' + fmt(ajG) + ' dias', ajG ? 'neg' : '', topicos([['ajuste do tempo privado', r.excedente], ['licença especial convertida pós 31/12/2019', lePos], ['tempo público averbado pós 31/12/2019', tpPos], ['outro tempo averbado pós 31/12/2019', outPos]])) +
+    ln('Tempo líquido em 31/12/2019', fmt(r.baseGeral) + ' dias') +
+    ln('Faltava sem o acréscimo', fmt(r.falta) + ' dias') +
     ln('Completaria sem o acréscimo', dt(somar(r.falta))) +
-    ln('Acréscimo: pedágio de 17%', '+ ' + fmt(r.pedagio) + ' d', 'pos', '17% de ' + fmt(r.falta) + ' d') +
-    (dG ? ln('Licenças e averbações pós-2019', '− ' + fmt(dG) + ' d', 'neg') : '') +
-    ln('Total com o acréscimo', fmt(r.saldoGeral) + ' d', 'tot', '≈ ' + amd(r.saldoGeral));
+    ln('Acréscimo', '+ ' + fmt(r.pedagio) + ' dias', 'pos', 'pedágio de 17% sobre ' + fmt(r.falta) + ' dias', REF_G) +
+    (dG ? ln('Licenças e averbações pós-2019', '− ' + fmt(dG) + ' dias', 'neg') : '') +
+    ln('Total com o acréscimo', fmt(r.saldoGeral) + ' dias', 'tot');
   $('x-af').innerHTML = '<span>Conclui em</span><strong>' + dt(r.concGeral) + '</strong>';
 
   $('x-b').innerHTML =
-    ln('Tempo bruto no RHE', fmt(e.rheMilitar) + ' d', '', 'Linha “Tempo de Serviço Público” do RHE em 31/12/2019') +
-    ln('Ajustes', '− ' + fmt(ajM) + ' d', ajM ? 'neg' : '', topicos([['licença especial convertida após 24/07/2017', le17 + lePos], ['tempo público averbado após 24/07/2017', tp17 + tpPos], ['agregação (alíneas “p” e “i”)', agreg]])) +
-    ln('Tempo líquido em 31/12/2019', fmt(r.baseMilitar) + ' d') +
-    ln('Faltava sem o acréscimo', fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' d') +
+    ln('Tempo bruto no RHE', fmt(e.rheMilitar) + ' dias', '', 'Linha “Tempo de Serviço Público” do RHE em 31/12/2019') +
+    ln('Ajustes', '− ' + fmt(ajM) + ' dias', ajM ? 'neg' : '', topicos([['licença especial convertida após 24/07/2017', le17 + lePos], ['tempo público averbado após 24/07/2017', tp17 + tpPos], ['agregação (alíneas “p” e “i”)', agreg]])) +
+    ln('Tempo líquido em 31/12/2019', fmt(r.baseMilitar) + ' dias') +
+    ln('Faltava sem o acréscimo', fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' dias') +
     ln('Completaria sem o acréscimo', dt(r.concMilSem)) +
-    ln('Acréscimo da tabela progressiva', '+ ' + fmt(r.metaMilitar - BASE_MILITAR) + ' d', 'pos', 'ano de referência ' + anoTabela(r.anoTab) + ', ' + exigido(r.tab[1])) +
-    ln('Total com o acréscimo', fmt(r.saldoMilitar) + ' d', 'tot', fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' + ' + fmt(r.metaMilitar - BASE_MILITAR) + ' d, ≈ ' + amd(r.saldoMilitar));
+    ln('Acréscimo', '+ ' + fmt(r.metaMilitar - BASE_MILITAR) + ' dias', 'pos', 'ano de referência ' + anoTabela(r.anoTab) + ', ' + exigido(r.tab[1]), REF_M) +
+    ln('Total com o acréscimo', fmt(r.saldoMilitar) + ' dias', 'tot');
   $('x-bf').innerHTML = '<span>Conclui em</span><strong>' + dt(r.concMilitar) + '</strong>';
 
   $('x-det').hidden = !itens.length;
@@ -1631,52 +1641,52 @@ function render(u) {
   const anoT = anoTabela(r.anoTab);
   $('x-mem-c').innerHTML =
     mem('Tempo Geral (regra dos 17%)', [
-      ['Tempo Geral no RHE', 'Linha “Tempo Geral” em 31/12/2019', fmt(e.rheGeral) + ' d'],
-      ['Ajuste do tempo privado', 'tempo privado informado: ' + fmt(e.privado) + ' d', fmt(r.excedente) + ' d'],
-      ['Períodos posteriores a 31/12/2019', 'licenças e averbações lançadas', fmt(dG) + ' d'],
-      ['Base líquida em 31/12/2019', fmt(e.rheGeral) + ' − ' + fmt(r.excedente) + ' − ' + fmt(dG), fmt(r.baseGeral) + ' d'],
-      ['Meta do Tempo Geral', e.sexo === 'M' ? 'masculino' : 'feminino', fmt(r.metaGeral) + ' d'],
-      ['Faltava sem o acréscimo', fmt(r.metaGeral) + ' − ' + fmt(r.baseGeral), fmt(r.falta) + ' d'],
-      ['Pedágio de 17%', fmt(r.falta) + ' × 17%', fmt(r.pedagio) + ' d'],
-      ['Períodos pós-2019', 'abate do saldo', '− ' + fmt(dG) + ' d'],
-      ['Saldo a cumprir', fmt(r.falta) + ' + ' + fmt(r.pedagio) + ' − ' + fmt(dG), fmt(r.saldoGeral) + ' d'],
-      ['Data de conclusão', '31/12/2019 + ' + fmt(r.saldoGeral) + ' d', dt(r.concGeral)]
+      ['Tempo Geral no RHE', 'Linha “Tempo Geral” em 31/12/2019', fmt(e.rheGeral) + ' dias'],
+      ['Ajuste do tempo privado', 'tempo privado informado: ' + fmt(e.privado) + ' dias', fmt(r.excedente) + ' dias'],
+      ['Períodos posteriores a 31/12/2019', 'licenças e averbações lançadas', fmt(dG) + ' dias'],
+      ['Base líquida em 31/12/2019', fmt(e.rheGeral) + ' − ' + fmt(r.excedente) + ' − ' + fmt(dG), fmt(r.baseGeral) + ' dias'],
+      ['Meta do Tempo Geral', e.sexo === 'M' ? 'masculino' : 'feminino', fmt(r.metaGeral) + ' dias'],
+      ['Faltava sem o acréscimo', fmt(r.metaGeral) + ' − ' + fmt(r.baseGeral), fmt(r.falta) + ' dias'],
+      ['Pedágio de 17%', fmt(r.falta) + ' × 17%', fmt(r.pedagio) + ' dias'],
+      ['Períodos pós-2019', 'abate do saldo', '− ' + fmt(dG) + ' dias'],
+      ['Saldo a cumprir', fmt(r.falta) + ' + ' + fmt(r.pedagio) + ' − ' + fmt(dG), fmt(r.saldoGeral) + ' dias'],
+      ['Data de conclusão', '31/12/2019 + ' + fmt(r.saldoGeral) + ' dias', dt(r.concGeral)]
     ]) +
     mem('Tempo Militar (tabela progressiva)', [
-      ['Tempo de Serviço Público no RHE', 'Linha “Tempo de Serviço Público” em 31/12/2019', fmt(e.rheMilitar) + ' d'],
-      ['Licenças e averbações de 25/07/2017 a 31/12/2019', '-', fmt(e.d17) + ' d'],
-      ['Licenças e averbações públicas após 31/12/2019', '-', fmt(e.dPos) + ' d'],
-      ['Base líquida em 31/12/2019', fmt(e.rheMilitar) + ' − ' + fmt(e.d17) + ' − ' + fmt(e.dPos), fmt(r.baseMilitar) + ' d'],
+      ['Tempo de Serviço Público no RHE', 'Linha “Tempo de Serviço Público” em 31/12/2019', fmt(e.rheMilitar) + ' dias'],
+      ['Licenças e averbações de 25/07/2017 a 31/12/2019', '-', fmt(e.d17) + ' dias'],
+      ['Licenças e averbações públicas após 31/12/2019', '-', fmt(e.dPos) + ' dias'],
+      ['Base líquida em 31/12/2019', fmt(e.rheMilitar) + ' − ' + fmt(e.d17) + ' − ' + fmt(e.dPos), fmt(r.baseMilitar) + ' dias'],
       ['Tempo Geral se completa em', 'com o pedágio de 17%', String(r.concGeral.ano)],
-      ['Tempo Militar sem acréscimo se completaria em', '9.125 − ' + fmt(r.baseMilitar) + ' = ' + fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' d', r.concMilSem.ja ? '31/12/2019 (já cumprido)' : r.concMilSem.str],
+      ['Tempo Militar sem acréscimo se completaria em', '9.125 − ' + fmt(r.baseMilitar) + ' = ' + fmt(Math.max(0, BASE_MILITAR - r.baseMilitar)) + ' dias', r.concMilSem.ja ? '31/12/2019 (já cumprido)' : r.concMilSem.str],
       ['Ano de referência inicial', 'o mais tardio dos dois anos', anoTabela(r.anoInicial)],
       ['Ano da tabela aplicado', r.anoTab === r.anoInicial ? 'o Tempo Militar conclui no ano da tabela' : 'com o acréscimo, o Tempo Militar caiu em ano posterior; a tabela foi reaplicada até o ano coincidir', anoT],
-      ['Meta do Tempo Militar', exigido(r.tab[1]) + ' (acréscimo de ' + fmt(r.tab[2]) + ' d)', fmt(r.metaMilitar) + ' d'],
-      ['Saldo a cumprir', fmt(r.metaMilitar) + ' − ' + fmt(r.baseMilitar), fmt(r.saldoMilitar) + ' d'],
-      ['Data de conclusão', '31/12/2019 + ' + fmt(r.saldoMilitar) + ' d', dt(r.concMilitar)]
+      ['Meta do Tempo Militar', exigido(r.tab[1]) + ' (acréscimo de ' + fmt(r.tab[2]) + ' dias)', fmt(r.metaMilitar) + ' dias'],
+      ['Saldo a cumprir', fmt(r.metaMilitar) + ' − ' + fmt(r.baseMilitar), fmt(r.saldoMilitar) + ' dias'],
+      ['Data de conclusão', '31/12/2019 + ' + fmt(r.saldoMilitar) + ' dias', dt(r.concMilitar)]
     ]) +
     mem('Resultado', [
       ['Requisito que prevalece', 'a data mais tardia entre os dois', nomeV],
       ['Data da reserva remunerada', '', venc.str],
-      ['Diferença entre os dois requisitos', '', fmt(r.dif) + ' d']
+      ['Diferença entre os dois requisitos', '', fmt(r.dif) + ' dias']
     ]);
   /* memória de cálculo resumida: substitui a versão longa montada acima */
   const falMil = Math.max(0, BASE_MILITAR - r.baseMilitar);
   $('x-mem-c').innerHTML =
     mem('Tempo Geral (regra dos 17%)', [
-      ['Tempo líquido', fmt(e.rheGeral) + ' − ' + fmt(r.excedente) + ' (ajuste privado) − ' + fmt(dG) + ' (pós-2019)', fmt(r.baseGeral) + ' d'],
-      ['Faltava sem o acréscimo', fmt(r.metaGeral) + ' (meta) − ' + fmt(r.baseGeral) + '. Sem acréscimo, completaria em ' + dt(somar(r.falta)), fmt(r.falta) + ' d'],
-      ['Acréscimo de 17%', fmt(r.falta) + ' × 17%', '+ ' + fmt(r.pedagio) + ' d'],
-      ['Total com o acréscimo', fmt(r.falta) + ' + ' + fmt(r.pedagio) + ' − ' + fmt(dG) + ' (pós-2019)', fmt(r.saldoGeral) + ' d'],
-      ['Conclusão', '31/12/2019 + ' + fmt(r.saldoGeral) + ' d', dt(r.concGeral)]
+      ['Tempo líquido', fmt(e.rheGeral) + ' − ' + fmt(r.excedente) + ' (ajuste privado) − ' + fmt(dG) + ' (pós-2019)', fmt(r.baseGeral) + ' dias'],
+      ['Faltava sem o acréscimo', fmt(r.metaGeral) + ' (meta) − ' + fmt(r.baseGeral) + '. Sem acréscimo, completaria em ' + dt(somar(r.falta)), fmt(r.falta) + ' dias'],
+      ['Acréscimo de 17%', fmt(r.falta) + ' × 17%', '+ ' + fmt(r.pedagio) + ' dias'],
+      ['Total com o acréscimo', fmt(r.falta) + ' + ' + fmt(r.pedagio) + ' − ' + fmt(dG) + ' (pós-2019)', fmt(r.saldoGeral) + ' dias'],
+      ['Conclusão', '31/12/2019 + ' + fmt(r.saldoGeral) + ' dias', dt(r.concGeral)]
     ]) +
     mem('Tempo Militar (tabela progressiva)', [
-      ['Tempo líquido', fmt(e.rheMilitar) + ' − ' + fmt(e.d17) + ' (2017 a 2019) − ' + fmt(e.dPos) + ' (pós-2019)' + (e.agreg ? ' − ' + fmt(e.agreg) + ' (agregação)' : ''), fmt(r.baseMilitar) + ' d'],
-      ['Faltava sem o acréscimo', fmt(BASE_MILITAR) + ' (meta) − ' + fmt(r.baseMilitar) + '. Sem acréscimo, completaria em ' + dt(r.concMilSem), fmt(falMil) + ' d'],
+      ['Tempo líquido', fmt(e.rheMilitar) + ' − ' + fmt(e.d17) + ' (2017 a 2019) − ' + fmt(e.dPos) + ' (pós-2019)' + (e.agreg ? ' − ' + fmt(e.agreg) + ' (agregação)' : ''), fmt(r.baseMilitar) + ' dias'],
+      ['Faltava sem o acréscimo', fmt(BASE_MILITAR) + ' (meta) − ' + fmt(r.baseMilitar) + '. Sem acréscimo, completaria em ' + dt(r.concMilSem), fmt(falMil) + ' dias'],
       ['Ano da tabela', 'Tempo Geral em ' + r.concGeral.ano + ', Tempo Militar sem acréscimo em ' + r.concMilSem.ano + ': vale o mais tardio' + (r.anoTab !== r.anoInicial ? '; com o acréscimo caiu em ano posterior e a tabela foi reaplicada' : ''), anoT],
-      ['Acréscimo da tabela', exigido(r.tab[1]) + ': meta de ' + fmt(r.metaMilitar) + ' − ' + fmt(BASE_MILITAR), '+ ' + fmt(r.metaMilitar - BASE_MILITAR) + ' d'],
-      ['Total com o acréscimo', fmt(falMil) + ' (faltava) + ' + fmt(r.metaMilitar - BASE_MILITAR) + ' (acréscimo)', fmt(r.saldoMilitar) + ' d'],
-      ['Conclusão', '31/12/2019 + ' + fmt(r.saldoMilitar) + ' d', dt(r.concMilitar)]
+      ['Acréscimo da tabela', exigido(r.tab[1]) + ': meta de ' + fmt(r.metaMilitar) + ' − ' + fmt(BASE_MILITAR), '+ ' + fmt(r.metaMilitar - BASE_MILITAR) + ' dias'],
+      ['Total com o acréscimo', fmt(falMil) + ' (faltava) + ' + fmt(r.metaMilitar - BASE_MILITAR) + ' (acréscimo)', fmt(r.saldoMilitar) + ' dias'],
+      ['Conclusão', '31/12/2019 + ' + fmt(r.saldoMilitar) + ' dias', dt(r.concMilitar)]
     ]) +
     '<p style="margin:14px 0 0;font-weight:600;color:var(--mata)">Resultado: ' + venc.str + ', prevalece o ' + nomeV + (r.dif ? ' (' + fmt(r.dif) + ' dias depois do ' + (r.geralPrevalece ? 'Tempo Militar' : 'Tempo Geral') + ')' : '') + '.</p>';
   simular();
@@ -1742,7 +1752,7 @@ function simular() {
   box.innerHTML = nh +
     '<div class="sim-out"><div class="sim-card"><span>Reserva simulada</span><strong>' + f2.str + '</strong>' +
     '<em' + (ant > 0 ? '' : ' class="zero"') + '>' + (ant > 0 ? 'antecipa ' + fmt(ant) + (ant === 1 ? ' dia' : ' dias') : ant < 0 ? 'adia ' + fmt(-ant) + ' dias' : 'sem efeito na data') + '</em>' +
-    '<small>' + (falt > 0 ? 'Faltariam <b>' + fmt(falt) + (falt === 1 ? ' dia' : ' dias') + '</b> (≈ ' + amd(falt) + ')' : falt === 0 ? 'Completaria <b>hoje</b>' : 'Já estaria completo há ' + fmt(-falt) + (falt === -1 ? ' dia' : ' dias')) + '<br>Sem averbar: ' + f1.str + '</small></div>' +
+    '<small>' + (falt > 0 ? 'Faltariam <b>' + fmt(falt) + (falt === 1 ? ' dia' : ' dias') + '</b> (≈ ' + amdExt(falt) + ')' : falt === 0 ? 'Completaria <b>hoje</b>' : 'Já estaria completo há ' + fmt(-falt) + (falt === -1 ? ' dia' : ' dias')) + '<br>Sem averbar: ' + f1.str + '</small></div>' +
     '<div class="sim-res"><table><thead><tr><th>Requisito</th><th>Sem averbar</th><th>Averbando hoje</th><th>Efeito</th></tr></thead><tbody>' +
     lin('Tempo Geral', porG, dt(r.concGeral), dt(r2.concGeral)) + ef(r.concGeral, r2.concGeral) + '</td></tr>' +
     lin('Tempo Militar', porM, dt(r.concMilitar), dt(r2.concMilitar)) + ef(r.concMilitar, r2.concMilitar) + '</td></tr>' +
@@ -1778,7 +1788,7 @@ function resumoDados(u) {
   const agora = new Date(), hojeT = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate());
   const faltam = Math.round((venc.t - hojeT) / 864e5);
   const situacao = venc.ja ? 'requisitos já cumpridos em 31/12/2019'
-    : faltam > 0 ? fmt(faltam) + (faltam === 1 ? ' dia' : ' dias') + ' (≈ ' + amd(faltam) + ')'
+    : faltam > 0 ? fmt(faltam) + (faltam === 1 ? ' dia' : ' dias') + ' (≈ ' + amdExt(faltam) + ')'
     : faltam === 0 ? 'os requisitos se completam hoje'
     : 'requisitos completados há ' + fmt(-faltam) + (faltam === -1 ? ' dia' : ' dias');
   /* mesmos números dos blocos Tempo Geral e Tempo Militar do extrato */
@@ -1787,8 +1797,8 @@ function resumoDados(u) {
   const lePos = cat ? cat.lePos : soma(i => i.l === 'le' && i.f === 'c'), le17 = cat ? cat.le17 : soma(i => i.l === 'le' && i.f === 'b');
   const tpPos = cat ? cat.tpPos : soma(i => i.l === 'tp' && i.t !== 'O' && i.f === 'c'), tp17 = cat ? cat.tp17 : soma(i => i.l === 'tp' && i.t !== 'O' && i.f === 'b');
   const outPos = cat ? cat.outPos : soma(i => i.t === 'O'), agreg = e.agreg || 0;
-  const tops = arr => arr.filter(x => x[1]).map(x => x[0] + ' − ' + fmt(x[1]) + ' d');
-  const d = v => fmt(v) + ' d', falMil = Math.max(0, BASE_MILITAR - r.baseMilitar);
+  const tops = arr => arr.filter(x => x[1]).map(x => x[0] + ' − ' + fmt(x[1]) + ' dias');
+  const d = v => fmt(v) + ' dias', falMil = Math.max(0, BASE_MILITAR - r.baseMilitar);
   /* linha: [rótulo, valor, estilo ('f' destaque, 'n' negrito), detalhes] */
   const secoes = [
     { t: 'Identificação', w: '👤 *IDENTIFICAÇÃO*', l: [
@@ -1801,25 +1811,25 @@ function resumoDados(u) {
       /* os dias que faltam (contados de hoje) ficam só na tela; o que é copiado ou exportado não envelhece */
       [venc.ja ? 'Requisitos já cumpridos em' : 'Requisitos cumpridos em', venc.str, 'f']
     ] },
-    { t: 'Tempo Geral (regra dos 17%) · Base ' + d(r.metaGeral), w: '🟡 *TEMPO GERAL*\n_Regra dos 17% · base ' + d(r.metaGeral) + '_', l: [
+    { t: 'Tempo Geral · Base ' + d(r.metaGeral), w: '🟡 *TEMPO GERAL*\n_Base ' + d(r.metaGeral) + '_', l: [
       ['Tempo bruto no RHE', d(e.rheGeral)],
       ['Ajustes', '− ' + d(ajG), '', tops([['ajuste do tempo privado', r.excedente], ['licença especial convertida pós 31/12/2019', lePos], ['tempo público averbado pós 31/12/2019', tpPos], ['outro tempo averbado pós 31/12/2019', outPos]])],
       ['Tempo líquido em 31/12/2019', d(r.baseGeral)],
       ['Faltava sem o acréscimo', d(r.falta)],
       ['Completaria sem o acréscimo', dt(somar(r.falta))],
-      ['Acréscimo (pedágio de 17%)', '+ ' + d(r.pedagio)]
+      ['Acréscimo (' + REF_G + ')', '+ ' + d(r.pedagio), '', ['pedágio de 17% sobre ' + d(r.falta)]]
     ].concat(dG ? [['Licenças e averbações pós-2019', '− ' + d(dG)]] : []).concat([
-      ['Total com o acréscimo', d(r.saldoGeral) + ' (≈ ' + amd(r.saldoGeral) + ')', 'n'],
+      ['Total com o acréscimo', d(r.saldoGeral), 'n'],
       ['Conclui em', dt(r.concGeral), 'n']
     ]) },
-    { t: 'Tempo Militar (DL 667/69, art. 24-G) · Base ' + d(BASE_MILITAR), w: '🟢 *TEMPO MILITAR*\n_DL 667/69, art. 24-G · base ' + d(BASE_MILITAR) + '_', l: [
+    { t: 'Tempo Militar · Base ' + d(BASE_MILITAR), w: '🟢 *TEMPO MILITAR*\n_Base ' + d(BASE_MILITAR) + '_', l: [
       ['Tempo bruto no RHE', d(e.rheMilitar)],
       ['Ajustes', '− ' + d(ajM), '', tops([['licença especial convertida após 24/07/2017', le17 + lePos], ['tempo público averbado após 24/07/2017', tp17 + tpPos], ['agregação (alíneas “p” e “i”)', agreg]])],
       ['Tempo líquido em 31/12/2019', d(r.baseMilitar)],
       ['Faltava sem o acréscimo', d(falMil)],
       ['Completaria sem o acréscimo', dt(r.concMilSem)],
-      ['Acréscimo da tabela progressiva', '+ ' + d(r.metaMilitar - BASE_MILITAR), '', ['ano de referência ' + anoTabela(r.anoTab) + ', ' + exigido(r.tab[1])]],
-      ['Total com o acréscimo', d(r.saldoMilitar) + ' (≈ ' + amd(r.saldoMilitar) + ')', 'n'],
+      ['Acréscimo (' + REF_M + ')', '+ ' + d(r.metaMilitar - BASE_MILITAR), '', ['ano de referência ' + anoTabela(r.anoTab) + ', ' + exigido(r.tab[1])]],
+      ['Total com o acréscimo', d(r.saldoMilitar), 'n'],
       ['Conclui em', dt(r.concMilitar), 'n']
     ] }
   ];
@@ -1844,13 +1854,13 @@ function resumoTexto(u) {
   const R = resumoDados(u), t = [], NB = '\u00a0';
   const CURTO = {
     'Militar estadual': 'Militar', 'Tempo líquido em 31/12/2019': 'Tempo líquido', 'Faltava sem o acréscimo': 'Faltava',
-    'Completaria sem o acréscimo': 'Completaria sem acréscimo', 'Acréscimo (pedágio de 17%)': 'Pedágio de 17%',
-    'Licenças e averbações pós-2019': 'Pós-2019', 'Acréscimo da tabela progressiva': 'Acréscimo da tabela',
+    'Completaria sem o acréscimo': 'Completaria sem acréscimo',
+    'Licenças e averbações pós-2019': 'Pós-2019',
     'Total com o acréscimo': 'Total com o acréscimo'
   };
-  const fixo = v => v.replace(/ d\b/g, NB + 'd').replace(/([−+≈]) /g, '$1' + NB).replace(/\((≈[^)]*)\)/g, m => m.replace(/ /g, NB));
+  const fixo = v => v.replace(/ dias\b/g, NB + 'dias').replace(/ d\b/g, NB + 'd').replace(/([−+≈]) /g, '$1' + NB).replace(/\((≈[^)]*)\)/g, m => m.replace(/ /g, NB));
   const det = x => x.replace('licença especial convertida', 'licença especial').replace('tempo público averbado', 'tempo público')
-    .replace('ajuste do tempo privado', 'ajuste privado').replace(/ − ([\d.]+ d)$/, ': $1');
+    .replace('ajuste do tempo privado', 'ajuste privado').replace(/ − ([\d.]+ dias)$/, ': $1');
   t.push('📋 *RESERVA REMUNERADA – BM/RS*', '_' + R.sub + '_');
   R.secoes.forEach(s => {
     t.push('', s.w);
@@ -1896,7 +1906,7 @@ function seiHTML(u) {
   const { r } = u, F = "font-family:Calibri,Arial,Helvetica,sans-serif;";
   const venc = fimDe(r), agora = new Date(), hojeT = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()), faltam = Math.round((venc.t - hojeT) / 864e5);
   const sub = venc.ja ? 'Os dois requisitos já estavam cumpridos em 31/12/2019.'
-    : faltam > 0 ? 'Faltam <b>' + fmt(faltam) + (faltam === 1 ? ' dia' : ' dias') + '</b> para completar os requisitos da reserva remunerada (≈ ' + amd(faltam) + ').'
+    : faltam > 0 ? 'Faltam <b>' + fmt(faltam) + (faltam === 1 ? ' dia' : ' dias') + '</b> para completar os requisitos da reserva remunerada (≈ ' + amdExt(faltam) + ').'
     : faltam === 0 ? 'Os requisitos da reserva remunerada se completam <b>hoje</b>.'
     : 'Os requisitos da reserva remunerada já foram completados há ' + fmt(-faltam) + (faltam === -1 ? ' dia' : ' dias') + '.';
   const chip = (nome, c, vence) => '<td style="' + F + 'background:' + (vence ? '#3d5a1f' : '#1f5236') + ';border:' + (vence ? '2px solid #f9eb23' : '2px solid #1f5236') + ';padding:6px 14px;color:#ffffff;">' +
@@ -1913,8 +1923,8 @@ function seiHTML(u) {
   /* linhas dos blocos lidas do extrato na tela, iguais ao que o operador vê */
   const linhas = id => [...$(id).querySelectorAll('.ln')].map(el => {
     const d = el.querySelector('div'), sm = d.querySelector('small'), rot = [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
-    const subt = sm ? [...sm.childNodes].map(n => n.textContent.trim()).filter(Boolean).join('<br>') : '';
-    return { rot, sub: subt, val: el.querySelector('b').textContent, neg: el.classList.contains('neg'), pos: el.classList.contains('pos'), tot: el.classList.contains('tot') };
+    const subt = sm ? [...sm.childNodes].map(n => n.textContent.trim()).filter(Boolean).join('<br>') : '', rf = d.querySelector('.ref');
+    return { rot, ref: rf ? rf.textContent : '', sub: subt, val: el.querySelector('b').textContent, neg: el.classList.contains('neg'), pos: el.classList.contains('pos'), tot: el.classList.contains('tot') };
   });
   const bloco = (titulo, nota, base, id, fim, cor, fundoH, fundoF, tinta) => {
     let h = '<table cellspacing="0" cellpadding="0" style="' + F + 'border-collapse:collapse;width:100%;border:1px solid #d3dbd3;">' +
@@ -1922,28 +1932,28 @@ function seiHTML(u) {
       '<td style="' + F + 'background:' + fundoH + ';padding:8px 12px;text-align:right;white-space:nowrap;font-size:10pt;color:#4a5b50;"><b>' + base + '</b></td></tr>';
     linhas(id).forEach(l => {
       const fundo = l.tot ? 'background:#f6faf7;' : '', corV = l.neg ? '#b4262a' : l.pos ? '#8a6100' : '#17211b';
-      h += '<tr><td style="' + F + fundo + 'padding:6px 12px;border-top:1px dashed #d3dbd3;font-size:10.5pt;color:#17211b;">' + l.rot + (l.sub ? '<br><span style="font-size:8.5pt;color:#4a5b50;">' + l.sub + '</span>' : '') + '</td>' +
-        '<td style="' + F + fundo + 'padding:6px 12px;border-top:1px dashed #d3dbd3;text-align:right;white-space:nowrap;vertical-align:top;font-size:' + (l.tot ? '12pt' : '10.5pt') + ';color:' + corV + ';"><b>' + l.val + '</b></td></tr>';
+      h += '<tr><td style="' + F + fundo + 'padding:6px 12px;border-top:1px solid #e3e8e2;font-size:10.5pt;color:#17211b;">' + l.rot + (l.ref ? ' <span style="font-size:8.5pt;color:#555555;background:#f1f1ee;padding:0 5px;">' + l.ref + '</span>' : '') + (l.sub ? '<br><span style="font-size:8.5pt;color:#4a5b50;">' + l.sub + '</span>' : '') + '</td>' +
+        '<td style="' + F + fundo + 'padding:6px 12px;border-top:1px solid #e3e8e2;text-align:right;white-space:nowrap;vertical-align:top;font-size:' + (l.tot ? '12pt' : '10.5pt') + ';color:' + corV + ';"><b>' + l.val + '</b></td></tr>';
     });
     h += '<tr><td style="' + F + 'background:' + fundoF + ';padding:8px 12px;border-top:1px solid #d3dbd3;font-size:10.5pt;color:' + tinta + ';"><b>Conclui em</b></td>' +
       '<td style="' + F + 'background:' + fundoF + ';padding:8px 12px;border-top:1px solid #d3dbd3;text-align:right;white-space:nowrap;font-size:18pt;color:' + tinta + ';"><b>' + fim + '</b></td></tr></table>';
     return h;
   };
   const blocos = '<table cellspacing="0" cellpadding="0" style="' + F + 'border-collapse:collapse;width:100%;margin-top:12px;"><tr>' +
-    '<td style="width:49%;vertical-align:top;padding:0;">' + bloco('Tempo Geral', 'regra dos 17%', 'Base ' + fmt(r.metaGeral) + ' d', 'x-a', dt(r.concGeral), '#d9a800', '#fdf6d4', '#fbeeb0', '#4f3d00') + '</td>' +
+    '<td style="width:49%;vertical-align:top;padding:0;">' + bloco('Tempo Geral', '', 'Base ' + fmt(r.metaGeral) + ' dias', 'x-a', dt(r.concGeral), '#d9a800', '#fdf6d4', '#fbeeb0', '#4f3d00') + '</td>' +
     '<td style="width:2%;padding:0;">&nbsp;</td>' +
-    '<td style="width:49%;vertical-align:top;padding:0;">' + bloco('Tempo Militar', 'DL 667/69, art. 24-G', 'Base ' + fmt(BASE_MILITAR) + ' d', 'x-b', dt(r.concMilitar), '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24') + '</td>' +
+    '<td style="width:49%;vertical-align:top;padding:0;">' + bloco('Tempo Militar', '', 'Base ' + fmt(BASE_MILITAR) + ' dias', 'x-b', dt(r.concMilitar), '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24') + '</td>' +
     '</tr></table>';
   return '<div style="' + F + 'width:100%;max-width:980px;">' + hero + blocos + '</div><p>&nbsp;</p>';
 }
 function seiTexto(u) {
   const { r } = u, v = fimDe(u.r);
   const bl = id => [...$(id).querySelectorAll('.ln')].map(el => {
-    const d = el.querySelector('div'); return [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() + ': ' + el.querySelector('b').textContent;
+    const d = el.querySelector('div'), rf = d.querySelector('.ref'); return [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() + (rf ? ' (' + rf.textContent + ')' : '') + ': ' + el.querySelector('b').textContent;
   });
   return ['Requisitos cumpridos em ' + v.str, 'Tempo Geral: ' + dt(r.concGeral) + ' · Tempo Militar: ' + dt(r.concMilitar), '',
-    'TEMPO GERAL (regra dos 17%) · Base ' + fmt(r.metaGeral) + ' d', ...bl('x-a'), 'Conclui em: ' + dt(r.concGeral), '',
-    'TEMPO MILITAR (DL 667/69, art. 24-G) · Base ' + fmt(BASE_MILITAR) + ' d', ...bl('x-b'), 'Conclui em: ' + dt(r.concMilitar)].join('\n');
+    'TEMPO GERAL · Base ' + fmt(r.metaGeral) + ' dias', ...bl('x-a'), 'Conclui em: ' + dt(r.concGeral), '',
+    'TEMPO MILITAR · Base ' + fmt(BASE_MILITAR) + ' dias', ...bl('x-b'), 'Conclui em: ' + dt(r.concMilitar)].join('\n');
 }
 /* desenha o destaque e os dois blocos numa imagem PNG, igual ao extrato da tela (o editor do SEI não guarda o estilo do HTML colado) */
 async function seiImagem(u) {
@@ -1959,8 +1969,8 @@ async function seiImagem(u) {
   const linhas = id => [...$(id).querySelectorAll('.ln')].map(el => {
     const d = el.querySelector('div'), sm = d.querySelector('small');
     const rot = [...d.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
-    const subs = sm ? (sm.querySelector('.it') ? [...sm.querySelectorAll('.it')].map(x => x.textContent.trim()) : [sm.textContent.trim()]) : [];
-    return { rot, subs, val: el.querySelector('b').textContent, neg: el.classList.contains('neg'), pos: el.classList.contains('pos'), tot: el.classList.contains('tot') };
+    const subs = sm ? (sm.querySelector('.it') ? [...sm.querySelectorAll('.it')].map(x => x.textContent.trim()) : [sm.textContent.trim()]) : [], rf = d.querySelector('.ref');
+    return { rot, ref: rf ? rf.textContent : '', subs, val: el.querySelector('b').textContent, neg: el.classList.contains('neg'), pos: el.classList.contains('pos'), tot: el.classList.contains('tot') };
   });
   const BW = (W - GAP) / 2, IN = 16;
   /* mede a altura de cada linha de um bloco */
@@ -2022,20 +2032,22 @@ async function seiImagem(u) {
     font(600, 14.7, TXT); c.textAlign = 'right'; c.fillText(base, x0 + BW - 16, y0 + 32); c.textAlign = 'left';
     let y = y0 + HH + 2;
     ls.forEach((l, i) => {
-      if (l.tot) { c.fillStyle = '#f6faf7'; c.fillRect(x0 + 1, y, BW - 2, l.h + (i === ls.length - 1 ? corpo - ls.reduce((t, q) => t + q.h, 0) - 2 : 0)); }
+      if (l.tot) { c.fillStyle = '#f6faf7'; rr(x0 + 12, y + 4, BW - 24, l.h - 2, 8); c.fill(); }
       let yy = y + 24;
-      font(400, 16, TXT); c.fillStyle = '#17211b'; l.rl.forEach(t => { c.fillText(t, x0 + IN, yy); yy += 22; });
-      font(400, 13, TXT); c.fillStyle = '#4a5b50'; yy -= 3; l.sl.forEach(t => { c.fillText(t, x0 + IN, yy); yy += 17; });
-      font(700, l.tot ? 18.4 : 16, TXT); c.fillStyle = l.neg ? '#b4262a' : l.pos ? '#8a6100' : '#17211b'; c.textAlign = 'right'; c.fillText(l.val, x0 + BW - IN, y + 24); c.textAlign = 'left';
+      const tx = x0 + IN + (l.tot ? 12 : 0);
+      font(400, 16, TXT); c.fillStyle = '#17211b'; l.rl.forEach(t => { c.fillText(t, tx, yy); yy += 22; });
+      if (l.ref) { font(400, 16, TXT); const rx = x0 + IN + larg(l.rl[l.rl.length - 1]) + 10; font(400, 12.5, TXT); const rw = larg(l.ref) + 12; rr(rx, y + 9, rw, 20, 4); c.fillStyle = '#f1f1ee'; c.fill(); c.fillStyle = '#555555'; c.fillText(l.ref, rx + 6, y + 23.5); }
+      font(400, 13, TXT); c.fillStyle = '#4a5b50'; yy -= 3; l.sl.forEach(t => { c.fillText(t, tx, yy); yy += 17; });
+      font(700, l.tot ? 18.4 : 16, TXT); c.fillStyle = l.neg ? '#b4262a' : l.pos ? '#8a6100' : '#17211b'; c.textAlign = 'right'; c.fillText(l.val, x0 + BW - IN - (l.tot ? 12 : 0), y + 24); c.textAlign = 'left';
       y += l.h;
-      if (i < ls.length - 1 && !ls[i + 1].tot) { c.save(); c.setLineDash([3, 3]); c.strokeStyle = '#d3dbd3'; c.beginPath(); c.moveTo(x0 + IN, y - .5); c.lineTo(x0 + BW - IN, y - .5); c.stroke(); c.restore(); }
+      if (i < ls.length - 1 && !ls[i + 1].tot) { c.save(); c.strokeStyle = '#e3e8e2'; c.beginPath(); c.moveTo(x0 + IN, y - .5); c.lineTo(x0 + BW - IN, y - .5); c.stroke(); c.restore(); }
     });
     const yf = y0 + BH - HF; c.strokeStyle = '#d3dbd3'; c.beginPath(); c.moveTo(x0, yf + .5); c.lineTo(x0 + BW, yf + .5); c.stroke();
     font(600, 16, TXT); c.fillStyle = tF; c.fillText('Conclui em', x0 + IN, yf + 33);
     font(700, 27.2, TIT); c.textAlign = 'right'; c.fillText(fim, x0 + BW - IN, yf + 37); c.textAlign = 'left';
   };
-  bloco(0, A, 'Tempo Geral', 'regra dos 17%', 'Base ' + fmt(r.metaGeral) + ' d', '#d9a800', '#fdf6d4', '#fbeeb0', '#4f3d00', dt(r.concGeral));
-  bloco(BW + GAP, B, 'Tempo Militar', 'DL 667/69, art. 24-G', 'Base ' + fmt(BASE_MILITAR) + ' d', '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24', dt(r.concMilitar));
+  bloco(0, A, 'Tempo Geral', '', 'Base ' + fmt(r.metaGeral) + ' dias', '#d9a800', '#fdf6d4', '#fbeeb0', '#4f3d00', dt(r.concGeral));
+  bloco(BW + GAP, B, 'Tempo Militar', '', 'Base ' + fmt(BASE_MILITAR) + ' dias', '#137a3f', '#e5f4ea', '#cfe9d9', '#0d3b24', dt(r.concMilitar));
   return cv;
 }
 function copiarSei() {
@@ -2196,9 +2208,9 @@ function gerarPDF() {
   /* dados informados pelo operador */
   const itens = [
     ['Militar estadual', militar(e, 'Não informado')], ['ID funcional', e.idf || 'Não informado'], ['OPM / CRPM', e.opm || 'Não informada'],
-    ['Sexo', e.sexo === 'M' ? 'Masculino' : 'Feminino'], ['Tempo Geral no RHE', fmt(e.rheGeral) + ' d'], ['Tempo de Serviço Público no RHE', fmt(e.rheMilitar) + ' d']
+    ['Sexo', e.sexo === 'M' ? 'Masculino' : 'Feminino'], ['Tempo Geral no RHE', fmt(e.rheGeral) + ' dias'], ['Tempo de Serviço Público no RHE', fmt(e.rheMilitar) + ' dias']
   ];
-  if (e.privadoSim) itens.push(['Tempo privado averbado', fmt(e.privado) + ' d']);
+  if (e.privadoSim) itens.push(['Tempo privado averbado', fmt(e.privado) + ' dias']);
   const cw = LW / 4 - 14, vl = itens.map(p => pdfQuebra(p[1], 9.5, true, cw)), alt = [];
   let hid = 24;
   for (let i = 0; i < itens.length; i += 4) {
@@ -2276,14 +2288,14 @@ function gerarPDF() {
     const lw = CW - 22 - VW;
     const linhas = [...document.querySelectorAll('#' + corpoId + ' .ln')].map(el => {
       const sm = el.querySelector('small'), its = sm ? [...sm.querySelectorAll('.it')] : [];
-      const rot = el.firstElementChild.firstChild.textContent, sb = !sm ? '' : its.length ? its.map(x => x.textContent).join('\n') : sm.textContent, tot = /\btot\b/.test(el.className);
+      const rf = el.querySelector('.ref'), ref = rf ? rf.textContent : '', rot = el.firstElementChild.firstChild.textContent.trim(), sb = !sm ? '' : its.length ? its.map(x => x.textContent).join('\n') : sm.textContent, tot = /\btot\b/.test(el.className);
       const ls = pdfQuebra(rot, tot ? 10 : 9.5, tot, lw), ss = sb ? pdfQuebra(sb, 7.5, false, lw) : [];
-      return { rot, tot, ls, ss, val: el.querySelector('b').textContent, cls: el.className, h: 8 + ls.length * 12 + ss.length * 9.5 + 7 };
+      return { rot, ref, tot, ls, ss, val: el.querySelector('b').textContent, cls: el.className, h: 8 + ls.length * 12 + ss.length * 9.5 + 7 };
     });
     const f = $(fimId);
     return { g, tit, peq, meta, linhas, fimRot: f.querySelector('span').textContent, fimVal: f.querySelector('strong').textContent, soma: linhas.reduce((t, l) => t + l.h, 0) };
   };
-  const B = [cfg(true, 'Tempo Geral', 'regra dos 17%', $('x-meta').textContent, 'x-a', 'x-af'), cfg(false, 'Tempo Militar', 'DL 667/69, art. 24-G', 'Base ' + fmt(BASE_MILITAR) + ' d', 'x-b', 'x-bf')];
+  const B = [cfg(true, 'Tempo Geral', '', $('x-meta').textContent, 'x-a', 'x-af'), cfg(false, 'Tempo Militar', '', 'Base ' + fmt(BASE_MILITAR) + ' dias', 'x-b', 'x-bf')];
   const hRows = Math.max(B[0].soma, B[1].soma);
   d.precisa(30 + hRows + 28);
   const yB = d.y;
@@ -2292,18 +2304,18 @@ function gerarPDF() {
     const cBorda = g ? '#d9a800' : '#137a3f', cH = g ? '#fdf6d4' : '#e5f4ea', cF = g ? '#fbeeb0' : '#cfe9d9', cT = g ? '#4f3d00' : '#0d3b24';
     d.ret(x, yB, CW, 30, cH, '#d3dbd3');
     d.ret(x, yB, 5, 30, cBorda);
-    d.txt(x + 14, yB + 14, b.tit, 12.5, { b: 1 });
-    d.txt(x + 14, yB + 25, b.peq, 7, { cor: '#4a5b50' });
+    d.txt(x + 14, yB + 19.5, b.tit, 12.5, { b: 1 });
     d.txt(xr - 10, yB + 19, b.meta, 8.5, { b: 1, al: 'r', cor: '#4a5b50' });
     d.lin(x, yB + 30, x, yB + 30 + hRows, '#d3dbd3');
     d.lin(xr, yB + 30, xr, yB + 30 + hRows, '#d3dbd3');
     let y = yB + 30;
     b.linhas.forEach(l => {
-      if (l.tot) d.ret(x + 0.3, y, CW - 0.6, l.h, '#f6faf7');
+      if (l.tot) d.ret(x + 4, y + 2, CW - 8, l.h - 4, '#f6faf7');
       l.ls.forEach((t, k) => d.txt(x + 10, y + 16 + k * 12, t, l.tot ? 10 : 9.5, { b: l.tot }));
+      if (l.ref) { const rx = x + 10 + pdfLarg(l.ls[l.ls.length - 1], 9.5, false) + 6, rw = pdfLarg(l.ref, 7, false) + 8; d.ret(rx, y + 7.5, rw, 11, '#f1f1ee'); d.txt(rx + 4, y + 15.5, l.ref, 7, { cor: '#555555' }); }
       l.ss.forEach((t, k) => d.txt(x + 10, y + 16 + (l.ls.length - 1) * 12 + 10 + k * 9.5, t, 7.5, { cor: '#4a5b50' }));
       d.txt(xr - 10, y + 16, l.val, l.tot ? 11.5 : 10, { b: 1, al: 'r', cor: /\bneg\b/.test(l.cls) ? '#b4262a' : /\bpos\b/.test(l.cls) ? '#8a6100' : '#17211b' });
-      if (!l.tot) d.lin(x + 10, y + l.h, xr - 10, y + l.h, '#d3dbd3', 0.5, true);
+      if (!l.tot) d.lin(x + 10, y + l.h, xr - 10, y + l.h, '#e3e8e2', 0.5);
       y += l.h;
     });
     d.ret(x, yB + 30 + hRows, CW, 28, cF, '#d3dbd3');
