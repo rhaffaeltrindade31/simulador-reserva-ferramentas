@@ -711,6 +711,9 @@ th{background:var(--mata);border-bottom:3px solid var(--b-amar);text-transform:u
 .rod-bm .rodape span[style]{border-top-color:rgba(255,255,255,.18)!important}
 @media print{.barra-sup,.menu-bm,.rod-bm{display:none!important}.topo{border-bottom:3px solid var(--b-amar)}.passo h2::after{display:none}}
 .hero::before{display:none!important}
+/* sem preenchimento do quadro ao escolher o sexo: só a caixa fica colorida */
+.passo:has(#sexo.m),.passo:has(#sexo.f){background:none!important;box-shadow:none!important;margin:0!important;padding-left:0!important;padding-right:0!important;border-top-color:var(--linha)!important}
+.passo:first-child:has(#sexo){border-top-color:transparent!important}
 </style>
 </head>
 <body>
