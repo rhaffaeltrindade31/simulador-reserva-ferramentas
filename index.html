@@ -2451,7 +2451,7 @@ function gerarPDF() {
   sub.forEach((t, k) => d.txt(L + 16, d.y + 74 + k * 12, t, 9.5, { cor: '#e2e0cf' }));
   hr.querySelectorAll('.chip').forEach((ch, i) => {
     const cy = d.y + 12 + i * 40, venceu = ch.classList.contains('venceu');
-    d.ret(R - 176, cy, 160, 34, venceu ? '#2c5e2a' : '#1b5236', venceu ? '#dec208' : null);
+    d.ret(R - 176, cy, 160, 34, venceu ? '#6b6748' : '#4a483d', venceu ? '#dec208' : null);
     d.txt(R - 166, cy + 13, ch.querySelector('span').textContent, 8.5, { cor: '#d8d5c2' });
     d.txt(R - 166, cy + 27, ch.querySelector('b').textContent, 12, { b: 1, cor: '#ffffff' });
   });
@@ -2470,7 +2470,7 @@ function gerarPDF() {
       d.txt(xr, y1 + 20, v + '%', 15, { b: 1, al: 'r', cor: c });
       d.txt(xr, y1 + 31, n + ' percorrido', 7.5, { al: 'r', cor: '#5f5d52' });
     });
-    const COR = { c: '#2e9a5f', m: '#e6e4d4', g: '#f4e6ad' };
+    const COR = { c: '#76724f', m: '#e6e4d4', g: '#f4e6ad' };
     d.ret(x0, ty, xw, 7, '#eeede7');
     T.segs.forEach(g => {
       const xa = X(g.a), xb = X(g.b); if (xb <= xa) return;
